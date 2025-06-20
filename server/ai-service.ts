@@ -191,3 +191,37 @@ export async function generateWellnessContent(type: 'activity' | 'tip' | 'resour
     return null;
   }
 }
+
+export async function generateArticle(topic: string, audience: 'student' | 'parent' = 'student'): Promise<{
+  title: string;
+  content: string;
+  readingTime: string;
+}> {
+  const prompt = audience === 'student' 
+    ? `Write a comprehensive, engaging article about "${topic}" for students. The article should be educational, age-appropriate, and include practical tips they can apply in their learning journey. Format it with clear sections and make it around 800-1000 words. Include an introduction, main content with subheadings, and a conclusion with actionable takeaways.`
+    : `Write a detailed, informative article about "${topic}" for parents supporting their children's education. The article should provide practical advice, research-backed strategies, and actionable steps parents can take. Format it with clear sections and make it around 800-1000 words. Include an introduction, main content with subheadings, and a conclusion with key takeaways.`;
+
+  try {
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: prompt,
+    });
+
+    const content = response.text || "Unable to generate article content at this time.";
+    const wordCount = content.split(' ').length;
+    const readingTime = `${Math.ceil(wordCount / 200)} min read`;
+
+    return {
+      title: topic,
+      content,
+      readingTime
+    };
+  } catch (error) {
+    console.error(`Error generating article for ${topic}:`, error);
+    return {
+      title: topic,
+      content: "Unable to generate article content at this time. Please try again later.",
+      readingTime: "2 min read"
+    };
+  }
+}

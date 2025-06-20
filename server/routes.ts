@@ -483,6 +483,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Article generation endpoint
+  app.get("/api/articles/:topic", async (req, res) => {
+    try {
+      const { topic } = req.params;
+      const { audience = 'student' } = req.query;
+      const { generateArticle } = await import("./ai-service.js");
+      const article = await generateArticle(topic, audience as 'student' | 'parent');
+      res.json(article);
+    } catch (error) {
+      console.error("Article generation error:", error);
+      res.status(500).json({ error: "Failed to generate article" });
+    }
+  });
+
   app.get("/api/ai/interactions/student/:studentId", async (req, res) => {
     try {
       const studentId = parseInt(req.params.studentId);

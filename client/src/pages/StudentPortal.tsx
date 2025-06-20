@@ -81,7 +81,7 @@ export default function StudentPortal() {
       id: "wellness",
       label: "Wellness",
       icon: Heart,
-      component: WellnessCheck
+      component: WellnessSection
     }
   ];
 

@@ -1,11 +1,13 @@
 import { 
-  users, learningPaths, assignments, achievements, wellnessCheckins, 
-  classes, activities, messages,
-  type User, type InsertUser, type LearningPath, type InsertLearningPath,
-  type Assignment, type InsertAssignment, type Achievement, type InsertAchievement,
-  type WellnessCheckin, type InsertWellnessCheckin, type Class, type InsertClass,
-  type Activity, type InsertActivity, type Message, type InsertMessage
-} from "@shared/schema";
+  User, InsertUser, 
+  LearningPath, InsertLearningPath,
+  Assignment, InsertAssignment,
+  Achievement, InsertAchievement,
+  WellnessCheckin, InsertWellnessCheckin,
+  Class, InsertClass,
+  Activity, InsertActivity,
+  Message, InsertMessage
+} from "../shared/schema";
 
 export interface IStorage {
   // Users
@@ -52,43 +54,25 @@ export interface IStorage {
 }
 
 export class MemStorage implements IStorage {
-  private users: Map<number, User>;
-  private learningPaths: Map<number, LearningPath>;
-  private assignments: Map<number, Assignment>;
-  private achievements: Map<number, Achievement>;
-  private wellnessCheckins: Map<number, WellnessCheckin>;
-  private classes: Map<number, Class>;
-  private activities: Map<number, Activity>;
-  private messages: Map<number, Message>;
-  
-  private currentUserId: number;
-  private currentLearningPathId: number;
-  private currentAssignmentId: number;
-  private currentAchievementId: number;
-  private currentWellnessId: number;
-  private currentClassId: number;
-  private currentActivityId: number;
-  private currentMessageId: number;
+  private users: Map<number, User> = new Map();
+  private learningPaths: Map<number, LearningPath> = new Map();
+  private assignments: Map<number, Assignment> = new Map();
+  private achievements: Map<number, Achievement> = new Map();
+  private wellnessCheckins: Map<number, WellnessCheckin> = new Map();
+  private classes: Map<number, Class> = new Map();
+  private activities: Map<number, Activity> = new Map();
+  private messages: Map<number, Message> = new Map();
+
+  private currentUserId = 1;
+  private currentLearningPathId = 1;
+  private currentAssignmentId = 1;
+  private currentAchievementId = 1;
+  private currentWellnessId = 1;
+  private currentClassId = 1;
+  private currentActivityId = 1;
+  private currentMessageId = 1;
 
   constructor() {
-    this.users = new Map();
-    this.learningPaths = new Map();
-    this.assignments = new Map();
-    this.achievements = new Map();
-    this.wellnessCheckins = new Map();
-    this.classes = new Map();
-    this.activities = new Map();
-    this.messages = new Map();
-    
-    this.currentUserId = 1;
-    this.currentLearningPathId = 1;
-    this.currentAssignmentId = 1;
-    this.currentAchievementId = 1;
-    this.currentWellnessId = 1;
-    this.currentClassId = 1;
-    this.currentActivityId = 1;
-    this.currentMessageId = 1;
-    
     this.initializeData();
   }
 
@@ -96,151 +80,141 @@ export class MemStorage implements IStorage {
     // Create sample users
     const student: User = {
       id: this.currentUserId++,
-      username: "alex_student",
+      username: "student1",
       password: "password123",
-      email: "alex@student.edu",
+      email: "student@school.edu",
       role: "student",
       firstName: "Alex",
-      lastName: "Thompson",
-      gradeLevel: "9",
+      lastName: "Johnson",
+      gradeLevel: "10",
       parentId: null,
-      createdAt: new Date(),
+      createdAt: new Date()
     };
-    this.users.set(student.id, student);
 
     const teacher: User = {
       id: this.currentUserId++,
-      username: "ms_johnson",
+      username: "teacher1",
       password: "password123",
-      email: "johnson@school.edu",
+      email: "teacher@school.edu",
       role: "teacher",
-      firstName: "Jennifer",
-      lastName: "Johnson",
+      firstName: "Sarah",
+      lastName: "Davis",
       gradeLevel: null,
       parentId: null,
-      createdAt: new Date(),
+      createdAt: new Date()
     };
-    this.users.set(teacher.id, teacher);
 
     const parent: User = {
       id: this.currentUserId++,
-      username: "sarah_parent",
+      username: "parent1",
       password: "password123",
-      email: "sarah@parent.com",
+      email: "parent@email.com",
       role: "parent",
-      firstName: "Sarah",
-      lastName: "Thompson",
+      firstName: "Michael",
+      lastName: "Johnson",
       gradeLevel: null,
       parentId: null,
-      createdAt: new Date(),
+      createdAt: new Date()
     };
+
+    this.users.set(student.id, student);
+    this.users.set(teacher.id, teacher);
     this.users.set(parent.id, parent);
 
     // Create sample learning paths
     const mathPath: LearningPath = {
       id: this.currentLearningPathId++,
-      studentId: student.id,
-      subject: "Mathematics",
       title: "Algebra Fundamentals",
-      description: "Master linear equations and graphing",
+      studentId: student.id,
+      subject: "Math",
+      description: "Master basic algebraic concepts",
       progress: 75,
       totalLessons: 20,
       isActive: true,
-      createdAt: new Date(),
+      createdAt: new Date()
     };
-    this.learningPaths.set(mathPath.id, mathPath);
 
     const sciencePath: LearningPath = {
       id: this.currentLearningPathId++,
+      title: "Biology Basics",
       studentId: student.id,
       subject: "Science",
-      title: "Cell Biology",
-      description: "Explore cellular structures and functions",
-      progress: 40,
+      description: "Introduction to cellular biology",
+      progress: 45,
       totalLessons: 15,
       isActive: true,
-      createdAt: new Date(),
+      createdAt: new Date()
     };
+
+    this.learningPaths.set(mathPath.id, mathPath);
     this.learningPaths.set(sciencePath.id, sciencePath);
 
     // Create sample assignments
     const mathAssignment: Assignment = {
       id: this.currentAssignmentId++,
-      teacherId: teacher.id,
+      title: "Quadratic Equations Practice",
       studentId: student.id,
+      subject: "Math",
+      description: "Solve 10 quadratic equations using various methods",
+      createdAt: new Date(),
+      teacherId: teacher.id,
       classId: null,
-      title: "Math Homework #5",
-      description: "Complete exercises on linear equations",
-      subject: "Algebra",
-      dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000), // Tomorrow
+      dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
       status: "pending",
       grade: null,
-      feedback: null,
-      createdAt: new Date(),
+      feedback: null
     };
+
     this.assignments.set(mathAssignment.id, mathAssignment);
 
-    const scienceAssignment: Assignment = {
-      id: this.currentAssignmentId++,
-      teacherId: teacher.id,
-      studentId: student.id,
-      classId: null,
-      title: "Science Lab Report",
-      description: "Write a report on cell structure observation",
-      subject: "Biology",
-      dueDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000), // In 3 days
-      status: "pending",
-      grade: null,
-      feedback: null,
-      createdAt: new Date(),
-    };
-    this.assignments.set(scienceAssignment.id, scienceAssignment);
-
-    // Create sample achievements
+    // Create sample achievement
     const mathAchievement: Achievement = {
       id: this.currentAchievementId++,
+      title: "Math Whiz",
       studentId: student.id,
-      title: "Math Master",
-      description: "Completed 10 algebra problems",
-      badgeType: "star",
-      earnedAt: new Date(),
+      description: "Completed 5 math assignments with A+ grades",
+      badgeType: "academic",
+      earnedAt: new Date()
     };
+
     this.achievements.set(mathAchievement.id, mathAchievement);
 
     // Create sample wellness checkin
     const wellnessCheckin: WellnessCheckin = {
       id: this.currentWellnessId++,
       studentId: student.id,
-      mood: "good",
-      stressLevel: 2,
-      notes: "Feeling confident about math today",
-      checkinDate: new Date(),
+      mood: "happy",
+      stressLevel: 3,
+      notes: "Feeling good about today's lessons",
+      checkinDate: new Date()
     };
+
     this.wellnessCheckins.set(wellnessCheckin.id, wellnessCheckin);
 
     // Create sample activities
     const activity1: Activity = {
       id: this.currentActivityId++,
-      studentId: student.id,
       type: "assignment",
-      title: "Completed Math Assignment #5",
-      description: "Algebra - Linear Equations",
+      title: "Completed Math Assignment",
+      studentId: student.id,
+      description: "Finished quadratic equations homework",
       score: 95,
       xpEarned: 50,
-      completedAt: new Date(Date.now() - 2 * 60 * 60 * 1000), // 2 hours ago
+      completedAt: new Date()
     };
-    this.activities.set(activity1.id, activity1);
 
     const activity2: Activity = {
       id: this.currentActivityId++,
-      studentId: student.id,
       type: "game",
-      title: "Played Science Hangman",
-      description: "Cell Biology Terms",
-      score: null,
+      title: "Math Hangman Victory",
+      studentId: student.id,
+      description: "Won hangman game with algebra terms",
+      score: 100,
       xpEarned: 25,
-      completedAt: new Date(Date.now() - 5 * 60 * 60 * 1000), // 5 hours ago
+      completedAt: new Date()
     };
+
+    this.activities.set(activity1.id, activity1);
     this.activities.set(activity2.id, activity2);
   }
 
@@ -258,7 +232,9 @@ export class MemStorage implements IStorage {
     const user: User = { 
       ...insertUser, 
       id, 
-      createdAt: new Date() 
+      createdAt: new Date(),
+      gradeLevel: insertUser.gradeLevel || null,
+      parentId: insertUser.parentId || null
     };
     this.users.set(id, user);
     return user;
@@ -281,6 +257,7 @@ export class MemStorage implements IStorage {
       progress: 0,
       isActive: true,
       createdAt: new Date(),
+      description: insertPath.description || null
     };
     this.learningPaths.set(id, path);
     return path;
@@ -317,6 +294,9 @@ export class MemStorage implements IStorage {
       grade: null,
       feedback: null,
       createdAt: new Date(),
+      studentId: insertAssignment.studentId || null,
+      description: insertAssignment.description || null,
+      classId: insertAssignment.classId || null
     };
     this.assignments.set(id, assignment);
     return assignment;
@@ -326,7 +306,7 @@ export class MemStorage implements IStorage {
     const assignment = this.assignments.get(id);
     if (!assignment) throw new Error("Assignment not found");
     
-    const updatedAssignment = { ...assignment, grade, feedback, status: "graded" as const };
+    const updatedAssignment = { ...assignment, grade, feedback: feedback || null, status: "graded" };
     this.assignments.set(id, updatedAssignment);
     return updatedAssignment;
   }
@@ -342,6 +322,7 @@ export class MemStorage implements IStorage {
       ...insertAchievement,
       id,
       earnedAt: new Date(),
+      description: insertAchievement.description || null
     };
     this.achievements.set(id, achievement);
     return achievement;
@@ -349,7 +330,13 @@ export class MemStorage implements IStorage {
 
   // Wellness methods
   async getWellnessCheckinsByStudent(studentId: number): Promise<WellnessCheckin[]> {
-    return Array.from(this.wellnessCheckins.values()).filter(checkin => checkin.studentId === studentId);
+    return Array.from(this.wellnessCheckins.values())
+      .filter(checkin => checkin.studentId === studentId)
+      .sort((a, b) => {
+        const aDate = a.checkinDate || new Date(0);
+        const bDate = b.checkinDate || new Date(0);
+        return bDate.getTime() - aDate.getTime();
+      });
   }
 
   async createWellnessCheckin(insertCheckin: InsertWellnessCheckin): Promise<WellnessCheckin> {
@@ -358,6 +345,8 @@ export class MemStorage implements IStorage {
       ...insertCheckin,
       id,
       checkinDate: new Date(),
+      stressLevel: insertCheckin.stressLevel || null,
+      notes: insertCheckin.notes || null
     };
     this.wellnessCheckins.set(id, checkin);
     return checkin;
@@ -365,7 +354,7 @@ export class MemStorage implements IStorage {
 
   async getLatestWellnessCheckin(studentId: number): Promise<WellnessCheckin | undefined> {
     const checkins = await this.getWellnessCheckinsByStudent(studentId);
-    return checkins.sort((a, b) => b.checkinDate.getTime() - a.checkinDate.getTime())[0];
+    return checkins[0];
   }
 
   // Class methods
@@ -384,8 +373,8 @@ export class MemStorage implements IStorage {
     const classData: Class = {
       ...insertClass,
       id,
-      students: insertClass.students || [],
-      createdAt: new Date(),
+      studentIds: [],
+      createdAt: new Date()
     };
     this.classes.set(id, classData);
     return classData;
@@ -395,12 +384,10 @@ export class MemStorage implements IStorage {
     const classData = this.classes.get(classId);
     if (!classData) throw new Error("Class not found");
     
-    const students = classData.students || [];
-    if (!students.includes(studentId)) {
-      students.push(studentId);
-    }
-    
-    const updatedClass = { ...classData, students };
+    const updatedClass = { 
+      ...classData, 
+      studentIds: [...(classData.studentIds || []), studentId]
+    };
     this.classes.set(classId, updatedClass);
     return updatedClass;
   }
@@ -409,7 +396,11 @@ export class MemStorage implements IStorage {
   async getActivitiesByStudent(studentId: number, limit?: number): Promise<Activity[]> {
     const activities = Array.from(this.activities.values())
       .filter(activity => activity.studentId === studentId)
-      .sort((a, b) => b.completedAt.getTime() - a.completedAt.getTime());
+      .sort((a, b) => {
+        const aDate = a.completedAt || new Date(0);
+        const bDate = b.completedAt || new Date(0);
+        return bDate.getTime() - aDate.getTime();
+      });
     
     return limit ? activities.slice(0, limit) : activities;
   }
@@ -420,6 +411,9 @@ export class MemStorage implements IStorage {
       ...insertActivity,
       id,
       completedAt: new Date(),
+      description: insertActivity.description || null,
+      score: insertActivity.score || null,
+      xpEarned: insertActivity.xpEarned || null
     };
     this.activities.set(id, activity);
     return activity;
@@ -427,9 +421,13 @@ export class MemStorage implements IStorage {
 
   // Message methods
   async getMessagesByUser(userId: number): Promise<Message[]> {
-    return Array.from(this.messages.values()).filter(message => 
-      message.senderId === userId || message.receiverId === userId
-    );
+    return Array.from(this.messages.values())
+      .filter(message => message.senderId === userId || message.receiverId === userId)
+      .sort((a, b) => {
+        const aDate = a.sentAt || new Date(0);
+        const bDate = b.sentAt || new Date(0);
+        return bDate.getTime() - aDate.getTime();
+      });
   }
 
   async createMessage(insertMessage: InsertMessage): Promise<Message> {
@@ -439,6 +437,7 @@ export class MemStorage implements IStorage {
       id,
       isRead: false,
       sentAt: new Date(),
+      subject: insertMessage.subject || null
     };
     this.messages.set(id, message);
     return message;

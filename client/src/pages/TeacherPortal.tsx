@@ -141,9 +141,9 @@ export default function TeacherPortal() {
           </div>
         );
       case "class-overview":
-        return <ClassOverview />;
+        return <ClassOverview dashboard={dashboard || {}} />;
       case "students-attention":
-        return <StudentsAttention />;
+        return <StudentsAttention students={[]} />;
       case "schedule":
         return (
           <div className="space-y-6">

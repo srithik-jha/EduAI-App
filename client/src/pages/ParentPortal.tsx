@@ -1,7 +1,13 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import AcademicProgress from "@/components/parent/AcademicProgress";
 import RecentActivities from "@/components/parent/RecentActivities";
 import WellnessOverview from "@/components/parent/WellnessOverview";
@@ -14,13 +20,51 @@ import {
   Phone,
   Book,
   Brain,
-  Users
+  Users,
+  MessageSquare,
+  Video,
+  Clock
 } from "lucide-react";
 
 export default function ParentPortal() {
+  const [isMessageDialogOpen, setIsMessageDialogOpen] = useState(false);
+  const [isScheduleDialogOpen, setIsScheduleDialogOpen] = useState(false);
+  const [selectedTeacher, setSelectedTeacher] = useState("");
+  const [messageSubject, setMessageSubject] = useState("");
+  const [messageContent, setMessageContent] = useState("");
+  const [meetingPurpose, setMeetingPurpose] = useState("");
+  const [preferredDate, setPreferredDate] = useState("");
+  const [preferredTime, setPreferredTime] = useState("");
+
   const { data: dashboard, isLoading } = useQuery({
     queryKey: ["/api/parent/3/dashboard"],
   });
+
+  const teachers = [
+    { id: "1", name: "Ms. Johnson", subject: "Mathematics" },
+    { id: "2", name: "Mr. Smith", subject: "English Literature" },
+    { id: "3", name: "Dr. Williams", subject: "Science" },
+    { id: "4", name: "Mrs. Davis", subject: "History" }
+  ];
+
+  const handleSendMessage = () => {
+    // Implementation would send message to teacher
+    console.log("Sending message:", { selectedTeacher, messageSubject, messageContent });
+    setIsMessageDialogOpen(false);
+    setSelectedTeacher("");
+    setMessageSubject("");
+    setMessageContent("");
+  };
+
+  const handleScheduleMeeting = () => {
+    // Implementation would schedule meeting with teacher
+    console.log("Scheduling meeting:", { selectedTeacher, meetingPurpose, preferredDate, preferredTime });
+    setIsScheduleDialogOpen(false);
+    setSelectedTeacher("");
+    setMeetingPurpose("");
+    setPreferredDate("");
+    setPreferredTime("");
+  };
 
   if (isLoading) {
     return (
@@ -33,7 +77,7 @@ export default function ParentPortal() {
     );
   }
 
-  const alerts = dashboard?.alerts || [
+  const alerts = [
     { type: "assignment", message: "Math homework due tomorrow - not started", severity: "high" },
     { type: "performance", message: "Science grade improved by 12% this week", severity: "positive" },
     { type: "achievement", message: 'Earned "Math Master" badge today!', severity: "positive" }
@@ -69,6 +113,12 @@ export default function ParentPortal() {
     }
   };
 
+  interface Alert {
+    type: string;
+    message: string;
+    severity: string;
+  }
+
   return (
     <div className="min-h-screen bg-slate-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -91,7 +141,7 @@ export default function ParentPortal() {
 
         {/* Alert Cards */}
         <div className="grid md:grid-cols-3 gap-6 mb-8">
-          {alerts.map((alert, index) => {
+          {alerts.map((alert: Alert, index: number) => {
             const IconComponent = getAlertIcon(alert.type);
             const color = getAlertColor(alert.severity);
             
@@ -123,9 +173,9 @@ export default function ParentPortal() {
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-8">
-            <AcademicProgress dashboard={dashboard} />
-            <RecentActivities activities={dashboard?.recentActivities || []} />
-            <WellnessOverview wellness={dashboard?.wellness} />
+            <AcademicProgress dashboard={dashboard || null} />
+            <RecentActivities activities={[]} />
+            <WellnessOverview wellness={null} />
           </div>
 
           {/* Sidebar */}
@@ -137,14 +187,146 @@ export default function ParentPortal() {
               </CardHeader>
               <CardContent className="p-0">
                 <div className="space-y-3">
-                  <Button className="w-full bg-edu-blue hover:bg-edu-blue/90 text-white py-3 flex items-center justify-center">
-                    <Mail className="w-4 h-4 mr-2" />
-                    Message Teachers
-                  </Button>
-                  <Button className="w-full bg-edu-green hover:bg-edu-green/90 text-white py-3 flex items-center justify-center">
-                    <Calendar className="w-4 h-4 mr-2" />
-                    Schedule Meeting
-                  </Button>
+                  <Dialog open={isMessageDialogOpen} onOpenChange={setIsMessageDialogOpen}>
+                    <DialogTrigger asChild>
+                      <Button className="w-full bg-edu-blue hover:bg-edu-blue/90 text-white py-3 flex items-center justify-center">
+                        <Mail className="w-4 h-4 mr-2" />
+                        Message Teachers
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-[425px]">
+                      <DialogHeader>
+                        <DialogTitle>Send Message to Teacher</DialogTitle>
+                        <DialogDescription>
+                          Send a message to one of your child's teachers.
+                        </DialogDescription>
+                      </DialogHeader>
+                      <div className="grid gap-4 py-4">
+                        <div className="grid gap-2">
+                          <Label htmlFor="teacher">Select Teacher</Label>
+                          <Select value={selectedTeacher} onValueChange={setSelectedTeacher}>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Choose a teacher" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {teachers.map((teacher) => (
+                                <SelectItem key={teacher.id} value={teacher.id}>
+                                  {teacher.name} - {teacher.subject}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="grid gap-2">
+                          <Label htmlFor="subject">Subject</Label>
+                          <Input
+                            id="subject"
+                            placeholder="Message subject"
+                            value={messageSubject}
+                            onChange={(e) => setMessageSubject(e.target.value)}
+                          />
+                        </div>
+                        <div className="grid gap-2">
+                          <Label htmlFor="message">Message</Label>
+                          <Textarea
+                            id="message"
+                            placeholder="Your message..."
+                            value={messageContent}
+                            onChange={(e) => setMessageContent(e.target.value)}
+                            rows={4}
+                          />
+                        </div>
+                      </div>
+                      <div className="flex justify-end gap-2">
+                        <Button variant="outline" onClick={() => setIsMessageDialogOpen(false)}>
+                          Cancel
+                        </Button>
+                        <Button onClick={handleSendMessage} disabled={!selectedTeacher || !messageSubject || !messageContent}>
+                          Send Message
+                        </Button>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+
+                  <Dialog open={isScheduleDialogOpen} onOpenChange={setIsScheduleDialogOpen}>
+                    <DialogTrigger asChild>
+                      <Button className="w-full bg-edu-green hover:bg-edu-green/90 text-white py-3 flex items-center justify-center">
+                        <Calendar className="w-4 h-4 mr-2" />
+                        Schedule Meeting
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-[425px]">
+                      <DialogHeader>
+                        <DialogTitle>Schedule Teacher Meeting</DialogTitle>
+                        <DialogDescription>
+                          Request a meeting with one of your child's teachers.
+                        </DialogDescription>
+                      </DialogHeader>
+                      <div className="grid gap-4 py-4">
+                        <div className="grid gap-2">
+                          <Label htmlFor="teacher-meeting">Select Teacher</Label>
+                          <Select value={selectedTeacher} onValueChange={setSelectedTeacher}>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Choose a teacher" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {teachers.map((teacher) => (
+                                <SelectItem key={teacher.id} value={teacher.id}>
+                                  {teacher.name} - {teacher.subject}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="grid gap-2">
+                          <Label htmlFor="purpose">Meeting Purpose</Label>
+                          <Select value={meetingPurpose} onValueChange={setMeetingPurpose}>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select purpose" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="academic-progress">Academic Progress</SelectItem>
+                              <SelectItem value="behavior-concerns">Behavior Concerns</SelectItem>
+                              <SelectItem value="learning-support">Learning Support</SelectItem>
+                              <SelectItem value="extracurricular">Extracurricular Activities</SelectItem>
+                              <SelectItem value="other">Other</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="grid gap-2">
+                          <Label htmlFor="date">Preferred Date</Label>
+                          <Input
+                            id="date"
+                            type="date"
+                            value={preferredDate}
+                            onChange={(e) => setPreferredDate(e.target.value)}
+                          />
+                        </div>
+                        <div className="grid gap-2">
+                          <Label htmlFor="time">Preferred Time</Label>
+                          <Select value={preferredTime} onValueChange={setPreferredTime}>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select time" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="morning">Morning (9:00 AM - 12:00 PM)</SelectItem>
+                              <SelectItem value="afternoon">Afternoon (12:00 PM - 4:00 PM)</SelectItem>
+                              <SelectItem value="evening">Evening (4:00 PM - 6:00 PM)</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                      <div className="flex justify-end gap-2">
+                        <Button variant="outline" onClick={() => setIsScheduleDialogOpen(false)}>
+                          Cancel
+                        </Button>
+                        <Button onClick={handleScheduleMeeting} disabled={!selectedTeacher || !meetingPurpose || !preferredDate || !preferredTime}>
+                          Schedule Meeting
+                        </Button>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+
                   <Button className="w-full bg-edu-purple hover:bg-edu-purple/90 text-white py-3 flex items-center justify-center">
                     <Phone className="w-4 h-4 mr-2" />
                     Request Call

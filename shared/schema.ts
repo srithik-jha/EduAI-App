@@ -12,7 +12,11 @@ export const users = pgTable("users", {
   lastName: text("last_name").notNull(),
   gradeLevel: text("grade_level"),
   parentId: integer("parent_id"),
+  profileImageUrl: text("profile_image_url"),
+  isActive: boolean("is_active").default(true),
+  lastLoginAt: timestamp("last_login_at"),
   createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const learningPaths = pgTable("learning_paths", {

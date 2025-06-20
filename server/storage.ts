@@ -8,13 +8,18 @@ import {
   Activity, InsertActivity,
   Message, InsertMessage
 } from "../shared/schema";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
+import { users, learningPaths, assignments, achievements, wellnessCheckins, classes, activities, messages } from "../shared/schema";
 
 export interface IStorage {
   // Users
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   getUsersByRole(role: string): Promise<User[]>;
+  updateLastLogin(id: number): Promise<void>;
   
   // Learning Paths
   getLearningPathsByStudent(studentId: number): Promise<LearningPath[]>;
@@ -454,4 +459,227 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+export class DatabaseStorage implements IStorage {
+  async getUser(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user || undefined;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values({
+        ...insertUser,
+        profileImageUrl: insertUser.profileImageUrl || null,
+        isActive: true,
+        lastLoginAt: null,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      })
+      .returning();
+    return user;
+  }
+
+  async updateLastLogin(id: number): Promise<void> {
+    await db
+      .update(users)
+      .set({ lastLoginAt: new Date(), updatedAt: new Date() })
+      .where(eq(users.id, id));
+  }
+
+  async getUsersByRole(role: string): Promise<User[]> {
+    return await db.select().from(users).where(eq(users.role, role));
+  }
+
+  // Learning Path methods
+  async getLearningPathsByStudent(studentId: number): Promise<LearningPath[]> {
+    return await db.select().from(learningPaths).where(eq(learningPaths.studentId, studentId));
+  }
+
+  async createLearningPath(insertPath: InsertLearningPath): Promise<LearningPath> {
+    const [path] = await db
+      .insert(learningPaths)
+      .values({
+        ...insertPath,
+        progress: 0,
+        isActive: true,
+        createdAt: new Date()
+      })
+      .returning();
+    return path;
+  }
+
+  async updateLearningPathProgress(id: number, progress: number): Promise<LearningPath> {
+    const [path] = await db
+      .update(learningPaths)
+      .set({ progress })
+      .where(eq(learningPaths.id, id))
+      .returning();
+    return path;
+  }
+
+  // Assignment methods
+  async getAssignmentsByStudent(studentId: number): Promise<Assignment[]> {
+    return await db.select().from(assignments).where(eq(assignments.studentId, studentId));
+  }
+
+  async getAssignmentsByTeacher(teacherId: number): Promise<Assignment[]> {
+    return await db.select().from(assignments).where(eq(assignments.teacherId, teacherId));
+  }
+
+  async getAssignmentsByClass(classId: number): Promise<Assignment[]> {
+    return await db.select().from(assignments).where(eq(assignments.classId, classId));
+  }
+
+  async createAssignment(insertAssignment: InsertAssignment): Promise<Assignment> {
+    const [assignment] = await db
+      .insert(assignments)
+      .values({
+        ...insertAssignment,
+        status: "pending",
+        grade: null,
+        feedback: null,
+        createdAt: new Date()
+      })
+      .returning();
+    return assignment;
+  }
+
+  async updateAssignmentGrade(id: number, grade: number, feedback?: string): Promise<Assignment> {
+    const [assignment] = await db
+      .update(assignments)
+      .set({ grade, feedback: feedback || null, status: "graded" })
+      .where(eq(assignments.id, id))
+      .returning();
+    return assignment;
+  }
+
+  // Achievement methods
+  async getAchievementsByStudent(studentId: number): Promise<Achievement[]> {
+    return await db.select().from(achievements).where(eq(achievements.studentId, studentId));
+  }
+
+  async createAchievement(insertAchievement: InsertAchievement): Promise<Achievement> {
+    const [achievement] = await db
+      .insert(achievements)
+      .values({
+        ...insertAchievement,
+        earnedAt: new Date()
+      })
+      .returning();
+    return achievement;
+  }
+
+  // Wellness methods
+  async getWellnessCheckinsByStudent(studentId: number): Promise<WellnessCheckin[]> {
+    return await db.select().from(wellnessCheckins).where(eq(wellnessCheckins.studentId, studentId));
+  }
+
+  async createWellnessCheckin(insertCheckin: InsertWellnessCheckin): Promise<WellnessCheckin> {
+    const [checkin] = await db
+      .insert(wellnessCheckins)
+      .values({
+        ...insertCheckin,
+        checkinDate: new Date()
+      })
+      .returning();
+    return checkin;
+  }
+
+  async getLatestWellnessCheckin(studentId: number): Promise<WellnessCheckin | undefined> {
+    const checkins = await this.getWellnessCheckinsByStudent(studentId);
+    return checkins.sort((a, b) => new Date(b.checkinDate || 0).getTime() - new Date(a.checkinDate || 0).getTime())[0];
+  }
+
+  // Class methods
+  async getClassesByTeacher(teacherId: number): Promise<Class[]> {
+    return await db.select().from(classes).where(eq(classes.teacherId, teacherId));
+  }
+
+  async getClassesByStudent(studentId: number): Promise<Class[]> {
+    // This would need a more complex query with JSON operations for the students array
+    const allClasses = await db.select().from(classes);
+    return allClasses.filter(cls => cls.students && cls.students.includes(studentId));
+  }
+
+  async createClass(insertClass: InsertClass): Promise<Class> {
+    const [classData] = await db
+      .insert(classes)
+      .values({
+        ...insertClass,
+        students: [],
+        createdAt: new Date()
+      })
+      .returning();
+    return classData;
+  }
+
+  async addStudentToClass(classId: number, studentId: number): Promise<Class> {
+    const classData = await db.select().from(classes).where(eq(classes.id, classId));
+    if (!classData[0]) throw new Error("Class not found");
+    
+    const currentStudents = classData[0].students || [];
+    const [updatedClass] = await db
+      .update(classes)
+      .set({ students: [...currentStudents, studentId] })
+      .where(eq(classes.id, classId))
+      .returning();
+    return updatedClass;
+  }
+
+  // Activity methods
+  async getActivitiesByStudent(studentId: number, limit?: number): Promise<Activity[]> {
+    const results = await db.select().from(activities).where(eq(activities.studentId, studentId));
+    const sorted = results.sort((a, b) => new Date(b.completedAt || 0).getTime() - new Date(a.completedAt || 0).getTime());
+    return limit ? sorted.slice(0, limit) : sorted;
+  }
+
+  async createActivity(insertActivity: InsertActivity): Promise<Activity> {
+    const [activity] = await db
+      .insert(activities)
+      .values({
+        ...insertActivity,
+        completedAt: new Date()
+      })
+      .returning();
+    return activity;
+  }
+
+  // Message methods
+  async getMessagesByUser(userId: number): Promise<Message[]> {
+    return await db.select().from(messages).where(eq(messages.senderId, userId));
+  }
+
+  async createMessage(insertMessage: InsertMessage): Promise<Message> {
+    const [message] = await db
+      .insert(messages)
+      .values({
+        ...insertMessage,
+        isRead: false,
+        sentAt: new Date()
+      })
+      .returning();
+    return message;
+  }
+
+  async markMessageAsRead(messageId: number): Promise<Message> {
+    const [message] = await db
+      .update(messages)
+      .set({ isRead: true })
+      .where(eq(messages.id, messageId))
+      .returning();
+    return message;
+  }
+}
+
+export const storage = new DatabaseStorage();

@@ -42,12 +42,12 @@ export default function WellnessSection() {
   const [activeTab, setActiveTab] = useState("dashboard");
   const queryClient = useQueryClient();
 
-  const { data: wellnessActivities, isLoading: activitiesLoading } = useQuery({
+  const { data: wellnessActivities, isLoading: activitiesLoading } = useQuery<WellnessActivity>({
     queryKey: ["/api/wellness/content/activity"],
     enabled: activeTab === "activities"
   });
 
-  const { data: wellnessTips, isLoading: tipsLoading } = useQuery({
+  const { data: wellnessTips, isLoading: tipsLoading } = useQuery<WellnessTip>({
     queryKey: ["/api/wellness/content/tip"],
     enabled: activeTab === "dashboard"
   });

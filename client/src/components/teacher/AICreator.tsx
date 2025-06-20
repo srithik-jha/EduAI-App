@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent } from "@/components/ui/card";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 import { Loader2, Play, Book, Users, CheckCircle } from "lucide-react";
 
 interface AICreatorProps {
@@ -27,12 +28,13 @@ export default function AICreator({ type, children }: AICreatorProps) {
   });
   const [generatedContent, setGeneratedContent] = useState<any>(null);
   const { toast } = useToast();
-
+  const { user } = useAuth();
+  
   const generateContentMutation = useMutation({
     mutationFn: (data: any) => apiRequest("POST", "/api/ai/generate-content", { 
       ...data, 
       type,
-      teacherId: 2 // Current teacher ID
+      teacherId: user?.id || 2
     }),
     onSuccess: (response) => {
       response.json().then(content => {

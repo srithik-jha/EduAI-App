@@ -3,19 +3,27 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { useAuth } from "@/hooks/useAuth";
 import ClassOverview from "@/components/teacher/ClassOverview";
 import AICreator from "@/components/teacher/AICreator";
 import StudentsAttention from "@/components/teacher/StudentsAttention";
 import ContentLibrary from "@/components/teacher/ContentLibrary";
 import ClassManagement from "@/components/teacher/ClassManagement";
-import { Book, FileText, HelpCircle, PenTool, Calendar, Bell, Plus, Users, AlertTriangle, Clock, BarChart3, Menu, X } from "lucide-react";
+import { Book, FileText, HelpCircle, PenTool, Calendar, Bell, Plus, Users, AlertTriangle, Clock, BarChart3, Menu, X, LogOut } from "lucide-react";
 
 export default function TeacherPortal() {
   const [activeSection, setActiveSection] = useState("content-creation");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const { user, signOut } = useAuth();
+
+  // Redirect if not authenticated or not a teacher
+  if (!user || user.role !== "teacher") {
+    window.location.href = "/";
+    return null;
+  }
   
   const { data: dashboard, isLoading } = useQuery({
-    queryKey: ["/api/teacher/2/dashboard"],
+    queryKey: [`/api/teacher/${user.id}/dashboard`],
   });
 
   const sidebarItems = [

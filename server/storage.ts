@@ -115,13 +115,16 @@ export class MemStorage implements IStorage {
       role: "student",
       firstName: "Alex",
       lastName: "Johnson",
-      gradeLevel: "10",
+      gradeLevel: "10th Grade",
       parentId: null,
       profileImageUrl: null,
       isActive: true,
       lastLoginAt: null,
       createdAt: new Date(),
-      updatedAt: new Date()
+      updatedAt: new Date(),
+      teachingSubjects: null,
+      assignedGrades: null,
+      department: null
     };
 
     const teacher: User = {
@@ -138,7 +141,10 @@ export class MemStorage implements IStorage {
       isActive: true,
       lastLoginAt: null,
       createdAt: new Date(),
-      updatedAt: new Date()
+      updatedAt: new Date(),
+      teachingSubjects: ["Mathematics", "Physics"],
+      assignedGrades: ["9th Grade", "10th Grade", "11th Grade"],
+      department: "Mathematics Department"
     };
 
     const parent: User = {
@@ -155,12 +161,141 @@ export class MemStorage implements IStorage {
       isActive: true,
       lastLoginAt: null,
       createdAt: new Date(),
-      updatedAt: new Date()
+      updatedAt: new Date(),
+      teachingSubjects: null,
+      assignedGrades: null,
+      department: null
     };
+
+    // Add more sample students with realistic names
+    const students = [
+      {
+        id: this.currentUserId++,
+        username: "emma_wilson",
+        password: "password123",
+        email: "emma.wilson@school.edu",
+        role: "student",
+        firstName: "Emma",
+        lastName: "Wilson",
+        gradeLevel: "9th Grade",
+        parentId: null,
+        profileImageUrl: null,
+        isActive: true,
+        lastLoginAt: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        teachingSubjects: null,
+        assignedGrades: null,
+        department: null
+      },
+      {
+        id: this.currentUserId++,
+        username: "james_chen",
+        password: "password123",
+        email: "james.chen@school.edu", 
+        role: "student",
+        firstName: "James",
+        lastName: "Chen",
+        gradeLevel: "10th Grade",
+        parentId: null,
+        profileImageUrl: null,
+        isActive: true,
+        lastLoginAt: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        teachingSubjects: null,
+        assignedGrades: null,
+        department: null
+      },
+      {
+        id: this.currentUserId++,
+        username: "sophia_martinez",
+        password: "password123",
+        email: "sophia.martinez@school.edu",
+        role: "student", 
+        firstName: "Sophia",
+        lastName: "Martinez",
+        gradeLevel: "11th Grade",
+        parentId: null,
+        profileImageUrl: null,
+        isActive: true,
+        lastLoginAt: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        teachingSubjects: null,
+        assignedGrades: null,
+        department: null
+      },
+      {
+        id: this.currentUserId++,
+        username: "liam_anderson",
+        password: "password123",
+        email: "liam.anderson@school.edu",
+        role: "student",
+        firstName: "Liam", 
+        lastName: "Anderson",
+        gradeLevel: "9th Grade",
+        parentId: null,
+        profileImageUrl: null,
+        isActive: true,
+        lastLoginAt: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        teachingSubjects: null,
+        assignedGrades: null,
+        department: null
+      }
+    ];
+
+    // Add more teachers
+    const teachers = [
+      {
+        id: this.currentUserId++,
+        username: "dr_roberts",
+        password: "password123",
+        email: "d.roberts@school.edu",
+        role: "teacher",
+        firstName: "David",
+        lastName: "Roberts",
+        gradeLevel: null,
+        parentId: null,
+        profileImageUrl: null,
+        isActive: true,
+        lastLoginAt: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        teachingSubjects: ["Biology", "Chemistry"],
+        assignedGrades: ["9th Grade", "10th Grade"],
+        department: "Science Department"
+      },
+      {
+        id: this.currentUserId++,
+        username: "ms_garcia",
+        password: "password123",
+        email: "m.garcia@school.edu",
+        role: "teacher",
+        firstName: "Maria",
+        lastName: "Garcia",
+        gradeLevel: null,
+        parentId: null,
+        profileImageUrl: null,
+        isActive: true,
+        lastLoginAt: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        teachingSubjects: ["English", "History"],
+        assignedGrades: ["9th Grade", "10th Grade", "11th Grade"],
+        department: "Humanities Department"
+      }
+    ];
 
     this.users.set(student.id, student);
     this.users.set(teacher.id, teacher);
     this.users.set(parent.id, parent);
+    
+    // Add all sample students and teachers
+    students.forEach(s => this.users.set(s.id, s as User));
+    teachers.forEach(t => this.users.set(t.id, t as User));
 
     // Create sample learning paths
     const mathPath: LearningPath = {
@@ -644,10 +779,9 @@ export class DatabaseStorage implements IStorage {
       .insert(users)
       .values({
         ...insertUser,
-        isActive: true,
-        lastLoginAt: null,
-        createdAt: new Date(),
-        updatedAt: new Date()
+        teachingSubjects: insertUser.teachingSubjects || null,
+        assignedGrades: insertUser.assignedGrades || null,
+        department: insertUser.department || null
       })
       .returning();
     return user;

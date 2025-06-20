@@ -26,7 +26,9 @@ import {
   LogOut,
   Menu,
   X,
-  Users
+  Users,
+  Star,
+  Target
 } from "lucide-react";
 import { mockLearningPaths, mockAssignments } from "@/lib/mockData";
 
@@ -191,19 +193,80 @@ export default function StudentPortal() {
         <div className="p-6">
           <div className="max-w-5xl mx-auto">
             {/* Welcome Header */}
-            <div className="mb-8">
-              <h1 className="text-3xl font-bold text-slate-900 mb-2">
-                {sidebarItems.find(item => item.id === activeSection)?.label}
-              </h1>
-              <p className="text-slate-600">
-                {activeSection === "learning-paths" && "Explore personalized learning journeys tailored to your goals"}
-                {activeSection === "assignments" && "Complete your assignments and lessons"}
-                {activeSection === "games" && "Learn through fun and interactive games"}
-                {activeSection === "assessment" && "Tell us how you prefer to learn"}
-                {activeSection === "progress" && "Track your achievements and learning progress"}
-                {activeSection === "ai-tutor" && "Get help from your AI learning companion"}
-                {activeSection === "wellness" && "Check in on your wellbeing and mental health"}
-              </p>
+            <div className="mb-8 relative">
+              {/* Gamified Header with animations */}
+              <div className="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 rounded-2xl p-6 text-white mb-6 relative overflow-hidden">
+                {/* Floating elements */}
+                <div className="absolute top-2 right-4 w-6 h-6 bg-white/20 rounded-full animate-bounce" style={{animationDelay: '0s'}}></div>
+                <div className="absolute top-8 right-12 w-4 h-4 bg-white/30 rounded-full animate-bounce" style={{animationDelay: '0.3s'}}></div>
+                <div className="absolute bottom-4 left-8 w-5 h-5 bg-white/25 rounded-full animate-bounce" style={{animationDelay: '0.6s'}}></div>
+                
+                <div className="flex items-center justify-between relative z-10">
+                  <div>
+                    <h1 className="text-3xl font-bold mb-2 animate-pulse">
+                      {sidebarItems.find(item => item.id === activeSection)?.label}
+                    </h1>
+                    <p className="text-blue-100 mb-3">
+                      {activeSection === "learning-paths" && "🎯 Explore personalized learning journeys tailored to your goals"}
+                      {activeSection === "assignments" && "📚 Complete your assignments and unlock new achievements"}
+                      {activeSection === "games" && "🎮 Level up through fun and interactive learning games"}
+                      {activeSection === "assessment" && "🧠 Tell us how you prefer to learn for better recommendations"}
+                      {activeSection === "progress" && "🏆 Track your achievements and celebrate your learning victories"}
+                      {activeSection === "ai-tutor" && "🤖 Get personalized help from your AI learning companion"}
+                      {activeSection === "wellness" && "💚 Check in on your wellbeing and mental health journey"}
+                    </p>
+                    
+                    {/* Quick Stats */}
+                    <div className="flex items-center space-x-6 text-sm">
+                      <div className="flex items-center bg-white/20 rounded-full px-3 py-1">
+                        <Star className="w-4 h-4 text-yellow-300 mr-1" />
+                        <span>1,250 XP</span>
+                      </div>
+                      <div className="flex items-center bg-white/20 rounded-full px-3 py-1">
+                        <Target className="w-4 h-4 text-green-300 mr-1" />
+                        <span>12 Day Streak</span>
+                      </div>
+                      <div className="flex items-center bg-white/20 rounded-full px-3 py-1">
+                        <Trophy className="w-4 h-4 text-orange-300 mr-1" />
+                        <span>Level {studentLevel}</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {/* Level Progress Circle */}
+                  <div className="text-center">
+                    <div className="relative w-24 h-24">
+                      <svg className="w-24 h-24 transform -rotate-90" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="40" stroke="rgba(255,255,255,0.2)" strokeWidth="8" fill="none" />
+                        <circle 
+                          cx="50" 
+                          cy="50" 
+                          r="40" 
+                          stroke="url(#gradient)" 
+                          strokeWidth="8" 
+                          fill="none"
+                          strokeDasharray={`${2 * Math.PI * 40}`}
+                          strokeDashoffset={`${2 * Math.PI * 40 * (1 - 0.75)}`}
+                          className="transition-all duration-1000 ease-out"
+                        />
+                        <defs>
+                          <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stopColor="#fbbf24" />
+                            <stop offset="100%" stopColor="#f97316" />
+                          </linearGradient>
+                        </defs>
+                      </svg>
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <div className="text-center">
+                          <div className="text-2xl font-bold">{studentLevel}</div>
+                          <div className="text-xs opacity-80">Level</div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="mt-2 text-xs">750/1000 XP</div>
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* Active Component */}

@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import LearningPaths from "@/components/student/LearningPaths";
@@ -7,28 +8,83 @@ import LearningGames from "@/components/student/LearningGames";
 import AIBuddy from "@/components/student/AIBuddy";
 import Assignments from "@/components/student/Assignments";
 import WellnessCheck from "@/components/student/WellnessCheck";
-import { Flame, Medal, Clock, Heart } from "lucide-react";
+import Assessment from "@/components/student/Assessment";
+import ProgressAchievements from "@/components/student/ProgressAchievements";
+import { 
+  BookOpen, 
+  PenTool, 
+  GamepadIcon, 
+  Brain, 
+  Trophy, 
+  MessageCircle, 
+  Heart,
+  Home,
+  User,
+  LogOut,
+  Menu,
+  X
+} from "lucide-react";
 
 export default function StudentPortal() {
-  const { data: dashboard, isLoading } = useQuery({
-    queryKey: ["/api/student/1/dashboard"],
-  });
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-edu-blue mx-auto mb-4"></div>
-          <p className="text-slate-600">Loading your dashboard...</p>
-        </div>
-      </div>
-    );
-  }
+  const [activeSection, setActiveSection] = useState("learning-paths");
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const studentLevel = 7;
   const currentXP = 1240;
   const nextLevelXP = 1500;
   const xpProgress = (currentXP / nextLevelXP) * 100;
+
+  const sidebarItems = [
+    {
+      id: "learning-paths",
+      label: "Learning Paths",
+      icon: BookOpen,
+      component: LearningPaths
+    },
+    {
+      id: "assignments",
+      label: "Assignments & Lessons",
+      icon: PenTool,
+      component: Assignments
+    },
+    {
+      id: "games",
+      label: "Games",
+      icon: GamepadIcon,
+      component: LearningGames
+    },
+    {
+      id: "assessment",
+      label: "Assessment",
+      icon: Brain,
+      component: Assessment
+    },
+    {
+      id: "progress",
+      label: "Progress & Achievements",
+      icon: Trophy,
+      component: ProgressAchievements
+    },
+    {
+      id: "ai-tutor",
+      label: "AI Tutor",
+      icon: MessageCircle,
+      component: AIBuddy
+    },
+    {
+      id: "wellness",
+      label: "Wellness",
+      icon: Heart,
+      component: WellnessCheck
+    }
+  ];
+
+  const ActiveComponent = sidebarItems.find(item => item.id === activeSection)?.component || LearningPaths;
+
+  const handleLogout = () => {
+    localStorage.removeItem("user");
+    window.location.reload();
+  };
 
   return (
     <div className="min-h-screen bg-slate-50">

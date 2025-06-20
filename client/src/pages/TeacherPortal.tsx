@@ -8,11 +8,13 @@ import AICreator from "@/components/teacher/AICreator";
 import StudentsAttention from "@/components/teacher/StudentsAttention";
 import ContentLibrary from "@/components/teacher/ContentLibrary";
 import ClassManagement from "@/components/teacher/ClassManagement";
-import { Book, FileText, HelpCircle, PenTool, Calendar, Bell, Plus, Users, AlertTriangle, Clock, BarChart3, Menu, X } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import { Book, FileText, HelpCircle, PenTool, Calendar, Bell, Plus, Users, AlertTriangle, Clock, BarChart3, Menu, X, LogOut } from "lucide-react";
 
 export default function TeacherPortal() {
   const [activeSection, setActiveSection] = useState("content-creation");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const { user, logout } = useAuth();
   
   const { data: dashboard, isLoading } = useQuery({
     queryKey: ["/api/teacher/2/dashboard"],
@@ -244,43 +246,68 @@ export default function TeacherPortal() {
     <div className="min-h-screen bg-slate-50 flex">
       {/* Sidebar */}
       <div className={`${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white shadow-lg transition-transform duration-300 ease-in-out`}>
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-bold text-slate-800">Teacher Portal</h2>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="lg:hidden"
-            onClick={() => setIsSidebarOpen(false)}
-          >
-            <X className="w-4 h-4" />
-          </Button>
-        </div>
-        <nav className="p-4 space-y-2">
-          {sidebarItems.map((item) => {
-            const IconComponent = item.icon;
-            return (
-              <button
-                key={item.id}
-                onClick={() => setActiveSection(item.id)}
-                className={`w-full flex items-center justify-between p-3 rounded-lg text-left transition-colors ${
-                  activeSection === item.id
-                    ? 'bg-edu-blue text-white'
-                    : 'hover:bg-slate-100 text-slate-700'
-                }`}
-              >
-                <div className="flex items-center">
-                  <IconComponent className="w-5 h-5 mr-3" />
-                  <span className="font-medium">{item.label}</span>
-                </div>
-                {item.badge && (
-                  <Badge variant={activeSection === item.id ? "secondary" : "outline"} className="text-xs">
-                    {item.badge}
-                  </Badge>
+        <div className="flex flex-col h-full">
+          <div className="flex items-center justify-between p-6 border-b">
+            <div className="flex items-center gap-3">
+              <div className="bg-edu-green text-white rounded-full w-10 h-10 flex items-center justify-center font-bold">
+                {user?.firstName?.charAt(0)}{user?.lastName?.charAt(0)}
+              </div>
+              <div>
+                <h2 className="font-bold text-lg">{user?.firstName} {user?.lastName}</h2>
+                <p className="text-sm text-slate-600">Teacher Portal</p>
+                {user?.teachingSubjects && user.teachingSubjects.length > 0 && (
+                  <p className="text-xs text-slate-500">{user.teachingSubjects.join(', ')}</p>
                 )}
-              </button>
-            );
-          })}
-        </nav>
+              </div>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="lg:hidden"
+              onClick={() => setIsSidebarOpen(false)}
+            >
+              <X className="w-4 h-4" />
+            </Button>
+          </div>
+          <nav className="p-4 space-y-2 flex-1">
+            {sidebarItems.map((item) => {
+              const IconComponent = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => setActiveSection(item.id)}
+                  className={`w-full flex items-center justify-between p-3 rounded-lg text-left transition-colors ${
+                    activeSection === item.id
+                      ? 'bg-edu-blue text-white'
+                      : 'hover:bg-slate-100 text-slate-700'
+                  }`}
+                >
+                  <div className="flex items-center">
+                    <IconComponent className="w-5 h-5 mr-3" />
+                    <span className="font-medium">{item.label}</span>
+                  </div>
+                  {item.badge && (
+                    <Badge variant={activeSection === item.id ? "secondary" : "outline"} className="text-xs">
+                      {item.badge}
+                    </Badge>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Footer */}
+          <div className="p-4 border-t">
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={() => logout()}
+            >
+              <LogOut className="h-4 w-4 mr-2" />
+              Logout
+            </Button>
+          </div>
+        </div>
       </div>
 
       {/* Main Content */}
@@ -303,7 +330,7 @@ export default function TeacherPortal() {
           <div className="edu-gradient-green rounded-2xl text-white p-8 mb-8">
             <div className="flex items-center justify-between">
               <div>
-                <h1 className="text-3xl font-bold mb-2">Welcome, Ms. Johnson!</h1>
+                <h1 className="text-3xl font-bold mb-2">Welcome, {user?.firstName} {user?.lastName}!</h1>
                 <p className="text-green-100">Manage your classes and track student progress</p>
               </div>
               <div className="grid grid-cols-2 gap-4 text-center">

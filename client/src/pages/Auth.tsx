@@ -8,8 +8,10 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
 import { GraduationCap, Users, BookOpen } from "lucide-react";
 
 const loginSchema = z.object({
@@ -25,11 +27,14 @@ const registerSchema = z.object({
   lastName: z.string().min(1, "Last name is required"),
   role: z.enum(["student", "teacher", "parent"]),
   gradeLevel: z.string().optional(),
+  teachingSubjects: z.array(z.string()).optional(),
+  assignedGrades: z.array(z.string()).optional(),
 });
 
 export default function Auth() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const { login } = useAuth();
 
   const loginForm = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -49,6 +54,8 @@ export default function Auth() {
       lastName: "",
       role: "student",
       gradeLevel: "",
+      teachingSubjects: [],
+      assignedGrades: [],
     },
   });
 
@@ -69,8 +76,8 @@ export default function Auth() {
           description: `Welcome back, ${data.user.firstName}!`,
         });
         
-        // Store user data in localStorage
-        localStorage.setItem("user", JSON.stringify(data.user));
+        // Use the AuthContext login function
+        login(data.user);
         
         // Redirect to appropriate portal
         const portal = data.user.role === "student" ? "/student" : 
@@ -320,6 +327,123 @@ export default function Auth() {
                           </FormItem>
                         )}
                       />
+                    )}
+
+                    {selectedRole === "teacher" && (
+                      <div className="space-y-4">
+                        <FormField
+                          control={registerForm.control}
+                          name="teachingSubjects"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Teaching Subjects</FormLabel>
+                              <FormControl>
+                                <Select 
+                                  onValueChange={(value) => {
+                                    const currentSubjects = field.value || [];
+                                    if (!currentSubjects.includes(value)) {
+                                      field.onChange([...currentSubjects, value]);
+                                    }
+                                  }}
+                                >
+                                  <SelectTrigger>
+                                    <SelectValue 
+                                      placeholder={
+                                        field.value && field.value.length > 0 
+                                          ? `${field.value.length} subject(s) selected: ${field.value.join(', ')}`
+                                          : "Select subjects you teach"
+                                      } 
+                                    />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="Mathematics">Mathematics</SelectItem>
+                                    <SelectItem value="Science">Science</SelectItem>
+                                    <SelectItem value="English">English</SelectItem>
+                                    <SelectItem value="History">History</SelectItem>
+                                    <SelectItem value="Art">Art</SelectItem>
+                                    <SelectItem value="Music">Music</SelectItem>
+                                    <SelectItem value="Physical Education">Physical Education</SelectItem>
+                                    <SelectItem value="Computer Science">Computer Science</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </FormControl>
+                              {field.value && field.value.length > 0 && (
+                                <div className="flex flex-wrap gap-2 mt-2">
+                                  {field.value.map((subject: string) => (
+                                    <Badge 
+                                      key={subject} 
+                                      variant="secondary" 
+                                      className="cursor-pointer"
+                                      onClick={() => {
+                                        field.onChange(field.value?.filter((s: string) => s !== subject) || []);
+                                      }}
+                                    >
+                                      {subject} ×
+                                    </Badge>
+                                  ))}
+                                </div>
+                              )}
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={registerForm.control}
+                          name="assignedGrades"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Assigned Grade Levels</FormLabel>
+                              <FormControl>
+                                <Select 
+                                  onValueChange={(value) => {
+                                    const currentGrades = field.value || [];
+                                    if (!currentGrades.includes(value)) {
+                                      field.onChange([...currentGrades, value]);
+                                    }
+                                  }}
+                                >
+                                  <SelectTrigger>
+                                    <SelectValue 
+                                      placeholder={
+                                        field.value && field.value.length > 0 
+                                          ? `${field.value.length} grade(s) selected: ${field.value.join(', ')}`
+                                          : "Select grades you teach"
+                                      } 
+                                    />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="6">6th Grade</SelectItem>
+                                    <SelectItem value="7">7th Grade</SelectItem>
+                                    <SelectItem value="8">8th Grade</SelectItem>
+                                    <SelectItem value="9">9th Grade</SelectItem>
+                                    <SelectItem value="10">10th Grade</SelectItem>
+                                    <SelectItem value="11">11th Grade</SelectItem>
+                                    <SelectItem value="12">12th Grade</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </FormControl>
+                              {field.value && field.value.length > 0 && (
+                                <div className="flex flex-wrap gap-2 mt-2">
+                                  {field.value.map((grade: string) => (
+                                    <Badge 
+                                      key={grade} 
+                                      variant="secondary" 
+                                      className="cursor-pointer"
+                                      onClick={() => {
+                                        field.onChange(field.value?.filter((g: string) => g !== grade) || []);
+                                      }}
+                                    >
+                                      Grade {grade} ×
+                                    </Badge>
+                                  ))}
+                                </div>
+                              )}
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
                     )}
 
                     <FormField

@@ -11,6 +11,7 @@ import WellnessCheck from "@/components/student/WellnessCheck";
 import Assessment from "@/components/student/Assessment";
 import ProgressAchievements from "@/components/student/ProgressAchievements";
 import ClassEnrollment from "@/components/student/ClassEnrollment";
+import { useAuth } from "@/contexts/AuthContext";
 import { 
   BookOpen, 
   PenTool, 
@@ -31,6 +32,7 @@ import { mockLearningPaths, mockAssignments } from "@/lib/mockData";
 export default function StudentPortal() {
   const [activeSection, setActiveSection] = useState("learning-paths");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const { user, logout } = useAuth();
 
   const studentLevel = 7;
   const currentXP = 1240;
@@ -85,8 +87,7 @@ export default function StudentPortal() {
   const ActiveComponent = sidebarItems.find(item => item.id === activeSection)?.component || (() => <LearningPaths paths={mockLearningPaths} />);
 
   const handleLogout = () => {
-    localStorage.removeItem("user");
-    window.location.reload();
+    logout();
   };
 
   return (
@@ -101,7 +102,7 @@ export default function StudentPortal() {
                 {studentLevel}
               </div>
               <div>
-                <h2 className="font-bold text-lg">Alex Chen</h2>
+                <h2 className="font-bold text-lg">{user?.firstName} {user?.lastName}</h2>
                 <p className="text-sm text-slate-600">Level {studentLevel} Explorer</p>
               </div>
             </div>

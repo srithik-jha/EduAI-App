@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { GraduationCap, Shield } from "lucide-react";
+import { GraduationCap, Shield, LogOut, User } from "lucide-react";
 import { useAccessibility } from "@/hooks/useAccessibility";
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function Navigation() {
   const [location] = useLocation();
   const { toggleAccessibilityControls } = useAccessibility();
+  const { user, logout } = useAuth();
   
   const navItems = [
     { path: "/", label: "Home" },
@@ -52,9 +54,31 @@ export default function Navigation() {
             >
               <Shield className="w-5 h-5" />
             </Button>
-            <Button className="bg-edu-blue hover:bg-edu-blue/90 text-white">
-              Sign In
-            </Button>
+            {user ? (
+              <div className="flex items-center space-x-3">
+                <div className="flex items-center space-x-2">
+                  <User className="w-4 h-4 text-slate-600" />
+                  <span className="text-sm font-medium text-slate-700">
+                    {user.firstName} {user.lastName}
+                  </span>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => logout()}
+                  className="text-slate-600 hover:text-red-600"
+                >
+                  <LogOut className="w-4 h-4 mr-1" />
+                  Logout
+                </Button>
+              </div>
+            ) : (
+              <Link href="/auth">
+                <Button className="bg-edu-blue hover:bg-edu-blue/90 text-white">
+                  Sign In
+                </Button>
+              </Link>
+            )}
           </div>
         </div>
       </div>

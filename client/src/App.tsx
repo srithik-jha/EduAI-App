@@ -1,5 +1,4 @@
 import { Switch, Route } from "wouter";
-import { useState, useEffect } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -13,23 +12,10 @@ import Auth from "@/pages/Auth";
 import Navigation from "@/components/Navigation";
 import AccessibilityControls from "@/components/AccessibilityControls";
 import { useAccessibility } from "@/hooks/useAccessibility";
+import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 
 function Router() {
-  const [user, setUser] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    // Check if user is logged in from localStorage
-    const savedUser = localStorage.getItem("user");
-    if (savedUser) {
-      try {
-        setUser(JSON.parse(savedUser));
-      } catch (error) {
-        localStorage.removeItem("user");
-      }
-    }
-    setIsLoading(false);
-  }, []);
+  const { user, isLoading } = useAuth();
 
   if (isLoading) {
     return (
@@ -66,12 +52,14 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <div className={`min-h-screen ${isAccessibilityMode ? 'accessibility-mode' : ''}`}>
-          <AccessibilityControls />
-          <Navigation />
-          <Router />
-          <Toaster />
-        </div>
+        <AuthProvider>
+          <div className={`min-h-screen ${isAccessibilityMode ? 'accessibility-mode' : ''}`}>
+            <AccessibilityControls />
+            <Navigation />
+            <Router />
+            <Toaster />
+          </div>
+        </AuthProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );

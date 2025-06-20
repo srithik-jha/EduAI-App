@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import AcademicProgress from "@/components/parent/AcademicProgress";
 import RecentActivities from "@/components/parent/RecentActivities";
 import WellnessOverview from "@/components/parent/WellnessOverview";
+import { useAuth } from "@/contexts/AuthContext";
 import { 
   AlertTriangle, 
   TrendingUp, 
@@ -23,7 +24,8 @@ import {
   Users,
   MessageSquare,
   Video,
-  Clock
+  Clock,
+  LogOut
 } from "lucide-react";
 
 export default function ParentPortal() {
@@ -35,6 +37,7 @@ export default function ParentPortal() {
   const [meetingPurpose, setMeetingPurpose] = useState("");
   const [preferredDate, setPreferredDate] = useState("");
   const [preferredTime, setPreferredTime] = useState("");
+  const { user, logout } = useAuth();
 
   const { data: dashboard, isLoading } = useQuery({
     queryKey: ["/api/parent/3/dashboard"],
@@ -126,8 +129,8 @@ export default function ParentPortal() {
         <div className="edu-gradient-purple rounded-2xl text-white p-8 mb-8">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold mb-2">Hello, Sarah! 👪</h1>
-              <p className="text-purple-100">Track Alex's progress and stay connected</p>
+              <h1 className="text-3xl font-bold mb-2">Hello, {user?.firstName}! 👪</h1>
+              <p className="text-purple-100">Track your child's progress and stay connected</p>
             </div>
             <div className="text-center">
               <div className="bg-white/20 rounded-full w-16 h-16 flex items-center justify-center mb-2">
@@ -382,6 +385,18 @@ export default function ParentPortal() {
               </CardContent>
             </Card>
           </div>
+        </div>
+
+        {/* Logout Button */}
+        <div className="fixed bottom-6 right-6">
+          <Button
+            onClick={() => logout()}
+            variant="outline"
+            className="bg-white shadow-lg hover:shadow-xl"
+          >
+            <LogOut className="h-4 w-4 mr-2" />
+            Logout
+          </Button>
         </div>
       </div>
     </div>

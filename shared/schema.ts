@@ -17,6 +17,9 @@ export const users = pgTable("users", {
   lastLoginAt: timestamp("last_login_at"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
+  // Teacher-specific fields
+  teachingSubjects: text("teaching_subjects").array(), // Array of subjects the teacher teaches
+  assignedGrades: text("assigned_grades").array(), // Array of grade levels the teacher is assigned to
 });
 
 export const learningPaths = pgTable("learning_paths", {
@@ -139,6 +142,8 @@ export const insertUserSchema = createInsertSchema(users).pick({
   gradeLevel: true,
   parentId: true,
   profileImageUrl: true,
+  teachingSubjects: true,
+  assignedGrades: true,
 });
 
 export const insertLearningPathSchema = createInsertSchema(learningPaths).pick({

@@ -20,6 +20,7 @@ import {
   Bell,
   ArrowRight
 } from "lucide-react";
+import ArticleDialog from "@/components/ArticleDialog";
 
 interface ParentSidebarProps {
   onSectionClick?: (section: string) => void;
@@ -27,6 +28,7 @@ interface ParentSidebarProps {
 
 export default function ParentSidebar({ onSectionClick }: ParentSidebarProps) {
   const [activeSection, setActiveSection] = useState("alerts");
+  const [articleDialog, setArticleDialog] = useState<{isOpen: boolean, topic: string}>({isOpen: false, topic: ""});
 
   const { data: parentResources, isLoading: resourcesLoading } = useQuery({
     queryKey: ["/api/parent/resources/Supporting Your Child's Learning"],

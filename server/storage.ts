@@ -373,8 +373,9 @@ export class MemStorage implements IStorage {
     const classData: Class = {
       ...insertClass,
       id,
-      studentIds: [],
-      createdAt: new Date()
+      students: [],
+      createdAt: new Date(),
+      schedule: insertClass.schedule || null
     };
     this.classes.set(id, classData);
     return classData;
@@ -386,7 +387,7 @@ export class MemStorage implements IStorage {
     
     const updatedClass = { 
       ...classData, 
-      studentIds: [...(classData.studentIds || []), studentId]
+      students: [...(classData.students || []), studentId]
     };
     this.classes.set(classId, updatedClass);
     return updatedClass;

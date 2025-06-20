@@ -8,6 +8,7 @@ import LearningGames from "@/components/student/LearningGames";
 import AIBuddy from "@/components/student/AIBuddy";
 import Assignments from "@/components/student/Assignments";
 import WellnessCheck from "@/components/student/WellnessCheck";
+import WellnessSection from "@/components/student/WellnessSection";
 import Assessment from "@/components/student/Assessment";
 import ProgressAchievements from "@/components/student/ProgressAchievements";
 import ClassEnrollment from "@/components/student/ClassEnrollment";

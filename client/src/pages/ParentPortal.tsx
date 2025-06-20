@@ -11,7 +11,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import AcademicProgress from "@/components/parent/AcademicProgress";
 import RecentActivities from "@/components/parent/RecentActivities";
 import WellnessOverview from "@/components/parent/WellnessOverview";
+import ParentSidebar from "@/components/parent/ParentSidebar";
 import { useAuth } from "@/contexts/AuthContext";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import { 
   AlertTriangle, 
   TrendingUp, 
@@ -37,7 +41,10 @@ export default function ParentPortal() {
   const [meetingPurpose, setMeetingPurpose] = useState("");
   const [preferredDate, setPreferredDate] = useState("");
   const [preferredTime, setPreferredTime] = useState("");
+  const [activeSection, setActiveSection] = useState("overview");
   const { user, logout } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const { data: dashboard, isLoading } = useQuery({
     queryKey: ["/api/parent/3/dashboard"],
@@ -50,23 +57,117 @@ export default function ParentPortal() {
     { id: "4", name: "Mrs. Davis", subject: "History" }
   ];
 
+  const sendMessageMutation = useMutation({
+    mutationFn: (messageData: any) => 
+      apiRequest("/api/messages", "POST", messageData),
+    onSuccess: () => {
+      toast({
+        title: "Message Sent",
+        description: "Your message has been sent to the teacher successfully.",
+      });
+      setIsMessageDialogOpen(false);
+      setSelectedTeacher("");
+      setMessageSubject("");
+      setMessageContent("");
+      queryClient.invalidateQueries({ queryKey: ["/api/parent/3/dashboard"] });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to send message. Please try again.",
+        variant: "destructive",
+      });
+    }
+  });
+
+  const scheduleConferenceMutation = useMutation({
+    mutationFn: (conferenceData: any) => 
+      apiRequest("/api/conferences", "POST", conferenceData),
+    onSuccess: () => {
+      toast({
+        title: "Conference Scheduled",
+        description: "Your parent-teacher conference has been scheduled successfully.",
+      });
+      setIsScheduleDialogOpen(false);
+      setMeetingPurpose("");
+      setPreferredDate("");
+      setPreferredTime("");
+      queryClient.invalidateQueries({ queryKey: ["/api/parent/3/dashboard"] });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to schedule conference. Please try again.",
+        variant: "destructive",
+      });
+    }
+  });
+
+  const sendReminderMutation = useMutation({
+    mutationFn: (reminderData: any) => 
+      apiRequest("/api/reminders", "POST", reminderData),
+    onSuccess: () => {
+      toast({
+        title: "Reminder Sent",
+        description: "Reminder has been sent to your child successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to send reminder. Please try again.",
+        variant: "destructive",
+      });
+    }
+  });
+
   const handleSendMessage = () => {
-    // Implementation would send message to teacher
-    console.log("Sending message:", { selectedTeacher, messageSubject, messageContent });
-    setIsMessageDialogOpen(false);
-    setSelectedTeacher("");
-    setMessageSubject("");
-    setMessageContent("");
+    if (!selectedTeacher || !messageSubject || !messageContent) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in all required fields.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    sendMessageMutation.mutate({
+      recipientId: parseInt(selectedTeacher),
+      subject: messageSubject,
+      content: messageContent,
+      senderId: 3, // Parent ID
+      type: "message"
+    });
   };
 
   const handleScheduleMeeting = () => {
-    // Implementation would schedule meeting with teacher
-    console.log("Scheduling meeting:", { selectedTeacher, meetingPurpose, preferredDate, preferredTime });
-    setIsScheduleDialogOpen(false);
-    setSelectedTeacher("");
-    setMeetingPurpose("");
-    setPreferredDate("");
-    setPreferredTime("");
+    if (!selectedTeacher || !meetingPurpose || !preferredDate || !preferredTime) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in all required fields.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    scheduleConferenceMutation.mutate({
+      teacherId: parseInt(selectedTeacher),
+      parentId: 3,
+      purpose: meetingPurpose,
+      preferredDate,
+      preferredTime,
+      type: "conference"
+    });
+  };
+
+  const handleSendReminder = (type: string, message: string) => {
+    sendReminderMutation.mutate({
+      studentId: 1, // Alex's ID
+      parentId: 3,
+      type,
+      message,
+      timestamp: new Date().toISOString()
+    });
   };
 
   if (isLoading) {
@@ -123,55 +224,76 @@ export default function ParentPortal() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Parent Header */}
-        <div className="edu-gradient-purple rounded-2xl text-white p-8 mb-8">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold mb-2">Hello, {user?.firstName}! 👪</h1>
-              <p className="text-purple-100">Track your child's progress and stay connected</p>
-            </div>
-            <div className="text-center">
-              <div className="bg-white/20 rounded-full w-16 h-16 flex items-center justify-center mb-2">
-                <Users className="w-8 h-8" />
+    <div className="min-h-screen bg-slate-50 flex">
+      {/* Sidebar */}
+      <ParentSidebar onSectionClick={setActiveSection} />
+      
+      {/* Main Content */}
+      <div className="flex-1 overflow-y-auto">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          {/* Parent Header */}
+          <div className="edu-gradient-purple rounded-2xl text-white p-8 mb-8">
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-3xl font-bold mb-2">Hello, {user?.firstName}!</h1>
+                <p className="text-purple-100">Track your child's progress and stay connected</p>
               </div>
-              <p className="text-sm text-purple-100">Alex Thompson</p>
-              <p className="text-xs text-purple-200">Grade 9</p>
+              <div className="flex items-center space-x-4">
+                <div className="text-center">
+                  <div className="bg-white/20 rounded-full w-16 h-16 flex items-center justify-center mb-2">
+                    <Users className="w-8 h-8" />
+                  </div>
+                  <p className="text-sm text-purple-100">Alex Thompson</p>
+                  <p className="text-xs text-purple-200">Grade 9</p>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={logout}
+                  className="text-purple-100 hover:text-white hover:bg-white/20"
+                >
+                  <LogOut className="w-4 h-4 mr-2" />
+                  Logout
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Alert Cards */}
-        <div className="grid md:grid-cols-3 gap-6 mb-8">
-          {alerts.map((alert: Alert, index: number) => {
-            const IconComponent = getAlertIcon(alert.type);
-            const color = getAlertColor(alert.severity);
-            
-            return (
-              <Card key={index} className={`bg-${color}-50 border-${color}-200 p-6`}>
-                <CardContent className="p-0">
-                  <div className="flex items-center mb-3">
-                    <IconComponent className={`w-6 h-6 text-${color}-500 mr-3`} />
-                    <h3 className={`font-semibold text-${color}-800`}>
-                      {alert.type === "assignment" && "Assignment Alert"}
-                      {alert.type === "performance" && "Performance Note"}
-                      {alert.type === "achievement" && "Achievement"}
-                    </h3>
-                  </div>
-                  <p className={`text-sm text-${color}-700 mb-3`}>{alert.message}</p>
-                  <Button 
-                    size="sm" 
-                    className={`bg-${color}-500 hover:bg-${color}-600 text-white`}
-                  >
-                    {alert.severity === "high" ? "Send Reminder" : 
-                     alert.severity === "positive" ? "View Details" : "Take Action"}
-                  </Button>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
+          {/* Alert Cards */}
+          {activeSection === "overview" && (
+            <div className="grid md:grid-cols-3 gap-6 mb-8">
+              {alerts.map((alert: Alert, index: number) => {
+                const IconComponent = getAlertIcon(alert.type);
+                const color = getAlertColor(alert.severity);
+                
+                return (
+                  <Card key={index} className={`bg-${color}-50 border-${color}-200 p-6`}>
+                    <CardContent className="p-0">
+                      <div className="flex items-center mb-3">
+                        <IconComponent className={`w-6 h-6 text-${color}-500 mr-3`} />
+                        <h3 className={`font-semibold text-${color}-800`}>
+                          {alert.type === "assignment" && "Assignment Alert"}
+                          {alert.type === "performance" && "Performance Note"}
+                          {alert.type === "achievement" && "Achievement"}
+                        </h3>
+                      </div>
+                      <p className={`text-sm text-${color}-700 mb-3`}>{alert.message}</p>
+                      <Button 
+                        size="sm" 
+                        className={`bg-${color}-500 hover:bg-${color}-600 text-white`}
+                        onClick={() => alert.severity === "high" ? 
+                          handleSendReminder("assignment", alert.message) : 
+                          console.log("View details clicked")}
+                      >
+                        {alert.severity === "high" ? "Send Reminder" : 
+                         alert.severity === "positive" ? "View Details" : "Take Action"}
+                      </Button>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
 
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Main Content */}
@@ -387,16 +509,15 @@ export default function ParentPortal() {
           </div>
         </div>
 
-        {/* Logout Button */}
-        <div className="fixed bottom-6 right-6">
-          <Button
-            onClick={() => logout()}
-            variant="outline"
-            className="bg-white shadow-lg hover:shadow-xl"
-          >
-            <LogOut className="h-4 w-4 mr-2" />
-            Logout
-          </Button>
+          {/* Main Content Section Based on Active Section */}
+          {activeSection === "overview" && (
+            <div className="lg:col-span-2 space-y-8">
+              <AcademicProgress dashboard={dashboard || null} />
+              <RecentActivities activities={[]} />
+              <WellnessOverview wellness={null} />
+            </div>
+          )}
+        </div>
         </div>
       </div>
     </div>

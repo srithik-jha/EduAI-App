@@ -348,7 +348,12 @@ export default function ParentSidebar({ onSectionClick }: ParentSidebarProps) {
                     <Brain className="w-4 h-4 text-emerald-600" />
                     <h4 className="text-sm font-medium text-emerald-800">{topic}</h4>
                   </div>
-                  <Button size="sm" variant="ghost" className="h-6 px-2">
+                  <Button 
+                    size="sm" 
+                    variant="ghost" 
+                    className="h-6 px-2"
+                    onClick={() => setArticleDialog({isOpen: true, topic: topic})}
+                  >
                     <ArrowRight className="w-3 h-3" />
                   </Button>
                 </div>
@@ -410,6 +415,13 @@ export default function ParentSidebar({ onSectionClick }: ParentSidebarProps) {
         </div>
         {renderSectionContent()}
       </div>
+
+      <ArticleDialog
+        isOpen={articleDialog.isOpen}
+        onClose={() => setArticleDialog({isOpen: false, topic: ""})}
+        topic={articleDialog.topic}
+        audience="parent"
+      />
     </div>
   );
 }

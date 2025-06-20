@@ -44,10 +44,8 @@ export default function ParentPortal() {
   });
 
   const teachers = [
-    { id: "1", name: "Ms. Johnson", subject: "Mathematics" },
-    { id: "2", name: "Mr. Smith", subject: "English Literature" },
-    { id: "3", name: "Dr. Williams", subject: "Science" },
-    { id: "4", name: "Mrs. Davis", subject: "History" }
+    { id: "1", name: "Ms. Sonam Jha", subject: "Mathematics" },
+    { id: "2", name: "Ms. Sonam Jha", subject: "Science" }
   ];
 
   const sendMessageMutation = useMutation({
@@ -228,8 +226,8 @@ export default function ParentPortal() {
                   <div className="bg-white/20 rounded-full w-16 h-16 flex items-center justify-center mb-2">
                     <Users className="w-8 h-8" />
                   </div>
-                  <p className="text-sm text-purple-100">Alex Thompson</p>
-                  <p className="text-xs text-purple-200">Grade 9</p>
+                  <p className="text-sm text-purple-100">Srithik Jha</p>
+                  <p className="text-xs text-purple-200">Grade 10</p>
                 </div>
                 <Button
                   variant="ghost"

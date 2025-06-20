@@ -184,6 +184,7 @@ export class MemStorage implements IStorage {
     };
 
     this.users.set(student.id, student);
+    this.users.set(student2.id, student2);
     this.users.set(teacher.id, teacher);
     this.users.set(parent.id, parent);
 
@@ -212,8 +213,21 @@ export class MemStorage implements IStorage {
       createdAt: new Date()
     };
 
+    const student2MathPath: LearningPath = {
+      id: this.currentLearningPathId++,
+      title: "Geometry Fundamentals",
+      studentId: student2.id,
+      subject: "Math",
+      description: "Master geometric shapes and theorems",
+      progress: 60,
+      totalLessons: 18,
+      isActive: true,
+      createdAt: new Date()
+    };
+
     this.learningPaths.set(mathPath.id, mathPath);
     this.learningPaths.set(sciencePath.id, sciencePath);
+    this.learningPaths.set(student2MathPath.id, student2MathPath);
 
     // Create sample assignments
     const mathAssignment: Assignment = {

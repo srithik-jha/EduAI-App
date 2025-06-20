@@ -1,16 +1,28 @@
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { type LearningPath } from "@shared/schema";
-import { BookOpen } from "lucide-react";
+import TailoredProblemGenerator from "./TailoredProblemGenerator";
+import { BookOpen, Play } from "lucide-react";
 
 interface LearningPathsProps {
   paths: LearningPath[];
 }
 
 export default function LearningPaths({ paths }: LearningPathsProps) {
+  const [activeGenerator, setActiveGenerator] = useState<{topic: string, subject: string} | null>(null);
+
+  const handleStartNow = (path: LearningPath) => {
+    setActiveGenerator({
+      topic: path.title,
+      subject: path.subject
+    });
+  };
+
   return (
+    <>
     <Card className="edu-card">
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle className="flex items-center">
@@ -45,8 +57,21 @@ export default function LearningPaths({ paths }: LearningPathsProps) {
               <p className="text-sm text-slate-600 mb-3">{path.description}</p>
               <Progress 
                 value={path.progress} 
-                className="h-2"
+                className="h-2 mb-3"
               />
+              <div className="flex justify-between items-center">
+                <span className="text-xs text-slate-500">
+                  {path.totalLessons - Math.floor((path.progress / 100) * path.totalLessons)} lessons remaining
+                </span>
+                <Button 
+                  size="sm" 
+                  onClick={() => handleStartNow(path)}
+                  className="flex items-center gap-1"
+                >
+                  <Play className="w-3 h-3" />
+                  Start Now
+                </Button>
+              </div>
             </div>
           )) : (
             <>
@@ -71,5 +96,15 @@ export default function LearningPaths({ paths }: LearningPathsProps) {
         </div>
       </CardContent>
     </Card>
+
+    {activeGenerator && (
+      <TailoredProblemGenerator
+        isOpen={true}
+        onClose={() => setActiveGenerator(null)}
+        topic={activeGenerator.topic}
+        subject={activeGenerator.subject}
+      />
+    )}
+    </>
   );
 }

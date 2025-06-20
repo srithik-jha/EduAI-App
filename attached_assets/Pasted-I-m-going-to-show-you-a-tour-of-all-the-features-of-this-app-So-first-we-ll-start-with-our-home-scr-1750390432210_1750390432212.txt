@@ -1,0 +1,39 @@
+I'm going to show you a tour of all the features of this app. So first we'll start with our home screen. So you have an intro. Then here you have the different sections, which we'll call portals for student, teacher, parent. You even have like short descriptions. Now here you have accessibility features and call to actions.
+00:00:42
+So let's go to the student board. Log in. Okay, so now we have a calendar, notifications, so you have many different notifications like the assignments, results, reminders, and a progress report.
+00:01:07
+So we can go to learning paths. If you click this, we will see a lesson and then a few questions to go after that. Now here we can go to our assignments. We have my different assignments now AI.
+00:01:27
+But used from the teacher portal generates you questions so you can answer questions. They'll come in forms like short answer, book choice, which you can see right now, and maybe even an essay for like the ELA questions. After that, you go to learning games. Here we have many different types of games. You have Hangman, Jeopardy, Word Search, Bingo, Crossword,
+00:01:57
+And pitch name. Each of these games will adapt to what you're learning. So let's take hangman as an example. So we can put it for different terms. So here we have science terms, a powerhouse of the cell. As we saw, we saw this in our assignment. So or we could switch math concepts. Now we have
+00:02:29
+Like that, I got correct. Or even historical figures. Like that. Now, if we go back to our student portal.
+00:02:46
+We even have assessment. So this shows where you might be struggling so I can provide personalized support. So here you have learning style. So let's say I am a, let's say I'm a auditory learner. Then you can have educational videos, practice problems, let's say. Okay.
+00:03:13
+40 minutes, I guess. Then you can go next to that. Here you have your stats. So you'd have weekly experience, learning streak,
+00:03:28
+achievements you have your different views here you have subject performance so the things like your mastery sort of like edge elastic master here you have progress in your learning paths and your achievements here you have a specialized ai tutor so this could teach you in many ways such as i've asked your polynomials and quadratics as shown in the title now we've done that so log out
+00:03:58
+Let's go to our teacher portal. Okay, here we have many different features. As in the student portal, we can see that we have calendar, notifications, we have class overview, assignments,
+00:04:24
+For minutes, see students requiring attention. This uses AI to see what students may need help with. Students, lessons, content, analytics. These would be full if we use the main purpose of the teacher portal, which is these four. You can use AI to create lessons,
+00:04:54
+Assignments, quizzes, even like grade stuff and give feedback to your students. So first let's say we create a lesson.
+00:05:22
+So you can put like a subject, description, AI content, like what you need the AI to do for that. Then you can do similar things, create an assignment, create a quiz. And here to give feedback, you can send a message to your student. So here also links back to the four main things.
+00:05:50
+So that is pretty much it from the teacher portal. Pretty simple, nothing too much. Let's log out and log in to the parent portal.
+00:06:12
+So now we have PAM Portal, calendar, notifications as always. Here you have a message which can be sent from the give feedback tab as seen in the teacher portal. You have assignment reminders, report card, learning alert.
+00:06:32
+Here you have alerts again, reminders for assignments. So let's say you forgot about an assignment, your parent sees this and they're like, oh my, they forgot about assignment. You can send it to them, they'll remember.
+00:06:51
+Then we have recent activities, so there's homework, homework number five, so that's like algebra, and many others. You can see how I use AI Tutor. So well, here you have academics, how I'm doing.
+00:07:08
+Okay, we have wellness, which uses AI to track your mood and stress indicators, factors. Here you have resources which can help you. Then this is for parents who may live in
+00:07:28
+areas with social economic like reasons to may not be able to help their children or so that means they may not learn enough about like helping their children so here we have a bunch of references which would use the web to give information to parents that's all there is to parent portal
+00:07:55
+Except for the fact that you can also message your teacher or schedule a meeting. Now we log out. Logged out. We even have our last and final section, which is accessibility. This is for people who just want to customize their app or even for people who may be disabled with things like dyslexia or even vision deficiencies.

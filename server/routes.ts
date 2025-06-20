@@ -87,6 +87,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // User routes
+  app.get("/api/user/current", async (req, res) => {
+    try {
+      // For demo purposes, return the student user
+      // In a real app, this would get the user from session/JWT
+      const user = await storage.getUser(1); // Student user
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      
+      // Remove password from response
+      const { password: _, ...userResponse } = user;
+      res.json(userResponse);
+    } catch (error) {
+      console.error("Get current user error:", error);
+      res.status(500).json({ error: "Failed to get user" });
+    }
+  });
+
   // Student routes
   app.get("/api/student/:id/dashboard", async (req, res) => {
     try {

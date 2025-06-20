@@ -3,7 +3,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { useAuth } from "@/hooks/useAuth";
 import LearningPaths from "@/components/student/LearningPaths";
 import LearningGames from "@/components/student/LearningGames";
 import AIBuddy from "@/components/student/AIBuddy";
@@ -32,18 +31,11 @@ import { mockLearningPaths, mockAssignments } from "@/lib/mockData";
 export default function StudentPortal() {
   const [activeSection, setActiveSection] = useState("learning-paths");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const { user, signOut } = useAuth();
 
   const studentLevel = 7;
   const currentXP = 1240;
   const nextLevelXP = 1500;
   const xpProgress = (currentXP / nextLevelXP) * 100;
-
-  // Redirect if not authenticated or not a student
-  if (!user || user.role !== "student") {
-    window.location.href = "/";
-    return null;
-  }
 
   const sidebarItems = [
     {
@@ -93,7 +85,8 @@ export default function StudentPortal() {
   const ActiveComponent = sidebarItems.find(item => item.id === activeSection)?.component || (() => <LearningPaths paths={mockLearningPaths} />);
 
   const handleLogout = () => {
-    signOut();
+    localStorage.removeItem("user");
+    window.location.reload();
   };
 
   return (
@@ -108,8 +101,8 @@ export default function StudentPortal() {
                 {studentLevel}
               </div>
               <div>
-                <h2 className="font-bold text-lg">{user?.firstName} {user?.lastName}</h2>
-                <p className="text-sm text-slate-600">Level {studentLevel} Explorer • {user?.gradeLevel}</p>
+                <h2 className="font-bold text-lg">Alex Chen</h2>
+                <p className="text-sm text-slate-600">Level {studentLevel} Explorer</p>
               </div>
             </div>
             <Button

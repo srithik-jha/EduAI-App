@@ -5,14 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BookOpen, FileText, ClipboardList, Calendar, Download, Share2 } from "lucide-react";
-import { useAuth } from "@/hooks/useAuth";
 
 export default function ContentLibrary() {
   const [selectedType, setSelectedType] = useState("all");
-  const { user } = useAuth();
 
   const { data: generatedContent = [], isLoading } = useQuery({
-    queryKey: [`/api/teacher/${user?.id || 2}/generated-content`],
+    queryKey: ["/api/teacher/2/generated-content"],
     refetchInterval: 30000 // Refresh every 30 seconds
   });
 

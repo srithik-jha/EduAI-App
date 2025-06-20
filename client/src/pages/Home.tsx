@@ -1,130 +1,212 @@
-import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Brain, BookOpen, Users, Heart, LogIn, LogOut } from "lucide-react";
-import AuthModal from "@/components/auth/AuthModal";
+import { 
+  GraduationCap, 
+  Users, 
+  Presentation, 
+  Brain, 
+  Gamepad2, 
+  BarChart3, 
+  Shield 
+} from "lucide-react";
 
 export default function Home() {
-  const [showAuthModal, setShowAuthModal] = useState(false);
-  const [user, setUser] = useState<any>(null);
+  const [, setLocation] = useLocation();
 
-  useEffect(() => {
-    const savedUser = localStorage.getItem("user");
-    if (savedUser) {
-      setUser(JSON.parse(savedUser));
+  const portals = [
+    {
+      id: "student",
+      title: "Student Portal",
+      icon: GraduationCap,
+      color: "edu-blue",
+      features: [
+        "Personalized lesson recommendations",
+        "Track progress with rewards and badges",
+        "AI tutor for personalized help",
+        "Educational games and interactive content"
+      ],
+      path: "/student"
+    },
+    {
+      id: "teacher",
+      title: "Teacher Portal", 
+      icon: Presentation,
+      color: "edu-green",
+      features: [
+        "Class overview with performance metrics",
+        "One-click tools for creating content",
+        "Early detection of learning obstacles",
+        "AI-powered grading and feedback"
+      ],
+      path: "/teacher"
+    },
+    {
+      id: "parent",
+      title: "Parent Portal",
+      icon: Users,
+      color: "edu-purple", 
+      features: [
+        "View child's progress and achievements",
+        "Alerts for areas of concern",
+        "Access mental health resources",
+        "Direct communication with teachers"
+      ],
+      path: "/parent"
     }
-  }, []);
+  ];
 
-  const handleSignOut = () => {
-    localStorage.removeItem("user");
-    setUser(null);
-  };
-
-  const handleAuthSuccess = (userData: any) => {
-    setUser(userData);
-  };
-
-  // If user is logged in, redirect to their portal
-  useEffect(() => {
-    if (user) {
-      switch (user.role) {
-        case "student":
-          window.location.href = "/student";
-          break;
-        case "teacher":
-          window.location.href = "/teacher";
-          break;
-        case "parent":
-          window.location.href = "/parent";
-          break;
-      }
+  const platformFeatures = [
+    {
+      icon: Brain,
+      title: "AI-Powered",
+      description: "Intelligent tutoring and adaptive learning paths",
+      color: "edu-blue"
+    },
+    {
+      icon: Gamepad2,
+      title: "Gamified",
+      description: "Engaging games and rewards system",
+      color: "edu-green"
+    },
+    {
+      icon: BarChart3,
+      title: "Analytics",
+      description: "Real-time progress tracking and insights",
+      color: "edu-orange"
+    },
+    {
+      icon: Shield,
+      title: "Accessible",
+      description: "Designed for all learning abilities",
+      color: "edu-purple"
     }
-  }, [user]);
+  ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-edu-blue via-edu-purple to-edu-green flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full text-center">
-        <div className="mb-8">
-          <div className="w-20 h-20 mx-auto mb-4 bg-gradient-to-br from-edu-blue to-edu-purple rounded-full flex items-center justify-center">
-            <Brain className="w-10 h-10 text-white" />
-          </div>
-          <h1 className="text-3xl font-bold text-slate-800 mb-2">EduAI Platform</h1>
-          <p className="text-slate-600">
-            {user 
-              ? `Welcome back, ${user.firstName}!` 
-              : "Sign in to access your personalized learning experience"
-            }
-          </p>
-        </div>
-
-        {!user ? (
-          <div className="space-y-4">
-            <Button 
-              onClick={() => setShowAuthModal(true)}
-              className="w-full bg-edu-blue hover:bg-edu-blue/90"
-            >
-              <LogIn className="w-4 h-4 mr-2" />
-              Sign In / Sign Up
-            </Button>
-
-            <div className="grid gap-3 mt-6">
-              <div className="flex items-center space-x-3 p-3 bg-slate-50 rounded-lg">
-                <BookOpen className="w-8 h-8 text-edu-blue" />
-                <div className="text-left">
-                  <h3 className="font-medium text-slate-800">Student Portal</h3>
-                  <p className="text-xs text-slate-600">AI tutor, learning paths & games</p>
-                </div>
-              </div>
-              
-              <div className="flex items-center space-x-3 p-3 bg-slate-50 rounded-lg">
-                <Users className="w-8 h-8 text-edu-green" />
-                <div className="text-left">
-                  <h3 className="font-medium text-slate-800">Teacher Portal</h3>
-                  <p className="text-xs text-slate-600">AI content creation & class management</p>
-                </div>
-              </div>
-              
-              <div className="flex items-center space-x-3 p-3 bg-slate-50 rounded-lg">
-                <Heart className="w-8 h-8 text-edu-purple" />
-                <div className="text-left">
-                  <h3 className="font-medium text-slate-800">Parent Portal</h3>
-                  <p className="text-xs text-slate-600">Progress monitoring & communication</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            <div className="p-4 bg-slate-50 rounded-lg">
-              <p className="text-sm text-slate-600">Logged in as</p>
-              <p className="font-semibold text-slate-800">
-                {user.firstName} {user.lastName}
+    <div className="min-h-screen bg-slate-50">
+      {/* Hero Section */}
+      <div className="edu-gradient-blue text-white relative overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div className="fade-in">
+              <h1 className="text-5xl lg:text-6xl font-bold mb-6 leading-tight">
+                AI-Powered Learning for Everyone
+              </h1>
+              <p className="text-xl text-blue-100 mb-8 leading-relaxed">
+                A comprehensive educational platform that adapts to unique learning needs, 
+                identifies challenges, and provides targeted support for students, teachers, and parents.
               </p>
-              <p className="text-sm text-slate-500 capitalize">{user.role}</p>
+              <div className="flex flex-wrap gap-4">
+                <Button 
+                  size="lg" 
+                  className="bg-white text-blue-600 hover:bg-blue-50 font-semibold px-8 py-3"
+                  onClick={() => setLocation("/student")}
+                >
+                  Student Portal
+                </Button>
+                <Button 
+                  size="lg" 
+                  className="bg-edu-green hover:bg-green-600 font-semibold px-8 py-3"
+                  onClick={() => setLocation("/teacher")}
+                >
+                  Teacher Portal
+                </Button>
+                <Button 
+                  size="lg" 
+                  variant="outline" 
+                  className="border-2 border-white text-white hover:bg-white hover:text-blue-600 font-semibold px-8 py-3"
+                  onClick={() => setLocation("/parent")}
+                >
+                  Parent Portal
+                </Button>
+              </div>
             </div>
-            
-            <Button 
-              onClick={handleSignOut}
-              variant="outline"
-              className="w-full"
-            >
-              <LogOut className="w-4 h-4 mr-2" />
-              Sign Out
-            </Button>
+            <div className="relative bounce-gentle">
+              <div className="bg-white/10 backdrop-blur-sm rounded-3xl p-8 text-center">
+                <Brain className="w-20 h-20 text-blue-200 mx-auto mb-4" />
+                <div className="grid grid-cols-3 gap-4 mt-8">
+                  <div className="bg-white/20 rounded-lg p-4">
+                    <GraduationCap className="w-8 h-8 text-blue-200 mx-auto" />
+                  </div>
+                  <div className="bg-white/20 rounded-lg p-4">
+                    <Presentation className="w-8 h-8 text-green-200 mx-auto" />
+                  </div>
+                  <div className="bg-white/20 rounded-lg p-4">
+                    <Users className="w-8 h-8 text-purple-200 mx-auto" />
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-        )}
-
-        <div className="mt-8 pt-6 border-t border-slate-200">
-          <p className="text-xs text-slate-500">
-            Empowering education through AI technology
-          </p>
         </div>
       </div>
 
-      <AuthModal
-        isOpen={showAuthModal}
-        onClose={() => setShowAuthModal(false)}
-        onSuccess={handleAuthSuccess}
-      />
+      {/* Portal Selection */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div className="text-center mb-16">
+          <h2 className="text-4xl font-bold text-slate-800 mb-4">Choose Your Portal</h2>
+          <p className="text-xl text-slate-600 max-w-3xl mx-auto">
+            Access personalized features designed specifically for your role in the educational journey
+          </p>
+        </div>
+        
+        <div className="grid md:grid-cols-3 gap-8">
+          {portals.map((portal) => {
+            const IconComponent = portal.icon;
+            return (
+              <Card key={portal.id} className="edu-card edu-card-hover p-8 border-slate-200">
+                <CardContent className="p-0">
+                  <div className="text-center mb-6">
+                    <div className={`bg-${portal.color}/10 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4`}>
+                      <IconComponent className={`w-8 h-8 text-${portal.color}`} />
+                    </div>
+                    <h3 className="text-2xl font-bold text-slate-800 mb-2">{portal.title}</h3>
+                  </div>
+                  <ul className="space-y-3 mb-8">
+                    {portal.features.map((feature, index) => (
+                      <li key={index} className="flex items-center text-slate-600">
+                        <div className={`w-2 h-2 bg-${portal.color} rounded-full mr-3 flex-shrink-0`} />
+                        {feature}
+                      </li>
+                    ))}
+                  </ul>
+                  <Button 
+                    className={`w-full bg-${portal.color} hover:bg-${portal.color}/90 text-white py-3 font-semibold`}
+                    onClick={() => setLocation(portal.path)}
+                  >
+                    Enter {portal.title}
+                  </Button>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Features Section */}
+      <div className="bg-white py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold text-slate-800 mb-4">Platform Features</h2>
+            <p className="text-xl text-slate-600">Comprehensive tools for modern education</p>
+          </div>
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {platformFeatures.map((feature, index) => {
+              const IconComponent = feature.icon;
+              return (
+                <div key={index} className="text-center">
+                  <div className={`bg-${feature.color}/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4`}>
+                    <IconComponent className={`w-8 h-8 text-${feature.color}`} />
+                  </div>
+                  <h3 className="text-lg font-semibold text-slate-800 mb-2">{feature.title}</h3>
+                  <p className="text-slate-600">{feature.description}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

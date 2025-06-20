@@ -17,10 +17,6 @@ interface StudentsAttentionProps {
 }
 
 export default function StudentsAttention({ students }: StudentsAttentionProps) {
-  // Get students from teacher's classes
-  const { data: teacherStudents = [] } = useQuery({
-    queryKey: ["/api/users/students"],
-  });
   const defaultStudents: Student[] = [
     {
       id: 1,

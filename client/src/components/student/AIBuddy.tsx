@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useAuth } from "@/hooks/useAuth";
 import { Bot, Send } from "lucide-react";
 
 interface Message {
@@ -14,12 +13,15 @@ interface Message {
 }
 
 export default function AIBuddy() {
-  const { user } = useAuth();
+  const { data: currentUser } = useQuery({
+    queryKey: ["/api/user/current"],
+  });
+
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState("");
 
-  // Get student's name from auth context
-  const studentName = user?.firstName || user?.username || "there";
+  // Get student's name from current user data
+  const studentName = (currentUser as any)?.name || (currentUser as any)?.username || "there";
 
   // Initialize with personalized greeting
   useEffect(() => {
@@ -107,7 +109,7 @@ export default function AIBuddy() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          studentId: user?.id || 1,
+          studentId: 1, // Current student ID
           question: inputValue,
           response: response,
           subject: inputValue.toLowerCase().includes('math') ? 'Math' : 

@@ -6,18 +6,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { useAuth } from "@/hooks/useAuth";
 import { UserPlus, BookOpen, Users } from "lucide-react";
 
 export default function ClassEnrollment() {
   const [classCode, setClassCode] = useState("");
   const { toast } = useToast();
-  const { user } = useAuth();
 
   const enrollMutation = useMutation({
     mutationFn: (code: string) => apiRequest("POST", "/api/class/enroll", {
       classCode: code,
-      studentId: user?.id || 1
+      studentId: 1 // Current student ID
     }),
     onSuccess: (response) => {
       response.json().then(data => {

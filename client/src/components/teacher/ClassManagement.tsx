@@ -11,7 +11,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { queryClient } from "@/lib/queryClient";
-import { useAuth } from "@/hooks/useAuth";
 import { Users, Plus, MessageSquare, Copy, Settings, BookOpen } from "lucide-react";
 
 export default function ClassManagement() {
@@ -25,10 +24,9 @@ export default function ClassManagement() {
     maxStudents: 30
   });
   const { toast } = useToast();
-  const { user } = useAuth();
 
   const { data: classes = [], isLoading } = useQuery({
-    queryKey: [`/api/teacher/${user?.id || 2}/classes`]
+    queryKey: ["/api/teacher/2/classes"]
   });
 
   const classArray = Array.isArray(classes) ? classes : [];
@@ -36,7 +34,7 @@ export default function ClassManagement() {
   const createClassMutation = useMutation({
     mutationFn: (classData: any) => apiRequest("POST", "/api/class/create", {
       ...classData,
-      teacherId: user?.id || 2
+      teacherId: 2
     }),
     onSuccess: (response) => {
       response.json().then(newClassData => {
@@ -68,7 +66,7 @@ export default function ClassManagement() {
     mutationFn: ({ classId, content }: { classId: number; content: string }) => 
       apiRequest("POST", "/api/announcements", {
         classId,
-        senderId: user?.id || 2,
+        senderId: 2,
         content,
         title: "Class Announcement"
       }),

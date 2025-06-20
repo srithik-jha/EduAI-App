@@ -1,7 +1,6 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-// import authRoutes from "./routes/auth";
 import bcrypt from "bcrypt";
 import { 
   insertWellnessCheckinSchema, 
@@ -16,10 +15,7 @@ import {
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Auth routes
-  // app.use("/api/auth", authRoutes);
-  
-  // Legacy authentication routes (keeping for compatibility)
+  // Authentication routes
   app.post("/api/auth/register", async (req, res) => {
     try {
       const userData = insertUserSchema.parse(req.body);

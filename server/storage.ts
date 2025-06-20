@@ -93,7 +93,11 @@ export class MemStorage implements IStorage {
       lastName: "Johnson",
       gradeLevel: "10",
       parentId: null,
-      createdAt: new Date()
+      profileImageUrl: null,
+      isActive: true,
+      lastLoginAt: null,
+      createdAt: new Date(),
+      updatedAt: new Date()
     };
 
     const teacher: User = {
@@ -106,7 +110,11 @@ export class MemStorage implements IStorage {
       lastName: "Davis",
       gradeLevel: null,
       parentId: null,
-      createdAt: new Date()
+      profileImageUrl: null,
+      isActive: true,
+      lastLoginAt: null,
+      createdAt: new Date(),
+      updatedAt: new Date()
     };
 
     const parent: User = {
@@ -119,7 +127,11 @@ export class MemStorage implements IStorage {
       lastName: "Johnson",
       gradeLevel: null,
       parentId: null,
-      createdAt: new Date()
+      profileImageUrl: null,
+      isActive: true,
+      lastLoginAt: null,
+      createdAt: new Date(),
+      updatedAt: new Date()
     };
 
     this.users.set(student.id, student);

@@ -91,9 +91,22 @@ export default function RecentActivities({ activities }: RecentActivitiesProps) 
     </Badge>
   );
 
-  const formatTimeAgo = (date: Date | string) => {
+  const formatTimeAgo = (date: Date | string | null | undefined) => {
     const now = new Date();
-    const activityDate = typeof date === 'string' ? new Date(date) : date;
+    
+    if (!date) {
+      return "Just now";
+    }
+    
+    let activityDate: Date;
+    
+    if (typeof date === 'string') {
+      activityDate = new Date(date);
+    } else if (date instanceof Date) {
+      activityDate = date;
+    } else {
+      return "Just now";
+    }
     
     if (!activityDate || isNaN(activityDate.getTime())) {
       return "Just now";
@@ -141,7 +154,7 @@ export default function RecentActivities({ activities }: RecentActivitiesProps) 
                 </div>
                 <div className="flex items-center gap-2 ml-4">
                   {activity.score !== null && getScoreBadge(activity.score, activity.type)}
-                  {getXPBadge(activity.xpEarned)}
+                  {activity.xpEarned && getXPBadge(activity.xpEarned)}
                 </div>
               </div>
             );
@@ -162,8 +175,12 @@ export default function RecentActivities({ activities }: RecentActivitiesProps) 
               <span>Total XP this week: 
                 <span className="font-semibold text-purple-600 ml-1">
                   {activitiesToShow
-                    .filter(a => new Date(a.completedAt).getTime() > Date.now() - 7 * 24 * 60 * 60 * 1000)
-                    .reduce((total, a) => total + a.xpEarned, 0)}
+                    .filter(a => {
+                      const activityDate = a.completedAt ? new Date(a.completedAt) : null;
+                      return activityDate && !isNaN(activityDate.getTime()) && 
+                             activityDate.getTime() > Date.now() - 7 * 24 * 60 * 60 * 1000;
+                    })
+                    .reduce((total, a) => total + (a.xpEarned || 0), 0)}
                 </span>
               </span>
             </div>

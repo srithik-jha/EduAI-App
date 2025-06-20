@@ -13,6 +13,7 @@ import {
   insertGeneratedContentSchema,
   insertClassSchema
 } from "@shared/schema";
+import { generateParentResource, generateLearningResources, generateWellnessContent } from "./ai-service";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication routes
@@ -442,6 +443,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("AI interaction tracking error:", error);
       res.status(500).json({ error: "Failed to track AI interaction" });
+    }
+  });
+
+  // AI-generated parent resources
+  app.get("/api/parent/resources/:topic", async (req, res) => {
+    try {
+      const { topic } = req.params;
+      const resource = await generateParentResource(topic);
+      res.json(resource);
+    } catch (error) {
+      console.error("Parent resource generation error:", error);
+      res.status(500).json({ error: "Failed to generate parent resource" });
+    }
+  });
+
+  // AI-generated learning resources
+  app.get("/api/learning/resources/:subject", async (req, res) => {
+    try {
+      const { subject } = req.params;
+      const { gradeLevel } = req.query;
+      const resources = await generateLearningResources(subject, gradeLevel as string);
+      res.json(resources);
+    } catch (error) {
+      console.error("Learning resource generation error:", error);
+      res.status(500).json({ error: "Failed to generate learning resources" });
+    }
+  });
+
+  // AI-generated wellness content
+  app.get("/api/wellness/content/:type", async (req, res) => {
+    try {
+      const { type } = req.params;
+      const content = await generateWellnessContent(type as 'activity' | 'tip' | 'resource');
+      res.json(content);
+    } catch (error) {
+      console.error("Wellness content generation error:", error);
+      res.status(500).json({ error: "Failed to generate wellness content" });
     }
   });
 

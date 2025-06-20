@@ -70,8 +70,11 @@ export const classes = pgTable("classes", {
   name: text("name").notNull(),
   subject: text("subject").notNull(),
   gradeLevel: text("grade_level").notNull(),
+  classCode: text("class_code").notNull().unique(),
   students: json("students").$type<number[]>().default([]),
   schedule: text("schedule"),
+  maxStudents: integer("max_students").default(30),
+  isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -89,11 +92,40 @@ export const activities = pgTable("activities", {
 export const messages = pgTable("messages", {
   id: serial("id").primaryKey(),
   senderId: integer("sender_id").notNull(),
-  receiverId: integer("receiver_id").notNull(),
+  receiverId: integer("receiver_id"),
+  classId: integer("class_id"),
   subject: text("subject"),
   content: text("content").notNull(),
+  type: text("type").default("message"), // 'message', 'announcement', 'notification'
   isRead: boolean("is_read").default(false),
   sentAt: timestamp("sent_at").defaultNow(),
+});
+
+export const aiInteractions = pgTable("ai_interactions", {
+  id: serial("id").primaryKey(),
+  studentId: integer("student_id").notNull(),
+  question: text("question").notNull(),
+  response: text("response").notNull(),
+  subject: text("subject"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const generatedContent = pgTable("generated_content", {
+  id: serial("id").primaryKey(),
+  teacherId: integer("teacher_id").notNull(),
+  type: text("type").notNull(), // 'lesson', 'quiz', 'assignment', 'test'
+  title: text("title").notNull(),
+  subject: text("subject").notNull(),
+  gradeLevel: text("grade_level").notNull(),
+  content: json("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const classEnrollments = pgTable("class_enrollments", {
+  id: serial("id").primaryKey(),
+  classId: integer("class_id").notNull(),
+  studentId: integer("student_id").notNull(),
+  enrolledAt: timestamp("enrolled_at").defaultNow(),
 });
 
 // Insert schemas
@@ -146,8 +178,11 @@ export const insertClassSchema = createInsertSchema(classes).pick({
   name: true,
   subject: true,
   gradeLevel: true,
+  classCode: true,
   students: true,
   schedule: true,
+  maxStudents: true,
+  isActive: true,
 });
 
 export const insertActivitySchema = createInsertSchema(activities).pick({
@@ -162,8 +197,31 @@ export const insertActivitySchema = createInsertSchema(activities).pick({
 export const insertMessageSchema = createInsertSchema(messages).pick({
   senderId: true,
   receiverId: true,
+  classId: true,
   subject: true,
   content: true,
+  type: true,
+});
+
+export const insertAiInteractionSchema = createInsertSchema(aiInteractions).pick({
+  studentId: true,
+  question: true,
+  response: true,
+  subject: true,
+});
+
+export const insertGeneratedContentSchema = createInsertSchema(generatedContent).pick({
+  teacherId: true,
+  type: true,
+  title: true,
+  subject: true,
+  gradeLevel: true,
+  content: true,
+});
+
+export const insertClassEnrollmentSchema = createInsertSchema(classEnrollments).pick({
+  classId: true,
+  studentId: true,
 });
 
 // Types
@@ -183,3 +241,9 @@ export type InsertActivity = z.infer<typeof insertActivitySchema>;
 export type Activity = typeof activities.$inferSelect;
 export type InsertMessage = z.infer<typeof insertMessageSchema>;
 export type Message = typeof messages.$inferSelect;
+export type InsertAiInteraction = z.infer<typeof insertAiInteractionSchema>;
+export type AiInteraction = typeof aiInteractions.$inferSelect;
+export type InsertGeneratedContent = z.infer<typeof insertGeneratedContentSchema>;
+export type GeneratedContent = typeof generatedContent.$inferSelect;
+export type InsertClassEnrollment = z.infer<typeof insertClassEnrollmentSchema>;
+export type ClassEnrollment = typeof classEnrollments.$inferSelect;

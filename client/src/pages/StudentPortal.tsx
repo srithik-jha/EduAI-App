@@ -10,6 +10,7 @@ import Assignments from "@/components/student/Assignments";
 import WellnessCheck from "@/components/student/WellnessCheck";
 import Assessment from "@/components/student/Assessment";
 import ProgressAchievements from "@/components/student/ProgressAchievements";
+import ClassEnrollment from "@/components/student/ClassEnrollment";
 import { 
   BookOpen, 
   PenTool, 
@@ -22,7 +23,8 @@ import {
   User,
   LogOut,
   Menu,
-  X
+  X,
+  Users
 } from "lucide-react";
 import { mockLearningPaths, mockAssignments } from "@/lib/mockData";
 

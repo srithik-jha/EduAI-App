@@ -6,6 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import ClassOverview from "@/components/teacher/ClassOverview";
 import AICreator from "@/components/teacher/AICreator";
 import StudentsAttention from "@/components/teacher/StudentsAttention";
+import ContentLibrary from "@/components/teacher/ContentLibrary";
+import ClassManagement from "@/components/teacher/ClassManagement";
 import { Book, FileText, HelpCircle, PenTool, Calendar, Bell, Plus, Users, AlertTriangle, Clock, BarChart3, Menu, X } from "lucide-react";
 
 export default function TeacherPortal() {
@@ -19,14 +21,26 @@ export default function TeacherPortal() {
   const sidebarItems = [
     {
       id: "content-creation",
-      label: "Content Creation",
+      label: "AI Content Creator",
       icon: PenTool,
       badge: "AI"
     },
     {
+      id: "content-library", 
+      label: "Content Library",
+      icon: FileText,
+      badge: null
+    },
+    {
+      id: "class-management",
+      label: "Class Management", 
+      icon: Users,
+      badge: null
+    },
+    {
       id: "class-overview",
       label: "Class Overview",
-      icon: Users,
+      icon: BarChart3,
       badge: "127"
     },
     {
@@ -114,7 +128,7 @@ export default function TeacherPortal() {
       case "content-creation":
         return (
           <div className="space-y-6">
-            <h2 className="text-2xl font-bold text-slate-800">Content Creation</h2>
+            <h2 className="text-2xl font-bold text-slate-800">AI Content Creation</h2>
             <div className="grid md:grid-cols-2 gap-6">
               {quickActions.map((action, index) => (
                 <AICreator key={index} type={action.action}>
@@ -131,7 +145,7 @@ export default function TeacherPortal() {
                       </div>
                       <Button className="w-full">
                         <Plus className="w-4 h-4 mr-2" />
-                        Create Now
+                        Create with AI
                       </Button>
                     </CardContent>
                   </Card>
@@ -140,9 +154,13 @@ export default function TeacherPortal() {
             </div>
           </div>
         );
+      case "content-library":
+        return <ContentLibrary />;
+      case "class-management":
+        return <ClassManagement />;
       case "class-overview":
         return <ClassOverview dashboard={dashboard || {}} />;
-      case "students-attention":
+      case "attention-monitoring":
         return <StudentsAttention students={[]} />;
       case "schedule":
         return (

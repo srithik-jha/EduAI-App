@@ -6,11 +6,14 @@ import {
   WellnessCheckin, InsertWellnessCheckin,
   Class, InsertClass,
   Activity, InsertActivity,
-  Message, InsertMessage
+  Message, InsertMessage,
+  AiInteraction, InsertAiInteraction,
+  GeneratedContent, InsertGeneratedContent,
+  ClassEnrollment, InsertClassEnrollment
 } from "../shared/schema";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
-import { users, learningPaths, assignments, achievements, wellnessCheckins, classes, activities, messages } from "../shared/schema";
+import { users, learningPaths, assignments, achievements, wellnessCheckins, classes, activities, messages, aiInteractions, generatedContent, classEnrollments } from "../shared/schema";
 
 export interface IStorage {
   // Users
@@ -54,8 +57,23 @@ export interface IStorage {
   
   // Messages
   getMessagesByUser(userId: number): Promise<Message[]>;
+  getMessagesByClass(classId: number): Promise<Message[]>;
   createMessage(message: InsertMessage): Promise<Message>;
+  createAnnouncement(classId: number, senderId: number, content: string): Promise<Message>;
   markMessageAsRead(messageId: number): Promise<Message>;
+  
+  // AI Interactions
+  getAiInteractionsByStudent(studentId: number): Promise<AiInteraction[]>;
+  createAiInteraction(interaction: InsertAiInteraction): Promise<AiInteraction>;
+  
+  // Generated Content
+  getGeneratedContentByTeacher(teacherId: number): Promise<GeneratedContent[]>;
+  createGeneratedContent(content: InsertGeneratedContent): Promise<GeneratedContent>;
+  
+  // Class Enrollments
+  enrollStudentInClass(classId: number, studentId: number): Promise<ClassEnrollment>;
+  getStudentsByClass(classId: number): Promise<User[]>;
+  getClassByCode(classCode: string): Promise<Class | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -67,6 +85,9 @@ export class MemStorage implements IStorage {
   private classes: Map<number, Class> = new Map();
   private activities: Map<number, Activity> = new Map();
   private messages: Map<number, Message> = new Map();
+  private aiInteractions: Map<number, AiInteraction> = new Map();
+  private generatedContent: Map<number, GeneratedContent> = new Map();
+  private classEnrollments: Map<number, ClassEnrollment> = new Map();
 
   private currentUserId = 1;
   private currentLearningPathId = 1;
@@ -76,6 +97,9 @@ export class MemStorage implements IStorage {
   private currentClassId = 1;
   private currentActivityId = 1;
   private currentMessageId = 1;
+  private currentAiInteractionId = 1;
+  private currentGeneratedContentId = 1;
+  private currentClassEnrollmentId = 1;
 
   constructor() {
     this.initializeData();
@@ -408,7 +432,9 @@ export class MemStorage implements IStorage {
       id,
       students: [],
       createdAt: new Date(),
-      schedule: insertClass.schedule || null
+      schedule: insertClass.schedule || null,
+      isActive: insertClass.isActive !== undefined ? insertClass.isActive : true,
+      maxStudents: insertClass.maxStudents !== undefined ? insertClass.maxStudents : 30
     };
     this.classes.set(id, classData);
     return classData;
@@ -471,7 +497,10 @@ export class MemStorage implements IStorage {
       id,
       isRead: false,
       sentAt: new Date(),
-      subject: insertMessage.subject || null
+      subject: insertMessage.subject || null,
+      type: insertMessage.type || "message",
+      classId: insertMessage.classId || null,
+      receiverId: insertMessage.receiverId || null
     };
     this.messages.set(id, message);
     return message;
@@ -484,6 +513,113 @@ export class MemStorage implements IStorage {
     const updatedMessage = { ...message, isRead: true };
     this.messages.set(messageId, updatedMessage);
     return updatedMessage;
+  }
+
+  // New methods for expanded functionality
+  async getMessagesByClass(classId: number): Promise<Message[]> {
+    return Array.from(this.messages.values())
+      .filter(message => message.classId === classId)
+      .sort((a, b) => {
+        const aDate = a.sentAt || new Date(0);
+        const bDate = b.sentAt || new Date(0);
+        return bDate.getTime() - aDate.getTime();
+      });
+  }
+
+  async createAnnouncement(classId: number, senderId: number, content: string): Promise<Message> {
+    const id = this.currentMessageId++;
+    const message: Message = {
+      id,
+      senderId,
+      receiverId: null,
+      classId,
+      subject: null,
+      content,
+      type: "announcement",
+      isRead: false,
+      sentAt: new Date()
+    };
+    this.messages.set(id, message);
+    return message;
+  }
+
+  async getAiInteractionsByStudent(studentId: number): Promise<AiInteraction[]> {
+    return Array.from(this.aiInteractions.values())
+      .filter(interaction => interaction.studentId === studentId)
+      .sort((a, b) => {
+        const aDate = a.createdAt || new Date(0);
+        const bDate = b.createdAt || new Date(0);
+        return bDate.getTime() - aDate.getTime();
+      });
+  }
+
+  async createAiInteraction(insertInteraction: InsertAiInteraction): Promise<AiInteraction> {
+    const id = this.currentAiInteractionId++;
+    const interaction: AiInteraction = {
+      ...insertInteraction,
+      id,
+      createdAt: new Date(),
+      subject: insertInteraction.subject || null
+    };
+    this.aiInteractions.set(id, interaction);
+    return interaction;
+  }
+
+  async getGeneratedContentByTeacher(teacherId: number): Promise<GeneratedContent[]> {
+    return Array.from(this.generatedContent.values())
+      .filter(content => content.teacherId === teacherId)
+      .sort((a, b) => {
+        const aDate = a.createdAt || new Date(0);
+        const bDate = b.createdAt || new Date(0);
+        return bDate.getTime() - aDate.getTime();
+      });
+  }
+
+  async createGeneratedContent(insertContent: InsertGeneratedContent): Promise<GeneratedContent> {
+    const id = this.currentGeneratedContentId++;
+    const content: GeneratedContent = {
+      ...insertContent,
+      id,
+      createdAt: new Date()
+    };
+    this.generatedContent.set(id, content);
+    return content;
+  }
+
+  async enrollStudentInClass(classId: number, studentId: number): Promise<ClassEnrollment> {
+    const id = this.currentClassEnrollmentId++;
+    const enrollment: ClassEnrollment = {
+      id,
+      classId,
+      studentId,
+      enrolledAt: new Date()
+    };
+    this.classEnrollments.set(id, enrollment);
+    
+    // Also update the class's students array
+    const classData = this.classes.get(classId);
+    if (classData) {
+      const updatedClass = {
+        ...classData,
+        students: [...(classData.students || []), studentId]
+      };
+      this.classes.set(classId, updatedClass);
+    }
+    
+    return enrollment;
+  }
+
+  async getStudentsByClass(classId: number): Promise<User[]> {
+    const enrollments = Array.from(this.classEnrollments.values())
+      .filter(enrollment => enrollment.classId === classId);
+    
+    return enrollments.map(enrollment => this.users.get(enrollment.studentId))
+      .filter((user): user is User => user !== undefined);
+  }
+
+  async getClassByCode(classCode: string): Promise<Class | undefined> {
+    return Array.from(this.classes.values())
+      .find(classData => classData.classCode === classCode);
   }
 }
 
@@ -706,6 +842,85 @@ export class DatabaseStorage implements IStorage {
       .where(eq(messages.id, messageId))
       .returning();
     return message;
+  }
+
+  // New methods for expanded functionality
+  async getMessagesByClass(classId: number): Promise<Message[]> {
+    return await db.select().from(messages).where(eq(messages.classId, classId));
+  }
+
+  async createAnnouncement(classId: number, senderId: number, content: string): Promise<Message> {
+    const [message] = await db
+      .insert(messages)
+      .values({
+        senderId,
+        receiverId: null,
+        classId,
+        subject: null,
+        content,
+        type: "announcement",
+        isRead: false,
+        sentAt: new Date()
+      })
+      .returning();
+    return message;
+  }
+
+  async getAiInteractionsByStudent(studentId: number): Promise<AiInteraction[]> {
+    return await db.select().from(aiInteractions).where(eq(aiInteractions.studentId, studentId));
+  }
+
+  async createAiInteraction(insertInteraction: InsertAiInteraction): Promise<AiInteraction> {
+    const [interaction] = await db
+      .insert(aiInteractions)
+      .values({
+        ...insertInteraction,
+        createdAt: new Date()
+      })
+      .returning();
+    return interaction;
+  }
+
+  async getGeneratedContentByTeacher(teacherId: number): Promise<GeneratedContent[]> {
+    return await db.select().from(generatedContent).where(eq(generatedContent.teacherId, teacherId));
+  }
+
+  async createGeneratedContent(insertContent: InsertGeneratedContent): Promise<GeneratedContent> {
+    const [content] = await db
+      .insert(generatedContent)
+      .values({
+        ...insertContent,
+        createdAt: new Date()
+      })
+      .returning();
+    return content;
+  }
+
+  async enrollStudentInClass(classId: number, studentId: number): Promise<ClassEnrollment> {
+    const [enrollment] = await db
+      .insert(classEnrollments)
+      .values({
+        classId,
+        studentId,
+        enrolledAt: new Date()
+      })
+      .returning();
+    return enrollment;
+  }
+
+  async getStudentsByClass(classId: number): Promise<User[]> {
+    const enrollments = await db
+      .select({ user: users })
+      .from(classEnrollments)
+      .innerJoin(users, eq(classEnrollments.studentId, users.id))
+      .where(eq(classEnrollments.classId, classId));
+    
+    return enrollments.map(e => e.user);
+  }
+
+  async getClassByCode(classCode: string): Promise<Class | undefined> {
+    const [classData] = await db.select().from(classes).where(eq(classes.classCode, classCode));
+    return classData || undefined;
   }
 }
 

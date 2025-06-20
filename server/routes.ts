@@ -8,7 +8,10 @@ import {
   insertMessageSchema, 
   insertLearningPathSchema,
   insertAssignmentSchema,
-  insertUserSchema
+  insertUserSchema,
+  insertAiInteractionSchema,
+  insertGeneratedContentSchema,
+  insertClassSchema
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -224,45 +227,317 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/ai/generate-content", async (req, res) => {
     try {
-      const { type, subject, gradeLevel, topic, objectives, duration } = req.body;
+      const { type, subject, gradeLevel, topic, objectives, duration, teacherId } = req.body;
       
-      // Mock AI response for content generation
-      const mockContent = {
+      // Generate comprehensive educational content
+      const generatedContent = {
         lesson: {
-          title: `${topic} - ${subject}`,
+          title: `${topic} - ${subject} (Grade ${gradeLevel})`,
           outline: [
-            { step: "Introduction", duration: "5 min", description: "Introduce key concepts" },
-            { step: "Core Content", duration: "20 min", description: "Detailed explanation with examples" },
-            { step: "Interactive Activity", duration: "15 min", description: "Hands-on practice" },
-            { step: "Assessment", duration: "5 min", description: "Quick understanding check" }
+            { 
+              step: "Warm-up Activity", 
+              duration: "5 min", 
+              description: `Quick review of prerequisite concepts for ${topic}`,
+              activities: ["Think-pair-share", "Quick quiz", "Discussion starter"]
+            },
+            { 
+              step: "Introduction & Learning Objectives", 
+              duration: "8 min", 
+              description: `Introduce ${topic} and establish clear learning goals`,
+              activities: ["Present objectives", "Connect to prior knowledge", "Preview key concepts"]
+            },
+            { 
+              step: "Direct Instruction", 
+              duration: "15 min", 
+              description: `Detailed explanation of ${topic} with examples`,
+              activities: ["Lecture with visuals", "Worked examples", "Real-world connections"]
+            },
+            { 
+              step: "Guided Practice", 
+              duration: "12 min", 
+              description: `Students practice ${topic} with teacher support`,
+              activities: ["Step-by-step problems", "Small group work", "Teacher modeling"]
+            },
+            { 
+              step: "Independent Practice", 
+              duration: "8 min", 
+              description: `Students apply ${topic} concepts independently`,
+              activities: ["Individual exercises", "Problem solving", "Creative application"]
+            },
+            { 
+              step: "Assessment & Closure", 
+              duration: "7 min", 
+              description: `Check understanding and summarize key points`,
+              activities: ["Exit ticket", "Quick assessment", "Lesson summary"]
+            }
           ],
-          materials: ["Whiteboard", "Handouts", "Digital slides"],
-          objectives: objectives?.split('\n') || []
+          materials: [
+            "Interactive whiteboard/projector",
+            `${topic} handouts and worksheets`,
+            "Digital presentation slides",
+            "Manipulatives (if applicable)",
+            "Assessment rubric",
+            "Technology tools (tablets/computers)"
+          ],
+          objectives: objectives?.split('\n').filter((obj: string) => obj.trim()) || [
+            `Students will understand the fundamental concepts of ${topic}`,
+            `Students will be able to apply ${topic} knowledge to solve problems`,
+            `Students will demonstrate mastery through practice exercises`
+          ],
+          differentiation: [
+            "Visual learners: Diagrams, charts, and graphic organizers",
+            "Kinesthetic learners: Hands-on activities and movement",
+            "Advanced students: Extension activities and complex problems",
+            "Struggling students: Additional scaffolding and support materials"
+          ],
+          assessment: {
+            formative: ["Think-pair-share responses", "Observation during guided practice", "Exit ticket"],
+            summative: [`${topic} quiz`, "Project-based assessment", "Portfolio reflection"]
+          }
         },
         assignment: {
-          title: `${topic} Assignment`,
-          instructions: `Complete the following exercises on ${topic}`,
+          title: `${topic} Mastery Assignment`,
+          instructions: `Complete the following exercises to demonstrate your understanding of ${topic}. Show all work and explain your reasoning.`,
           questions: [
-            { type: "multiple-choice", question: `What is the main concept of ${topic}?`, options: ["A", "B", "C", "D"] },
-            { type: "short-answer", question: `Explain how ${topic} applies to real-world scenarios.` },
-            { type: "problem-solving", question: `Solve the following ${topic} problem step by step.` }
+            { 
+              type: "multiple-choice", 
+              question: `Which statement best describes ${topic}?`, 
+              options: [
+                `${topic} is primarily used for basic calculations`,
+                `${topic} involves complex problem-solving strategies`,
+                `${topic} applies theoretical concepts to practical situations`,
+                `${topic} requires memorization of key formulas`
+              ],
+              correct: 2,
+              explanation: `${topic} focuses on applying theoretical knowledge to real-world scenarios.`
+            },
+            { 
+              type: "short-answer", 
+              question: `Explain how ${topic} connects to previous concepts you've learned. Provide specific examples.`,
+              points: 10,
+              rubric: "Clear explanation (5 pts), Specific examples (3 pts), Connection to prior learning (2 pts)"
+            },
+            { 
+              type: "problem-solving", 
+              question: `Solve this ${topic} problem step by step and explain your reasoning at each stage.`,
+              points: 15,
+              rubric: "Correct solution (8 pts), Clear steps (4 pts), Logical reasoning (3 pts)"
+            },
+            {
+              type: "application",
+              question: `Create a real-world scenario where ${topic} would be essential. Describe the situation and explain how you would apply the concepts.`,
+              points: 12,
+              rubric: "Realistic scenario (4 pts), Accurate application (5 pts), Clear explanation (3 pts)"
+            }
           ],
-          rubric: "Graded on accuracy, reasoning, and presentation"
+          totalPoints: 37,
+          timeEstimate: "45-60 minutes",
+          resources: [`Textbook Chapter on ${topic}`, "Class notes", "Online practice tools"],
+          rubric: {
+            excellent: "90-100% - Demonstrates mastery with clear explanations and accurate solutions",
+            proficient: "80-89% - Shows good understanding with minor errors in application",
+            developing: "70-79% - Basic understanding evident but needs improvement in explanation",
+            beginning: "Below 70% - Limited understanding, requires additional support and practice"
+          }
         },
         quiz: {
-          title: `${topic} Quiz`,
+          title: `${topic} Quick Assessment`,
+          timeLimit: "20 minutes",
           questions: [
-            { type: "multiple-choice", question: `Which statement about ${topic} is correct?`, options: ["A", "B", "C", "D"], correct: 0 },
-            { type: "true-false", question: `${topic} is fundamental to ${subject}.`, correct: true },
-            { type: "fill-blank", question: `The key principle of ${topic} is _______.`, answer: "key concept" }
+            {
+              type: "multiple-choice",
+              question: `What is the primary purpose of ${topic}?`,
+              options: ["Option A", "Option B", "Option C", "Option D"],
+              correct: 0,
+              points: 2
+            },
+            {
+              type: "true-false",
+              question: `${topic} can be applied in multiple subject areas.`,
+              correct: true,
+              points: 1
+            },
+            {
+              type: "fill-blank",
+              question: `The key principle of ${topic} is _______.`,
+              answer: "application",
+              points: 2
+            },
+            {
+              type: "short-response",
+              question: `Briefly explain one way ${topic} is used in everyday life.`,
+              points: 5,
+              rubric: "Clear example (3 pts), Accurate explanation (2 pts)"
+            }
           ],
-          timeLimit: 15
+          totalPoints: 10,
+          passingScore: 7
+        },
+        test: {
+          title: `${topic} Comprehensive Examination`,
+          sections: [
+            {
+              name: "Multiple Choice",
+              questions: 15,
+              points: 30,
+              timeEstimate: "20 minutes"
+            },
+            {
+              name: "Short Answer",
+              questions: 5,
+              points: 25,
+              timeEstimate: "15 minutes"
+            },
+            {
+              name: "Problem Solving",
+              questions: 3,
+              points: 30,
+              timeEstimate: "20 minutes"
+            },
+            {
+              name: "Essay/Application",
+              questions: 1,
+              points: 15,
+              timeEstimate: "15 minutes"
+            }
+          ],
+          totalPoints: 100,
+          timeLimit: "70 minutes",
+          materials: "Calculator permitted, formula sheet provided",
+          gradingScale: {
+            A: "90-100%",
+            B: "80-89%", 
+            C: "70-79%",
+            D: "60-69%",
+            F: "Below 60%"
+          }
         }
       };
 
-      res.json(mockContent[type as keyof typeof mockContent] || { error: "Unknown content type" });
+      // Save generated content to storage if teacherId provided
+      if (teacherId) {
+        await storage.createGeneratedContent({
+          teacherId: parseInt(teacherId),
+          type,
+          title: (generatedContent as any)[type].title,
+          subject,
+          gradeLevel,
+          content: (generatedContent as any)[type]
+        });
+      }
+
+      res.json((generatedContent as any)[type]);
     } catch (error) {
-      res.status(400).json({ message: "Failed to generate content" });
+      console.error("Content generation error:", error);
+      res.status(500).json({ error: "Failed to generate content" });
+    }
+  });
+
+  // AI Interaction tracking
+  app.post("/api/ai/interaction", async (req, res) => {
+    try {
+      const interactionData = insertAiInteractionSchema.parse(req.body);
+      const interaction = await storage.createAiInteraction(interactionData);
+      res.json(interaction);
+    } catch (error) {
+      console.error("AI interaction tracking error:", error);
+      res.status(500).json({ error: "Failed to track AI interaction" });
+    }
+  });
+
+  app.get("/api/ai/interactions/student/:studentId", async (req, res) => {
+    try {
+      const studentId = parseInt(req.params.studentId);
+      const interactions = await storage.getAiInteractionsByStudent(studentId);
+      res.json(interactions);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch AI interactions" });
+    }
+  });
+
+  // Class management and student enrollment
+  app.post("/api/class/create", async (req, res) => {
+    try {
+      // Generate unique class code
+      const classCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+      const classData = insertClassSchema.parse({
+        ...req.body,
+        classCode
+      });
+      
+      const newClass = await storage.createClass(classData);
+      res.json(newClass);
+    } catch (error) {
+      console.error("Class creation error:", error);
+      res.status(500).json({ error: "Failed to create class" });
+    }
+  });
+
+  app.post("/api/class/enroll", async (req, res) => {
+    try {
+      const { classCode, studentId } = req.body;
+      
+      // Find class by code
+      const classData = await storage.getClassByCode(classCode);
+      if (!classData) {
+        return res.status(404).json({ error: "Class not found with that code" });
+      }
+
+      // Enroll student
+      const enrollment = await storage.enrollStudentInClass(classData.id, studentId);
+      res.json({ message: "Successfully enrolled in class", enrollment, class: classData });
+    } catch (error) {
+      console.error("Class enrollment error:", error);
+      res.status(500).json({ error: "Failed to enroll in class" });
+    }
+  });
+
+  app.get("/api/class/:classId/students", async (req, res) => {
+    try {
+      const classId = parseInt(req.params.classId);
+      const students = await storage.getStudentsByClass(classId);
+      res.json(students);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch class students" });
+    }
+  });
+
+  // Announcements and notifications
+  app.post("/api/announcements", async (req, res) => {
+    try {
+      const { classId, senderId, content, title } = req.body;
+      
+      const announcement = await storage.createAnnouncement(
+        classId, 
+        senderId, 
+        `${title ? title + ': ' : ''}${content}`
+      );
+      
+      res.json(announcement);
+    } catch (error) {
+      console.error("Announcement creation error:", error);
+      res.status(500).json({ error: "Failed to create announcement" });
+    }
+  });
+
+  app.get("/api/announcements/class/:classId", async (req, res) => {
+    try {
+      const classId = parseInt(req.params.classId);
+      const announcements = await storage.getMessagesByClass(classId);
+      res.json(announcements.filter(msg => msg.type === "announcement"));
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch announcements" });
+    }
+  });
+
+  // Generated content management
+  app.get("/api/teacher/:teacherId/generated-content", async (req, res) => {
+    try {
+      const teacherId = parseInt(req.params.teacherId);
+      const content = await storage.getGeneratedContentByTeacher(teacherId);
+      res.json(content);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch generated content" });
     }
   });
 

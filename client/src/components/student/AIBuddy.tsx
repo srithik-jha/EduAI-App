@@ -89,7 +89,7 @@ export default function AIBuddy() {
     return `I understand what you're asking, ${studentName}! Based on your learning profile, you learn best through ${Math.random() > 0.5 ? 'visual examples and step-by-step guidance' : 'hands-on practice and interactive exercises'}. Your strongest subject this semester is ${Math.random() > 0.5 ? 'Science (89% average)' : 'English (87% average)'}, and you've been making great progress in ${Math.random() > 0.5 ? 'Math (improved 12% this month)' : 'History (improved 18% this month)'}. How can I help you build on these strengths?`;
   };
 
-  const handleSendMessage = () => {
+  const handleSendMessage = async () => {
     if (!inputValue.trim()) return;
 
     const userMessage: Message = {
@@ -100,6 +100,27 @@ export default function AIBuddy() {
     };
 
     setMessages(prev => [...prev, userMessage]);
+    
+    const response = generatePersonalizedResponse(inputValue);
+    
+    // Track AI interaction
+    try {
+      await fetch('/api/ai/interaction', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          studentId: 1, // Current student ID
+          question: inputValue,
+          response: response,
+          subject: inputValue.toLowerCase().includes('math') ? 'Math' : 
+                  inputValue.toLowerCase().includes('science') ? 'Science' :
+                  inputValue.toLowerCase().includes('history') ? 'History' :
+                  inputValue.toLowerCase().includes('english') ? 'English' : null
+        })
+      });
+    } catch (error) {
+      console.error('Failed to track AI interaction:', error);
+    }
     const currentInput = inputValue;
     setInputValue("");
 

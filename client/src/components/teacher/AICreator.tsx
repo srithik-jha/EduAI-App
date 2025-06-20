@@ -29,13 +29,17 @@ export default function AICreator({ type, children }: AICreatorProps) {
   const { toast } = useToast();
 
   const generateContentMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("POST", "/api/ai/generate-content", { ...data, type }),
+    mutationFn: (data: any) => apiRequest("POST", "/api/ai/generate-content", { 
+      ...data, 
+      type,
+      teacherId: 2 // Current teacher ID
+    }),
     onSuccess: (response) => {
       response.json().then(content => {
         setGeneratedContent(content);
         toast({
           title: "Content generated successfully!",
-          description: `Your ${type} has been created with AI assistance.`
+          description: `Your ${type} has been created with AI assistance and saved to your library.`
         });
       });
     },

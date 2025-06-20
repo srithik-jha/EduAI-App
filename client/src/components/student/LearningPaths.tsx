@@ -56,12 +56,12 @@ export default function LearningPaths({ paths }: LearningPathsProps) {
               </div>
               <p className="text-sm text-slate-600 mb-3">{path.description}</p>
               <Progress 
-                value={path.progress} 
+                value={path.progress || 0} 
                 className="h-2 mb-3"
               />
               <div className="flex justify-between items-center">
                 <span className="text-xs text-slate-500">
-                  {path.totalLessons - Math.floor((path.progress / 100) * path.totalLessons)} lessons remaining
+                  {path.totalLessons - Math.floor(((path.progress || 0) / 100) * path.totalLessons)} lessons remaining
                 </span>
                 <Button 
                   size="sm" 

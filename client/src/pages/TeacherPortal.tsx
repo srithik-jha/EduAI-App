@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -5,12 +6,54 @@ import { Badge } from "@/components/ui/badge";
 import ClassOverview from "@/components/teacher/ClassOverview";
 import AICreator from "@/components/teacher/AICreator";
 import StudentsAttention from "@/components/teacher/StudentsAttention";
-import { Book, FileText, HelpCircle, PenTool, Calendar, Bell, Plus } from "lucide-react";
+import { Book, FileText, HelpCircle, PenTool, Calendar, Bell, Plus, Users, AlertTriangle, Clock, BarChart3, Menu, X } from "lucide-react";
 
 export default function TeacherPortal() {
+  const [activeSection, setActiveSection] = useState("content-creation");
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  
   const { data: dashboard, isLoading } = useQuery({
     queryKey: ["/api/teacher/2/dashboard"],
   });
+
+  const sidebarItems = [
+    {
+      id: "content-creation",
+      label: "Content Creation",
+      icon: PenTool,
+      badge: "AI"
+    },
+    {
+      id: "class-overview",
+      label: "Class Overview",
+      icon: Users,
+      badge: "127"
+    },
+    {
+      id: "students-attention",
+      label: "Students Requiring Attention",
+      icon: AlertTriangle,
+      badge: "2"
+    },
+    {
+      id: "schedule",
+      label: "Today's Schedule",
+      icon: Clock,
+      badge: null
+    },
+    {
+      id: "recent-activity",
+      label: "Recent Activity",
+      icon: Bell,
+      badge: "12"
+    },
+    {
+      id: "this-week",
+      label: "This Week",
+      icon: BarChart3,
+      badge: null
+    }
+  ];
 
   if (isLoading) {
     return (
@@ -66,125 +109,200 @@ export default function TeacherPortal() {
     { icon: "plus", text: "New lesson plan created", time: "Yesterday", color: "edu-green" }
   ];
 
-  return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Teacher Header */}
-        <div className="edu-gradient-green rounded-2xl text-white p-8 mb-8">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold mb-2">Welcome, Ms. Johnson! 👩‍🏫</h1>
-              <p className="text-green-100">Manage your classes and track student progress</p>
-            </div>
-            <div className="grid grid-cols-2 gap-4 text-center">
-              <div className="bg-white/20 rounded-lg p-3">
-                <p className="text-2xl font-bold">{dashboard?.stats?.totalStudents || 127}</p>
-                <p className="text-xs text-green-100">Total Students</p>
-              </div>
-              <div className="bg-white/20 rounded-lg p-3">
-                <p className="text-2xl font-bold">{dashboard?.stats?.activeClasses || 5}</p>
-                <p className="text-xs text-green-100">Active Classes</p>
-              </div>
+  const renderContent = () => {
+    switch (activeSection) {
+      case "content-creation":
+        return (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold text-slate-800">Content Creation</h2>
+            <div className="grid md:grid-cols-2 gap-6">
+              {quickActions.map((action, index) => (
+                <AICreator key={index} type={action.action}>
+                  <Card className="cursor-pointer hover:shadow-lg transition-shadow">
+                    <CardContent className="p-6">
+                      <div className="flex items-center mb-4">
+                        <div className={`w-12 h-12 rounded-lg bg-${action.color} flex items-center justify-center mr-4`}>
+                          <action.icon className="w-6 h-6 text-white" />
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-slate-800">{action.title}</h3>
+                          <p className="text-sm text-slate-600">{action.description}</p>
+                        </div>
+                      </div>
+                      <Button className="w-full">
+                        <Plus className="w-4 h-4 mr-2" />
+                        Create Now
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </AICreator>
+              ))}
             </div>
           </div>
-        </div>
-
-        {/* Quick Actions */}
-        <div className="grid md:grid-cols-4 gap-6 mb-8">
-          {quickActions.map((action, index) => {
-            const IconComponent = action.icon;
-            return (
-              <AICreator key={index} type={action.action}>
-                <Card className="edu-card edu-card-hover p-6 cursor-pointer text-center">
-                  <CardContent className="p-0">
-                    <IconComponent className={`w-8 h-8 text-${action.color} mx-auto mb-3`} />
-                    <h3 className="font-semibold text-slate-800 mb-1">{action.title}</h3>
-                    <p className="text-sm text-slate-600">{action.description}</p>
+        );
+      case "class-overview":
+        return <ClassOverview />;
+      case "students-attention":
+        return <StudentsAttention />;
+      case "schedule":
+        return (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold text-slate-800">Today's Schedule</h2>
+            <div className="space-y-4">
+              {todaysSchedule.map((item, index) => (
+                <Card key={index}>
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center">
+                        <div className={`w-3 h-3 rounded-full bg-${item.color}-500 mr-3`}></div>
+                        <div>
+                          <h3 className="font-semibold">{item.subject}</h3>
+                          <p className="text-sm text-slate-600">{item.period}</p>
+                        </div>
+                      </div>
+                      <span className="text-sm font-medium">{item.time}</span>
+                    </div>
                   </CardContent>
                 </Card>
-              </AICreator>
+              ))}
+            </div>
+          </div>
+        );
+      case "recent-activity":
+        return (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold text-slate-800">Recent Activity</h2>
+            <div className="space-y-3">
+              {recentActivity.map((activity, index) => (
+                <Card key={index}>
+                  <CardContent className="p-4">
+                    <div className="flex items-center">
+                      <div className={`w-8 h-8 rounded-full bg-${activity.color}-100 flex items-center justify-center mr-3`}>
+                        <Bell className="w-4 h-4 text-slate-600" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-sm font-medium">{activity.text}</p>
+                        <p className="text-xs text-slate-500">{activity.time}</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        );
+      case "this-week":
+        return (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold text-slate-800">This Week Summary</h2>
+            <div className="grid md:grid-cols-3 gap-6">
+              <Card>
+                <CardContent className="p-6 text-center">
+                  <div className="text-3xl font-bold text-edu-blue mb-2">12</div>
+                  <p className="text-slate-600">Assignments Created</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-6 text-center">
+                  <div className="text-3xl font-bold text-edu-green mb-2">47</div>
+                  <p className="text-slate-600">Feedback Given</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-6 text-center">
+                  <div className="text-3xl font-bold text-edu-orange mb-2">23</div>
+                  <p className="text-slate-600">Students Helped</p>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        );
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 flex">
+      {/* Sidebar */}
+      <div className={`${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white shadow-lg transition-transform duration-300 ease-in-out`}>
+        <div className="flex items-center justify-between p-6 border-b">
+          <h2 className="text-xl font-bold text-slate-800">Teacher Portal</h2>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="lg:hidden"
+            onClick={() => setIsSidebarOpen(false)}
+          >
+            <X className="w-4 h-4" />
+          </Button>
+        </div>
+        <nav className="p-4 space-y-2">
+          {sidebarItems.map((item) => {
+            const IconComponent = item.icon;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setActiveSection(item.id)}
+                className={`w-full flex items-center justify-between p-3 rounded-lg text-left transition-colors ${
+                  activeSection === item.id
+                    ? 'bg-edu-blue text-white'
+                    : 'hover:bg-slate-100 text-slate-700'
+                }`}
+              >
+                <div className="flex items-center">
+                  <IconComponent className="w-5 h-5 mr-3" />
+                  <span className="font-medium">{item.label}</span>
+                </div>
+                {item.badge && (
+                  <Badge variant={activeSection === item.id ? "secondary" : "outline"} className="text-xs">
+                    {item.badge}
+                  </Badge>
+                )}
+              </button>
             );
           })}
+        </nav>
+      </div>
+
+      {/* Main Content */}
+      <div className="flex-1 lg:ml-0">
+        {/* Mobile Header */}
+        <div className="lg:hidden flex items-center justify-between p-4 bg-white border-b">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setIsSidebarOpen(true)}
+          >
+            <Menu className="w-4 h-4" />
+          </Button>
+          <h1 className="text-lg font-semibold">Teacher Portal</h1>
+          <div></div>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="p-6">
+          {/* Teacher Header */}
+          <div className="edu-gradient-green rounded-2xl text-white p-8 mb-8">
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-3xl font-bold mb-2">Welcome, Ms. Johnson!</h1>
+                <p className="text-green-100">Manage your classes and track student progress</p>
+              </div>
+              <div className="grid grid-cols-2 gap-4 text-center">
+                <div className="bg-white/20 rounded-lg p-3">
+                  <p className="text-2xl font-bold">127</p>
+                  <p className="text-xs text-green-100">Total Students</p>
+                </div>
+                <div className="bg-white/20 rounded-lg p-3">
+                  <p className="text-2xl font-bold">5</p>
+                  <p className="text-xs text-green-100">Active Classes</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* Main Content */}
-          <div className="lg:col-span-2 space-y-8">
-            <ClassOverview dashboard={dashboard} />
-            <StudentsAttention students={dashboard?.studentsNeedingHelp || []} />
-          </div>
-
-          {/* Sidebar */}
-          <div className="space-y-8">
-            {/* Calendar */}
-            <Card className="edu-card p-6">
-              <CardHeader className="p-0 mb-4">
-                <CardTitle className="text-lg flex items-center">
-                  <Calendar className="w-5 h-5 mr-2" />
-                  Today's Schedule
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-0">
-                <div className="space-y-3">
-                  {todaysSchedule.map((item, index) => (
-                    <div key={index} className={`flex items-center justify-between p-3 bg-${item.color}-50 rounded-lg`}>
-                      <div>
-                        <p className="font-semibold text-slate-800">{item.subject}</p>
-                        <p className="text-sm text-slate-600">{item.period}</p>
-                      </div>
-                      <p className={`text-sm text-${item.color}-600 font-medium`}>{item.time}</p>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Recent Activity */}
-            <Card className="edu-card p-6">
-              <CardHeader className="p-0 mb-4">
-                <CardTitle className="text-lg flex items-center">
-                  <Bell className="w-5 h-5 mr-2" />
-                  Recent Activity
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-0">
-                <div className="space-y-3 text-sm">
-                  {recentActivity.map((activity, index) => (
-                    <div key={index} className="flex items-start">
-                      <div className={`w-2 h-2 bg-${activity.color} rounded-full mt-2 mr-3 flex-shrink-0`} />
-                      <div>
-                        <p className="text-slate-800">{activity.text}</p>
-                        <p className="text-slate-500 text-xs">{activity.time}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Quick Stats */}
-            <Card className="edu-card p-6">
-              <CardHeader className="p-0 mb-4">
-                <CardTitle className="text-lg">This Week</CardTitle>
-              </CardHeader>
-              <CardContent className="p-0">
-                <div className="space-y-3">
-                  <div className="flex justify-between items-center">
-                    <span className="text-slate-600">Assignments Created</span>
-                    <span className="font-semibold text-slate-800">{dashboard?.stats?.weeklyStats?.assignments || 12}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-slate-600">Feedback Given</span>
-                    <span className="font-semibold text-slate-800">{dashboard?.stats?.weeklyStats?.feedback || 47}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-slate-600">Students Helped</span>
-                    <span className="font-semibold text-slate-800">{dashboard?.stats?.weeklyStats?.helped || 23}</span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+          {renderContent()}
         </div>
       </div>
     </div>

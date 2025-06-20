@@ -106,6 +106,7 @@ export const insertUserSchema = createInsertSchema(users).pick({
   lastName: true,
   gradeLevel: true,
   parentId: true,
+  profileImageUrl: true,
 });
 
 export const insertLearningPathSchema = createInsertSchema(learningPaths).pick({

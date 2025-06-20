@@ -214,10 +214,10 @@ export default function ProgressAchievements() {
                         <div className="space-y-2">
                           <div className="flex justify-between text-sm">
                             <span>Progress</span>
-                            <span>{achievement.progress}/{achievement.total}</span>
+                            <span>{achievement.progress || 0}/{achievement.total || 1}</span>
                           </div>
                           <Progress 
-                            value={(achievement.progress / achievement.total) * 100} 
+                            value={((achievement.progress || 0) / (achievement.total || 1)) * 100} 
                             className="h-2"
                           />
                         </div>

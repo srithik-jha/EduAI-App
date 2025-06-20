@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import HangmanGame from "@/components/games/HangmanGame";
 import { Gamepad2, SpellCheck, Search, HelpCircle } from "lucide-react";
 
@@ -66,6 +66,9 @@ export default function LearningGames() {
             <DialogTitle>
               {games.find(g => g.id === openGame)?.title || "Game"}
             </DialogTitle>
+            <DialogDescription>
+              Play educational games to learn while having fun
+            </DialogDescription>
           </DialogHeader>
           {openGame === "hangman" && <HangmanGame />}
           {openGame === "wordsearch" && (

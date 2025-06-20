@@ -244,12 +244,28 @@ export class MemStorage implements IStorage {
     return Array.from(this.users.values()).find(user => user.username === username);
   }
 
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(user => user.email === email);
+  }
+
+  async updateLastLogin(id: number): Promise<void> {
+    const user = this.users.get(id);
+    if (user) {
+      user.lastLoginAt = new Date();
+      this.users.set(id, user);
+    }
+  }
+
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = this.currentUserId++;
     const user: User = { 
       ...insertUser, 
-      id, 
+      id,
+      profileImageUrl: null,
+      isActive: true,
+      lastLoginAt: null,
       createdAt: new Date(),
+      updatedAt: new Date(),
       gradeLevel: insertUser.gradeLevel || null,
       parentId: insertUser.parentId || null
     };
@@ -492,7 +508,6 @@ export class DatabaseStorage implements IStorage {
       .insert(users)
       .values({
         ...insertUser,
-        profileImageUrl: insertUser.profileImageUrl || null,
         isActive: true,
         lastLoginAt: null,
         createdAt: new Date(),

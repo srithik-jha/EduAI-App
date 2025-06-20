@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { type LearningPath } from "@shared/schema";
 import TailoredProblemGenerator from "./TailoredProblemGenerator";
 import { BookOpen, Play, Brain, ExternalLink, Clock, Star } from "lucide-react";
+import ArticleDialog from "@/components/ArticleDialog";
 
 interface LearningPathsProps {
   paths: LearningPath[];
@@ -16,6 +17,7 @@ interface LearningPathsProps {
 export default function LearningPaths({ paths }: LearningPathsProps) {
   const [activeGenerator, setActiveGenerator] = useState<{topic: string, subject: string} | null>(null);
   const [activeTab, setActiveTab] = useState("paths");
+  const [articleDialog, setArticleDialog] = useState<{isOpen: boolean, topic: string}>({isOpen: false, topic: ""});
 
   const { data: aiResources, isLoading: resourcesLoading } = useQuery({
     queryKey: ["/api/learning/resources/Mathematics"],
@@ -140,7 +142,11 @@ export default function LearningPaths({ paths }: LearningPathsProps) {
                             </Badge>
                           ))}
                         </div>
-                        <Button size="sm" variant="outline">
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => setArticleDialog({isOpen: true, topic: resource.title})}
+                        >
                           <ExternalLink className="w-3 h-3 mr-1" />
                           Explore
                         </Button>
@@ -174,7 +180,11 @@ export default function LearningPaths({ paths }: LearningPathsProps) {
                           <Badge variant="outline" className="text-xs">Graphing</Badge>
                           <Badge variant="outline" className="text-xs">Functions</Badge>
                         </div>
-                        <Button size="sm" variant="outline">
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => setArticleDialog({isOpen: true, topic: "Interactive Math Visualizations"})}
+                        >
                           <ExternalLink className="w-3 h-3 mr-1" />
                           Explore
                         </Button>
@@ -205,7 +215,11 @@ export default function LearningPaths({ paths }: LearningPathsProps) {
                           <Badge variant="outline" className="text-xs">Problem Solving</Badge>
                           <Badge variant="outline" className="text-xs">Critical Thinking</Badge>
                         </div>
-                        <Button size="sm" variant="outline">
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => setArticleDialog({isOpen: true, topic: "Real-world Math Applications"})}
+                        >
                           <ExternalLink className="w-3 h-3 mr-1" />
                           Explore
                         </Button>
@@ -228,6 +242,13 @@ export default function LearningPaths({ paths }: LearningPathsProps) {
         subject={activeGenerator.subject}
       />
     )}
+
+    <ArticleDialog
+      isOpen={articleDialog.isOpen}
+      onClose={() => setArticleDialog({isOpen: false, topic: ""})}
+      topic={articleDialog.topic}
+      audience="student"
+    />
     </>
   );
 }

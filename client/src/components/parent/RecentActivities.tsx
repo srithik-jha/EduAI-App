@@ -91,9 +91,15 @@ export default function RecentActivities({ activities }: RecentActivitiesProps) 
     </Badge>
   );
 
-  const formatTimeAgo = (date: Date) => {
+  const formatTimeAgo = (date: Date | string) => {
     const now = new Date();
-    const diffTime = now.getTime() - date.getTime();
+    const activityDate = typeof date === 'string' ? new Date(date) : date;
+    
+    if (!activityDate || isNaN(activityDate.getTime())) {
+      return "Just now";
+    }
+    
+    const diffTime = now.getTime() - activityDate.getTime();
     const diffHours = Math.floor(diffTime / (1000 * 60 * 60));
     const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
     
@@ -101,7 +107,7 @@ export default function RecentActivities({ activities }: RecentActivitiesProps) 
     if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? "s" : ""} ago`;
     if (diffDays === 1) return "Yesterday";
     if (diffDays < 7) return `${diffDays} days ago`;
-    return date.toLocaleDateString();
+    return activityDate.toLocaleDateString();
   };
 
   return (

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import HangmanGame from "@/components/games/HangmanGame";
-import { Gamepad2, SpellCheck, Search, HelpCircle } from "lucide-react";
+import { Gamepad2, SpellCheck, Search, HelpCircle, Grid3X3, Calendar, Feather, PenTool } from "lucide-react";
 
 export default function LearningGames() {
   const [openGame, setOpenGame] = useState<string | null>(null);
@@ -71,18 +71,13 @@ export default function LearningGames() {
             </DialogDescription>
           </DialogHeader>
           {openGame === "hangman" && <HangmanGame />}
-          {openGame === "wordsearch" && (
-            <div className="text-center py-8">
-              <Search className="w-16 h-16 text-slate-400 mx-auto mb-4" />
-              <p className="text-slate-600">Word Search game coming soon!</p>
-            </div>
-          )}
-          {openGame === "quiz" && (
-            <div className="text-center py-8">
-              <HelpCircle className="w-16 h-16 text-slate-400 mx-auto mb-4" />
-              <p className="text-slate-600">Quick Quiz game coming soon!</p>
-            </div>
-          )}
+          {openGame === "bingo" && <BingoGame />}
+          {openGame === "pictionary" && <PictionaryGame />}
+          {openGame === "wordsearch" && <WordSearchGame />}
+          {openGame === "crossword" && <CrosswordGame />}
+          {openGame === "jeopardy" && <JeopardyGame />}
+          {openGame === "timeline" && <TimelineGame />}
+          {openGame === "poetry" && <PoetryGame />}
         </DialogContent>
       </Dialog>
     </>

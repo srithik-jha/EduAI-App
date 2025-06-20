@@ -24,6 +24,7 @@ import {
   Menu,
   X
 } from "lucide-react";
+import { mockLearningPaths, mockAssignments } from "@/lib/mockData";
 
 export default function StudentPortal() {
   const [activeSection, setActiveSection] = useState("learning-paths");
@@ -39,13 +40,13 @@ export default function StudentPortal() {
       id: "learning-paths",
       label: "Learning Paths",
       icon: BookOpen,
-      component: LearningPaths
+      component: () => <LearningPaths paths={mockLearningPaths} />
     },
     {
       id: "assignments",
       label: "Assignments & Lessons",
       icon: PenTool,
-      component: Assignments
+      component: () => <Assignments assignments={mockAssignments} />
     },
     {
       id: "games",
@@ -79,7 +80,7 @@ export default function StudentPortal() {
     }
   ];
 
-  const ActiveComponent = sidebarItems.find(item => item.id === activeSection)?.component || LearningPaths;
+  const ActiveComponent = sidebarItems.find(item => item.id === activeSection)?.component || (() => <LearningPaths paths={mockLearningPaths} />);
 
   const handleLogout = () => {
     localStorage.removeItem("user");
@@ -87,144 +88,133 @@ export default function StudentPortal() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Student Header */}
-        <div className="edu-gradient-blue rounded-2xl text-white p-8 mb-8">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold mb-2">Welcome back, Alex! 👋</h1>
-              <p className="text-blue-100">Ready to continue your learning journey?</p>
+    <div className="min-h-screen bg-slate-50 flex">
+      {/* Sidebar */}
+      <div className={`${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} fixed inset-y-0 left-0 z-50 w-80 bg-white shadow-lg transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0`}>
+        <div className="flex flex-col h-full">
+          {/* Header */}
+          <div className="flex items-center justify-between p-6 border-b">
+            <div className="flex items-center gap-3">
+              <div className="bg-edu-blue text-white rounded-full w-10 h-10 flex items-center justify-center font-bold">
+                {studentLevel}
+              </div>
+              <div>
+                <h2 className="font-bold text-lg">Alex Chen</h2>
+                <p className="text-sm text-slate-600">Level {studentLevel} Explorer</p>
+              </div>
             </div>
-            <div className="text-center">
-              <div className="bg-white/20 rounded-full w-20 h-20 flex items-center justify-center mb-2">
-                <span className="text-2xl font-bold">{studentLevel}</span>
-              </div>
-              <p className="text-sm text-blue-100">Level</p>
-            </div>
-          </div>
-          {/* Progress Bar */}
-          <div className="mt-6">
-            <div className="flex justify-between items-center mb-2">
-              <span className="text-sm text-blue-100">XP Progress</span>
-              <span className="text-sm text-blue-100">{currentXP} / {nextLevelXP} XP</span>
-            </div>
-            <div className="bg-white/20 rounded-full h-3">
-              <div 
-                className="bg-yellow-400 h-3 rounded-full transition-all duration-500" 
-                style={{ width: `${xpProgress}%` }}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Stats Cards */}
-        <div className="grid md:grid-cols-4 gap-6 mb-8">
-          <Card className="edu-card p-6">
-            <CardContent className="p-0">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-slate-600">Learning Streak</p>
-                  <p className="text-2xl font-bold text-edu-orange">12 days</p>
-                </div>
-                <Flame className="w-8 h-8 text-edu-orange" />
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="edu-card p-6">
-            <CardContent className="p-0">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-slate-600">Badges Earned</p>
-                  <p className="text-2xl font-bold text-edu-green">{dashboard?.achievements?.length || 8}</p>
-                </div>
-                <Medal className="w-8 h-8 text-edu-green" />
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="edu-card p-6">
-            <CardContent className="p-0">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-slate-600">Assignments Due</p>
-                  <p className="text-2xl font-bold text-red-500">{dashboard?.assignments?.length || 3}</p>
-                </div>
-                <Clock className="w-8 h-8 text-red-500" />
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="edu-card p-6">
-            <CardContent className="p-0">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-slate-600">Wellness Score</p>
-                  <p className="text-2xl font-bold text-edu-purple">85%</p>
-                </div>
-                <Heart className="w-8 h-8 text-edu-purple" />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="grid lg:grid-cols-3 gap-8">
-          {/* Main Content */}
-          <div className="lg:col-span-2 space-y-8">
-            <LearningPaths paths={dashboard?.learningPaths || []} />
-            <LearningGames />
-            <Assignments assignments={dashboard?.assignments || []} />
+            <Button
+              variant="ghost"
+              size="sm"
+              className="lg:hidden"
+              onClick={() => setIsSidebarOpen(false)}
+            >
+              <X className="h-5 w-5" />
+            </Button>
           </div>
 
-          {/* Sidebar */}
-          <div className="space-y-8">
-            <AIBuddy />
-            
-            {/* Achievements */}
-            <Card className="edu-card p-6">
-              <CardHeader className="p-0 mb-4">
-                <CardTitle className="text-lg">Recent Achievements</CardTitle>
-              </CardHeader>
-              <CardContent className="p-0">
-                <div className="space-y-3">
-                  {dashboard?.achievements?.slice(-2).map((achievement, index) => (
-                    <div key={achievement.id} className="flex items-center">
-                      <div className="bg-yellow-100 w-10 h-10 rounded-full flex items-center justify-center mr-3">
-                        <Medal className="w-5 h-5 text-yellow-600" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold text-slate-800">{achievement.title}</p>
-                        <p className="text-xs text-slate-600">{achievement.description}</p>
-                      </div>
-                    </div>
-                  )) || (
-                    <>
-                      <div className="flex items-center">
-                        <div className="bg-yellow-100 w-10 h-10 rounded-full flex items-center justify-center mr-3">
-                          <Medal className="w-5 h-5 text-yellow-600" />
-                        </div>
-                        <div>
-                          <p className="text-sm font-semibold text-slate-800">Math Master</p>
-                          <p className="text-xs text-slate-600">Completed 10 algebra problems</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center">
-                        <div className="bg-green-100 w-10 h-10 rounded-full flex items-center justify-center mr-3">
-                          <Medal className="w-5 h-5 text-green-600" />
-                        </div>
-                        <div>
-                          <p className="text-sm font-semibold text-slate-800">Science Explorer</p>
-                          <p className="text-xs text-slate-600">Finished cell biology path</p>
-                        </div>
-                      </div>
-                    </>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
+          {/* XP Progress */}
+          <div className="p-6 border-b">
+            <div className="space-y-2">
+              <div className="flex justify-between text-sm">
+                <span>Progress to Level {studentLevel + 1}</span>
+                <span>{currentXP}/{nextLevelXP} XP</span>
+              </div>
+              <Progress value={xpProgress} className="h-2" />
+              <p className="text-xs text-slate-600">
+                {nextLevelXP - currentXP} XP needed for next level
+              </p>
+            </div>
+          </div>
 
-            <WellnessCheck />
+          {/* Navigation */}
+          <nav className="flex-1 overflow-y-auto p-4">
+            <div className="space-y-2">
+              {sidebarItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeSection === item.id;
+                
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setActiveSection(item.id)}
+                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                      isActive
+                        ? 'bg-edu-blue text-white'
+                        : 'text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    <Icon className="h-5 w-5" />
+                    <span className="font-medium">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+
+          {/* Footer */}
+          <div className="p-4 border-t">
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={handleLogout}
+            >
+              <LogOut className="h-4 w-4 mr-2" />
+              Logout
+            </Button>
           </div>
         </div>
       </div>
+
+      {/* Main Content */}
+      <div className="flex-1 lg:ml-0">
+        {/* Mobile Header */}
+        <div className="lg:hidden bg-white shadow-sm border-b p-4">
+          <div className="flex items-center justify-between">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsSidebarOpen(true)}
+            >
+              <Menu className="h-5 w-5" />
+            </Button>
+            <h1 className="font-bold text-lg">Student Portal</h1>
+            <div></div>
+          </div>
+        </div>
+
+        {/* Content Area */}
+        <div className="p-6">
+          <div className="max-w-5xl mx-auto">
+            {/* Welcome Header */}
+            <div className="mb-8">
+              <h1 className="text-3xl font-bold text-slate-900 mb-2">
+                {sidebarItems.find(item => item.id === activeSection)?.label}
+              </h1>
+              <p className="text-slate-600">
+                {activeSection === "learning-paths" && "Explore personalized learning journeys tailored to your goals"}
+                {activeSection === "assignments" && "Complete your assignments and lessons"}
+                {activeSection === "games" && "Learn through fun and interactive games"}
+                {activeSection === "assessment" && "Tell us how you prefer to learn"}
+                {activeSection === "progress" && "Track your achievements and learning progress"}
+                {activeSection === "ai-tutor" && "Get help from your AI learning companion"}
+                {activeSection === "wellness" && "Check in on your wellbeing and mental health"}
+              </p>
+            </div>
+
+            {/* Active Component */}
+            <ActiveComponent />
+          </div>
+        </div>
+      </div>
+
+      {/* Overlay for mobile */}
+      {isSidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+          onClick={() => setIsSidebarOpen(false)}
+        />
+      )}
     </div>
   );
 }

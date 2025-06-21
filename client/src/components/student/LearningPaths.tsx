@@ -436,6 +436,339 @@ export default function LearningPaths({ paths }: LearningPathsProps) {
                       </div>
                     </CardContent>
                   </Card>
+
+                  <Card className="border-l-4 border-l-cyan-500 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex items-center space-x-2">
+                          <Brain className="w-5 h-5 text-cyan-500" />
+                          <h3 className="font-semibold text-slate-800">Coding Adventures</h3>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Badge variant="outline" className="bg-cyan-50 text-cyan-700 border-cyan-200">Beginner</Badge>
+                          <Badge variant="secondary" className="flex items-center">
+                            <Clock className="w-3 h-3 mr-1" />
+                            35 min
+                          </Badge>
+                        </div>
+                      </div>
+                      <p className="text-sm text-slate-600 mb-3">
+                        Learn programming fundamentals through fun, interactive challenges and build your first games and apps.
+                      </p>
+                      <div className="flex items-center justify-between">
+                        <div className="flex flex-wrap gap-1">
+                          <Badge variant="outline" className="text-xs hover:bg-cyan-50 transition-colors">Python</Badge>
+                          <Badge variant="outline" className="text-xs hover:bg-cyan-50 transition-colors">JavaScript</Badge>
+                          <Badge variant="outline" className="text-xs hover:bg-cyan-50 transition-colors">Game Dev</Badge>
+                        </div>
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => setArticleDialog({isOpen: true, topic: "Coding Adventures"})}
+                          className="hover:bg-cyan-500 hover:text-white transition-all duration-300"
+                        >
+                          <ExternalLink className="w-3 h-3 mr-1" />
+                          Explore
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="border-l-4 border-l-pink-500 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex items-center space-x-2">
+                          <Brain className="w-5 h-5 text-pink-500 animate-pulse" />
+                          <h3 className="font-semibold text-slate-800">Creative Writing Studio</h3>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Badge variant="outline" className="bg-pink-50 text-pink-700 border-pink-200">All Levels</Badge>
+                          <Badge variant="secondary" className="flex items-center">
+                            <Clock className="w-3 h-3 mr-1" />
+                            40 min
+                          </Badge>
+                        </div>
+                      </div>
+                      <p className="text-sm text-slate-600 mb-3">
+                        Develop storytelling skills through guided writing exercises, character development, and collaborative story creation.
+                      </p>
+                      <div className="flex items-center justify-between">
+                        <div className="flex flex-wrap gap-1">
+                          <Badge variant="outline" className="text-xs hover:bg-pink-50 transition-colors">Storytelling</Badge>
+                          <Badge variant="outline" className="text-xs hover:bg-pink-50 transition-colors">Poetry</Badge>
+                          <Badge variant="outline" className="text-xs hover:bg-pink-50 transition-colors">Essays</Badge>
+                        </div>
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => setArticleDialog({isOpen: true, topic: "Creative Writing Studio"})}
+                          className="hover:bg-pink-500 hover:text-white transition-all duration-300"
+                        >
+                          <ExternalLink className="w-3 h-3 mr-1" />
+                          Explore
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="border-l-4 border-l-emerald-500 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex items-center space-x-2">
+                          <Brain className="w-5 h-5 text-emerald-500" />
+                          <h3 className="font-semibold text-slate-800">Environmental Science Lab</h3>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200">Intermediate</Badge>
+                          <Badge variant="secondary" className="flex items-center">
+                            <Clock className="w-3 h-3 mr-1" />
+                            50 min
+                          </Badge>
+                        </div>
+                      </div>
+                      <p className="text-sm text-slate-600 mb-3">
+                        Explore climate change, ecosystems, and sustainability through virtual field trips and interactive experiments.
+                      </p>
+                      <div className="flex items-center justify-between">
+                        <div className="flex flex-wrap gap-1">
+                          <Badge variant="outline" className="text-xs hover:bg-emerald-50 transition-colors">Climate</Badge>
+                          <Badge variant="outline" className="text-xs hover:bg-emerald-50 transition-colors">Ecosystems</Badge>
+                          <Badge variant="outline" className="text-xs hover:bg-emerald-50 transition-colors">Conservation</Badge>
+                        </div>
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => setArticleDialog({isOpen: true, topic: "Environmental Science Lab"})}
+                          className="hover:bg-emerald-500 hover:text-white transition-all duration-300"
+                        >
+                          <ExternalLink className="w-3 h-3 mr-1" />
+                          Explore
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="border-l-4 border-l-violet-500 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex items-center space-x-2">
+                          <Brain className="w-5 h-5 text-violet-500 animate-bounce" />
+                          <h3 className="font-semibold text-slate-800">Music Theory & Composition</h3>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Badge variant="outline" className="bg-violet-50 text-violet-700 border-violet-200">Beginner</Badge>
+                          <Badge variant="secondary" className="flex items-center">
+                            <Clock className="w-3 h-3 mr-1" />
+                            30 min
+                          </Badge>
+                        </div>
+                      </div>
+                      <p className="text-sm text-slate-600 mb-3">
+                        Learn musical concepts through interactive instruments, composition tools, and rhythm games that make theory fun.
+                      </p>
+                      <div className="flex items-center justify-between">
+                        <div className="flex flex-wrap gap-1">
+                          <Badge variant="outline" className="text-xs hover:bg-violet-50 transition-colors">Notes & Scales</Badge>
+                          <Badge variant="outline" className="text-xs hover:bg-violet-50 transition-colors">Rhythm</Badge>
+                          <Badge variant="outline" className="text-xs hover:bg-violet-50 transition-colors">Composition</Badge>
+                        </div>
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => setArticleDialog({isOpen: true, topic: "Music Theory & Composition"})}
+                          className="hover:bg-violet-500 hover:text-white transition-all duration-300"
+                        >
+                          <ExternalLink className="w-3 h-3 mr-1" />
+                          Explore
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="border-l-4 border-l-amber-500 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex items-center space-x-2">
+                          <Brain className="w-5 h-5 text-amber-500" />
+                          <h3 className="font-semibold text-slate-800">Geography Explorer</h3>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200">All Levels</Badge>
+                          <Badge variant="secondary" className="flex items-center">
+                            <Clock className="w-3 h-3 mr-1" />
+                            35 min
+                          </Badge>
+                        </div>
+                      </div>
+                      <p className="text-sm text-slate-600 mb-3">
+                        Discover world cultures, physical geography, and global connections through interactive maps and virtual travel.
+                      </p>
+                      <div className="flex items-center justify-between">
+                        <div className="flex flex-wrap gap-1">
+                          <Badge variant="outline" className="text-xs hover:bg-amber-50 transition-colors">World Cultures</Badge>
+                          <Badge variant="outline" className="text-xs hover:bg-amber-50 transition-colors">Maps</Badge>
+                          <Badge variant="outline" className="text-xs hover:bg-amber-50 transition-colors">Climate</Badge>
+                        </div>
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => setArticleDialog({isOpen: true, topic: "Geography Explorer"})}
+                          className="hover:bg-amber-500 hover:text-white transition-all duration-300"
+                        >
+                          <ExternalLink className="w-3 h-3 mr-1" />
+                          Explore
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="border-l-4 border-l-rose-500 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex items-center space-x-2">
+                          <Brain className="w-5 h-5 text-rose-500 animate-pulse" />
+                          <h3 className="font-semibold text-slate-800">Art & Design Studio</h3>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Badge variant="outline" className="bg-rose-50 text-rose-700 border-rose-200">Creative</Badge>
+                          <Badge variant="secondary" className="flex items-center">
+                            <Clock className="w-3 h-3 mr-1" />
+                            45 min
+                          </Badge>
+                        </div>
+                      </div>
+                      <p className="text-sm text-slate-600 mb-3">
+                        Express creativity through digital art tools, design principles, and collaborative art projects with peers worldwide.
+                      </p>
+                      <div className="flex items-center justify-between">
+                        <div className="flex flex-wrap gap-1">
+                          <Badge variant="outline" className="text-xs hover:bg-rose-50 transition-colors">Digital Art</Badge>
+                          <Badge variant="outline" className="text-xs hover:bg-rose-50 transition-colors">Design</Badge>
+                          <Badge variant="outline" className="text-xs hover:bg-rose-50 transition-colors">Color Theory</Badge>
+                        </div>
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => setArticleDialog({isOpen: true, topic: "Art & Design Studio"})}
+                          className="hover:bg-rose-500 hover:text-white transition-all duration-300"
+                        >
+                          <ExternalLink className="w-3 h-3 mr-1" />
+                          Explore
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="border-l-4 border-l-teal-500 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex items-center space-x-2">
+                          <Brain className="w-5 h-5 text-teal-500" />
+                          <h3 className="font-semibold text-slate-800">Physics Playground</h3>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200">Advanced</Badge>
+                          <Badge variant="secondary" className="flex items-center">
+                            <Clock className="w-3 h-3 mr-1" />
+                            40 min
+                          </Badge>
+                        </div>
+                      </div>
+                      <p className="text-sm text-slate-600 mb-3">
+                        Explore physics concepts through interactive simulations, virtual experiments, and real-world applications.
+                      </p>
+                      <div className="flex items-center justify-between">
+                        <div className="flex flex-wrap gap-1">
+                          <Badge variant="outline" className="text-xs hover:bg-teal-50 transition-colors">Mechanics</Badge>
+                          <Badge variant="outline" className="text-xs hover:bg-teal-50 transition-colors">Waves</Badge>
+                          <Badge variant="outline" className="text-xs hover:bg-teal-50 transition-colors">Energy</Badge>
+                        </div>
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => setArticleDialog({isOpen: true, topic: "Physics Playground"})}
+                          className="hover:bg-teal-500 hover:text-white transition-all duration-300"
+                        >
+                          <ExternalLink className="w-3 h-3 mr-1" />
+                          Explore
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="border-l-4 border-l-slate-500 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex items-center space-x-2">
+                          <Brain className="w-5 h-5 text-slate-500 animate-bounce" />
+                          <h3 className="font-semibold text-slate-800">Philosophy & Critical Thinking</h3>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Badge variant="outline" className="bg-slate-50 text-slate-700 border-slate-200">Advanced</Badge>
+                          <Badge variant="secondary" className="flex items-center">
+                            <Clock className="w-3 h-3 mr-1" />
+                            50 min
+                          </Badge>
+                        </div>
+                      </div>
+                      <p className="text-sm text-slate-600 mb-3">
+                        Develop analytical thinking through philosophical debates, ethical dilemmas, and logical reasoning exercises.
+                      </p>
+                      <div className="flex items-center justify-between">
+                        <div className="flex flex-wrap gap-1">
+                          <Badge variant="outline" className="text-xs hover:bg-slate-50 transition-colors">Logic</Badge>
+                          <Badge variant="outline" className="text-xs hover:bg-slate-50 transition-colors">Ethics</Badge>
+                          <Badge variant="outline" className="text-xs hover:bg-slate-50 transition-colors">Debate</Badge>
+                        </div>
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => setArticleDialog({isOpen: true, topic: "Philosophy & Critical Thinking"})}
+                          className="hover:bg-slate-500 hover:text-white transition-all duration-300"
+                        >
+                          <ExternalLink className="w-3 h-3 mr-1" />
+                          Explore
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="border-l-4 border-l-orange-500 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex items-center space-x-2">
+                          <Brain className="w-5 h-5 text-orange-500" />
+                          <h3 className="font-semibold text-slate-800">Entrepreneurship & Innovation</h3>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Badge variant="outline" className="bg-orange-50 text-orange-700 border-orange-200">Intermediate</Badge>
+                          <Badge variant="secondary" className="flex items-center">
+                            <Clock className="w-3 h-3 mr-1" />
+                            45 min
+                          </Badge>
+                        </div>
+                      </div>
+                      <p className="text-sm text-slate-600 mb-3">
+                        Learn business concepts, innovation strategies, and develop your own startup ideas through practical projects.
+                      </p>
+                      <div className="flex items-center justify-between">
+                        <div className="flex flex-wrap gap-1">
+                          <Badge variant="outline" className="text-xs hover:bg-orange-50 transition-colors">Business</Badge>
+                          <Badge variant="outline" className="text-xs hover:bg-orange-50 transition-colors">Innovation</Badge>
+                          <Badge variant="outline" className="text-xs hover:bg-orange-50 transition-colors">Leadership</Badge>
+                        </div>
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => setArticleDialog({isOpen: true, topic: "Entrepreneurship & Innovation"})}
+                          className="hover:bg-orange-500 hover:text-white transition-all duration-300"
+                        >
+                          <ExternalLink className="w-3 h-3 mr-1" />
+                          Explore
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
                 </div>
               )}
             </div>

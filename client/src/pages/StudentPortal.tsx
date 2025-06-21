@@ -12,6 +12,7 @@ import WellnessSection from "@/components/student/WellnessSection";
 import Assessment from "@/components/student/Assessment";
 import ProgressAchievements from "@/components/student/ProgressAchievements";
 import ClassEnrollment from "@/components/student/ClassEnrollment";
+import DuolingoFeatures from "@/components/student/DuolingoFeatures";
 import { useAuth } from "@/contexts/AuthContext";
 import { 
   BookOpen, 
@@ -84,6 +85,12 @@ export default function StudentPortal() {
       label: "Wellness",
       icon: Heart,
       component: WellnessSection
+    },
+    {
+      id: "gamification",
+      label: "My Progress",
+      icon: Trophy,
+      component: () => <DuolingoFeatures userLevel={studentLevel} xpPoints={1250} streakDays={12} gems={85} />
     }
   ];
 
@@ -214,6 +221,7 @@ export default function StudentPortal() {
                       {activeSection === "progress" && "🏆 Track your achievements and celebrate your learning victories"}
                       {activeSection === "ai-tutor" && "🤖 Get personalized help from your AI learning companion"}
                       {activeSection === "wellness" && "💚 Check in on your wellbeing and mental health journey"}
+                      {activeSection === "gamification" && "🏅 Track streaks, earn badges, and compete on leaderboards"}
                     </p>
                     
                     {/* Quick Stats */}

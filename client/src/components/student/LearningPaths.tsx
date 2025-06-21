@@ -9,6 +9,7 @@ import { type LearningPath } from "@shared/schema";
 import TailoredProblemGenerator from "./TailoredProblemGenerator";
 import { BookOpen, Play, Brain, ExternalLink, Clock, Star } from "lucide-react";
 import ArticleDialog from "@/components/ArticleDialog";
+import LessonTree from "./LessonTree";
 
 interface LearningPathsProps {
   paths: LearningPath[];
@@ -42,9 +43,10 @@ export default function LearningPaths({ paths }: LearningPathsProps) {
         </CardHeader>
         <CardContent>
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-2">
+            <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="paths">Active Paths</TabsTrigger>
-              <TabsTrigger value="ai-resources">AI Recommended Resources</TabsTrigger>
+              <TabsTrigger value="lesson-tree">Lesson Tree</TabsTrigger>
+              <TabsTrigger value="ai-resources">AI Resources</TabsTrigger>
             </TabsList>
 
             <TabsContent value="paths" className="mt-6">

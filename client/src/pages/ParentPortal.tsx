@@ -37,6 +37,7 @@ export default function ParentPortal() {
   const [preferredDate, setPreferredDate] = useState("");
   const [preferredTime, setPreferredTime] = useState("");
   const [activeSection, setActiveSection] = useState("overview");
+  const [alertDetailDialog, setAlertDetailDialog] = useState<{isOpen: boolean, alert: any}>({isOpen: false, alert: null});
   const { user, logout } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -270,7 +271,7 @@ export default function ParentPortal() {
                         className={`bg-${color}-500 hover:bg-${color}-600 text-white`}
                         onClick={() => alert.severity === "high" ? 
                           handleSendReminder("assignment", alert.message) : 
-                          console.log("View details clicked")}
+                          setAlertDetailDialog({isOpen: true, alert: alert})}
                       >
                         {alert.severity === "high" ? "Send Reminder" : 
                          alert.severity === "positive" ? "View Details" : "Take Action"}
@@ -442,6 +443,96 @@ export default function ParentPortal() {
           </div>
         </div>
       </div>
+
+      {/* Alert Detail Dialog */}
+      <Dialog open={alertDetailDialog.isOpen} onOpenChange={(isOpen) => setAlertDetailDialog({isOpen, alert: null})}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>
+              {alertDetailDialog.alert?.type === "assignment" && "Assignment Details"}
+              {alertDetailDialog.alert?.type === "performance" && "Performance Details"}
+              {alertDetailDialog.alert?.type === "achievement" && "Achievement Details"}
+            </DialogTitle>
+            <DialogDescription>
+              Detailed information about this alert.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="space-y-4">
+              <div>
+                <Label className="text-sm font-medium">Message</Label>
+                <p className="text-sm text-slate-600 mt-1">{alertDetailDialog.alert?.message}</p>
+              </div>
+              
+              {alertDetailDialog.alert?.type === "achievement" && (
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium">Achievement Details</Label>
+                  <div className="bg-green-50 p-3 rounded-lg border border-green-200">
+                    <p className="text-sm text-green-700">
+                      Your child has shown excellent progress in math! This achievement reflects their dedication and improved problem-solving skills.
+                    </p>
+                  </div>
+                  <div className="text-sm text-slate-600">
+                    <strong>Date Earned:</strong> Today<br/>
+                    <strong>Subject:</strong> Mathematics<br/>
+                    <strong>XP Earned:</strong> +50 points
+                  </div>
+                </div>
+              )}
+
+              {alertDetailDialog.alert?.type === "performance" && (
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium">Performance Analysis</Label>
+                  <div className="bg-blue-50 p-3 rounded-lg border border-blue-200">
+                    <p className="text-sm text-blue-700">
+                      Science grade improvement shows consistent study habits and better understanding of key concepts.
+                    </p>
+                  </div>
+                  <div className="text-sm text-slate-600">
+                    <strong>Previous Grade:</strong> C+<br/>
+                    <strong>Current Grade:</strong> B+<br/>
+                    <strong>Improvement:</strong> 12% increase
+                  </div>
+                </div>
+              )}
+
+              {alertDetailDialog.alert?.type === "assignment" && (
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium">Assignment Information</Label>
+                  <div className="bg-red-50 p-3 rounded-lg border border-red-200">
+                    <p className="text-sm text-red-700">
+                      Math homework requires immediate attention to avoid late submission.
+                    </p>
+                  </div>
+                  <div className="text-sm text-slate-600">
+                    <strong>Subject:</strong> Mathematics<br/>
+                    <strong>Due Date:</strong> Tomorrow<br/>
+                    <strong>Status:</strong> Not Started
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="flex justify-end space-x-2">
+            <Button 
+              variant="outline" 
+              onClick={() => setAlertDetailDialog({isOpen: false, alert: null})}
+            >
+              Close
+            </Button>
+            {alertDetailDialog.alert?.type === "assignment" && (
+              <Button 
+                onClick={() => {
+                  handleSendReminder("assignment", alertDetailDialog.alert?.message);
+                  setAlertDetailDialog({isOpen: false, alert: null});
+                }}
+              >
+                Send Reminder
+              </Button>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

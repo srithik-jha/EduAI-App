@@ -777,10 +777,20 @@ export default function LearningPaths({ paths }: LearningPathsProps) {
           <TabsContent value="lesson-tree" className="mt-6">
             <LessonTree 
               subject="Mathematics" 
-              lessons={[]}
+              lessons={[
+                { id: 1, title: "Basic Algebra", type: "lesson", status: "available", xp: 20, difficulty: 1, position: { x: 20, y: 20 } },
+                { id: 2, title: "Linear Equations", type: "practice", status: "available", xp: 30, difficulty: 2, position: { x: 50, y: 40 } },
+                { id: 3, title: "Quadratic Functions", type: "test", status: "locked", xp: 50, difficulty: 3, position: { x: 80, y: 60 } },
+                { id: 4, title: "Master Challenge", type: "crown", status: "locked", xp: 100, difficulty: 4, position: { x: 50, y: 80 } }
+              ]}
               onLessonClick={(lesson) => {
                 console.log("Starting lesson:", lesson.title);
-                // Add lesson start logic here
+                if (setActiveGenerator) {
+                  setActiveGenerator({
+                    topic: lesson.title,
+                    subject: "Mathematics"
+                  });
+                }
               }}
             />
           </TabsContent>

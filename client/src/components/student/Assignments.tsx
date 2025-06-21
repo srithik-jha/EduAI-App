@@ -68,6 +68,10 @@ export default function Assignments({ assignments }: AssignmentsProps) {
                     size="sm" 
                     variant="ghost" 
                     className="text-xs text-edu-blue hover:underline p-0"
+                    onClick={() => {
+                      console.log("Starting assignment:", assignment.title);
+                      // Navigate to assignment or open assignment modal
+                    }}
                   >
                     {assignment.status === "pending" ? "Start Now" : "Continue"}
                   </Button>
@@ -86,7 +90,15 @@ export default function Assignments({ assignments }: AssignmentsProps) {
                 </div>
                 <div className="text-right">
                   <p className="text-sm font-semibold text-red-600">Due Tomorrow</p>
-                  <Button size="sm" variant="ghost" className="text-xs text-edu-blue hover:underline p-0">
+                  <Button 
+                    size="sm" 
+                    variant="ghost" 
+                    className="text-xs text-edu-blue hover:underline p-0"
+                    onClick={() => {
+                      console.log("Starting Math Homework #5");
+                      // Navigate to assignment
+                    }}
+                  >
                     Start Now
                   </Button>
                 </div>
@@ -101,7 +113,15 @@ export default function Assignments({ assignments }: AssignmentsProps) {
                 </div>
                 <div className="text-right">
                   <p className="text-sm font-semibold text-yellow-600">Due in 3 days</p>
-                  <Button size="sm" variant="ghost" className="text-xs text-edu-blue hover:underline p-0">
+                  <Button 
+                    size="sm" 
+                    variant="ghost" 
+                    className="text-xs text-edu-blue hover:underline p-0"
+                    onClick={() => {
+                      console.log("Continuing Science Lab Report");
+                      // Navigate to assignment
+                    }}
+                  >
                     Continue
                   </Button>
                 </div>

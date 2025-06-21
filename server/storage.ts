@@ -372,7 +372,9 @@ export class MemStorage implements IStorage {
       createdAt: new Date(),
       updatedAt: new Date(),
       gradeLevel: insertUser.gradeLevel || null,
-      parentId: insertUser.parentId || null
+      parentId: insertUser.parentId || null,
+      teachingSubjects: insertUser.teachingSubjects ?? null,
+      assignedGrades: insertUser.assignedGrades ?? null
     };
     this.users.set(id, user);
     return user;

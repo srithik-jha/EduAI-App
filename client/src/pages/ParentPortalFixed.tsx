@@ -206,21 +206,41 @@ export default function ParentPortal() {
   };
 
   const renderMainContent = () => {
-    if (activeSection === "overview") {
-      return (
-        <div className="space-y-8">
-          <AcademicProgress dashboard={dashboard || null} />
-          <RecentActivities activities={[]} />
-          <WellnessOverview wellness={null} />
-        </div>
-      );
+    switch (activeSection) {
+      case "overview":
+        return (
+          <div className="space-y-8">
+            <AcademicProgress dashboard={dashboard || null} />
+            <RecentActivities activities={[]} />
+            <WellnessOverview wellness={null} />
+          </div>
+        );
+      case "alerts":
+        return <ParentAlerts />;
+      case "achievements":
+        return <ParentAchievements />;
+      case "academic":
+        return <AcademicProgress dashboard={dashboard || null} />;
+      case "activities":
+        return <RecentActivities activities={[]} />;
+      case "wellness":
+        return <ParentWellness />;
+      case "communication":
+        return <ParentCommunication />;
+      case "events":
+        return <ParentEvents />;
+      case "ai-interactions":
+        return <ParentAI />;
+      case "resources":
+        return <ParentResources />;
+      default:
+        return <ParentAlerts />;
     }
-    return null;
   };
 
   return (
     <div className="min-h-screen bg-slate-50 flex">
-      <ParentSidebar onSectionClick={setActiveSection} />
+      <ParentSidebar onSectionClick={setActiveSection} activeSection={activeSection} />
       
       <div className="flex-1 overflow-y-auto">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

@@ -21,11 +21,6 @@ interface ParentSidebarProps {
 export default function ParentSidebar({ onSectionClick, activeSection }: ParentSidebarProps) {
   const [articleDialog, setArticleDialog] = useState<{isOpen: boolean, topic: string}>({isOpen: false, topic: ""});
 
-  const { data: parentResources, isLoading: resourcesLoading } = useQuery({
-    queryKey: ["/api/parent/resources/Supporting Your Child's Learning"],
-    enabled: activeSection === "resources"
-  });
-
   const handleSectionClick = (section: string) => {
     onSectionClick(section);
   };

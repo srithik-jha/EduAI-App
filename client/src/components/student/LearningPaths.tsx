@@ -440,6 +440,17 @@ export default function LearningPaths({ paths }: LearningPathsProps) {
               )}
             </div>
           </TabsContent>
+
+          <TabsContent value="lesson-tree" className="mt-6">
+            <LessonTree 
+              subject="Mathematics" 
+              lessons={[]}
+              onLessonClick={(lesson) => {
+                console.log("Starting lesson:", lesson.title);
+                // Add lesson start logic here
+              }}
+            />
+          </TabsContent>
         </Tabs>
       </CardContent>
     </Card>

@@ -8,8 +8,9 @@ import AICreator from "@/components/teacher/AICreator";
 import StudentsAttention from "@/components/teacher/StudentsAttention";
 import ContentLibrary from "@/components/teacher/ContentLibrary";
 import ClassManagement from "@/components/teacher/ClassManagement";
+import AIInteractionTracker from "@/components/teacher/AIInteractionTracker";
 import { useAuth } from "@/contexts/AuthContext";
-import { Book, FileText, HelpCircle, PenTool, Calendar, Bell, Plus, Users, AlertTriangle, Clock, BarChart3, Menu, X, LogOut } from "lucide-react";
+import { Book, FileText, HelpCircle, PenTool, Calendar, Bell, Plus, Users, AlertTriangle, Clock, BarChart3, Menu, X, LogOut, MessageSquare } from "lucide-react";
 
 export default function TeacherPortal() {
   const [activeSection, setActiveSection] = useState("content-creation");
@@ -62,6 +63,12 @@ export default function TeacherPortal() {
       label: "Recent Activity",
       icon: Bell,
       badge: "12"
+    },
+    {
+      id: "ai-interactions",
+      label: "Student AI Questions",
+      icon: MessageSquare,
+      badge: null
     },
     {
       id: "this-week",
@@ -211,6 +218,8 @@ export default function TeacherPortal() {
             </div>
           </div>
         );
+      case "ai-interactions":
+        return <AIInteractionTracker />;
       case "this-week":
         return (
           <div className="space-y-6">

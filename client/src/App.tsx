@@ -35,12 +35,26 @@ function Router() {
     );
   }
 
+  // Role-based portal restrictions
+  const getRoleBasedComponent = (allowedRole: string, Component: React.ComponentType) => {
+    return () => {
+      if (user.role !== allowedRole) {
+        // Redirect to their correct portal
+        const correctPath = user.role === 'student' ? '/student' : 
+                           user.role === 'teacher' ? '/teacher' : '/parent';
+        window.location.href = correctPath;
+        return null;
+      }
+      return <Component />;
+    };
+  };
+
   return (
     <Switch>
       <Route path="/" component={Home} />
-      <Route path="/student" component={StudentPortal} />
-      <Route path="/teacher" component={TeacherPortal} />
-      <Route path="/parent" component={ParentPortal} />
+      <Route path="/student" component={getRoleBasedComponent('student', StudentPortal)} />
+      <Route path="/teacher" component={getRoleBasedComponent('teacher', TeacherPortal)} />
+      <Route path="/parent" component={getRoleBasedComponent('parent', ParentPortal)} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -296,6 +296,48 @@ export class MemStorage implements IStorage {
 
     this.activities.set(activity1.id, activity1);
     this.activities.set(activity2.id, activity2);
+
+    // Create sample AI interactions
+    const aiInteraction1: AiInteraction = {
+      id: this.currentAiInteractionId++,
+      studentId: student.id,
+      question: "How do I solve quadratic equations using the quadratic formula?",
+      response: "The quadratic formula is x = (-b ± √(b²-4ac)) / 2a. To use it: 1) Identify coefficients a, b, and c in your equation ax² + bx + c = 0. 2) Substitute these values into the formula. 3) Calculate the discriminant (b²-4ac) first. 4) If positive, you'll get two real solutions. If zero, one solution. If negative, no real solutions.",
+      subject: "Math",
+      createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000) // 2 hours ago
+    };
+
+    const aiInteraction2: AiInteraction = {
+      id: this.currentAiInteractionId++,
+      studentId: student.id,
+      question: "What is photosynthesis and why is it important?",
+      response: "Photosynthesis is the process by which plants convert light energy (usually from the sun) into chemical energy (glucose) using carbon dioxide and water. The equation is: 6CO₂ + 6H₂O + light energy → C₆H₁₂O₆ + 6O₂. It's crucial because it produces oxygen for us to breathe and forms the base of most food chains on Earth.",
+      subject: "Science",
+      createdAt: new Date(Date.now() - 4 * 60 * 60 * 1000) // 4 hours ago
+    };
+
+    const aiInteraction3: AiInteraction = {
+      id: this.currentAiInteractionId++,
+      studentId: student.id,
+      question: "Can you help me understand slope-intercept form?",
+      response: "Slope-intercept form is y = mx + b, where: m is the slope (rise over run), and b is the y-intercept (where the line crosses the y-axis). For example, in y = 2x + 3, the slope is 2 (goes up 2 units for every 1 unit right) and y-intercept is 3 (line crosses y-axis at point (0,3)).",
+      subject: "Math",
+      createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000) // 1 day ago
+    };
+
+    const aiInteraction4: AiInteraction = {
+      id: this.currentAiInteractionId++,
+      studentId: student2.id,
+      question: "What are the properties of geometric shapes?",
+      response: "Different shapes have unique properties: Triangles have 3 sides and angles that sum to 180°. Squares have 4 equal sides and 4 right angles. Circles have no sides but a constant radius from center to edge. Rectangles have 4 sides with opposite sides equal and 4 right angles.",
+      subject: "Math",
+      createdAt: new Date(Date.now() - 6 * 60 * 60 * 1000) // 6 hours ago
+    };
+
+    this.aiInteractions.set(aiInteraction1.id, aiInteraction1);
+    this.aiInteractions.set(aiInteraction2.id, aiInteraction2);
+    this.aiInteractions.set(aiInteraction3.id, aiInteraction3);
+    this.aiInteractions.set(aiInteraction4.id, aiInteraction4);
   }
 
   // User methods

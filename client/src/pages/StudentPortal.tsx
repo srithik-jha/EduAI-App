@@ -87,6 +87,12 @@ export default function StudentPortal() {
       component: WellnessSection
     },
     {
+      id: "join-class",
+      label: "Join Class",
+      icon: Users,
+      component: ClassEnrollment
+    },
+    {
       id: "gamification",
       label: "My Progress",
       icon: Trophy,

@@ -593,6 +593,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // AI Interactions tracking
+  app.get("/api/teacher/:teacherId/ai-interactions", async (req, res) => {
+    try {
+      const teacherId = parseInt(req.params.teacherId);
+      
+      // Get all students for this teacher's classes
+      const classes = await storage.getClassesByTeacher(teacherId);
+      const allInteractions = [];
+      
+      for (const classItem of classes) {
+        const students = await storage.getStudentsByClass(classItem.id);
+        for (const student of students) {
+          const interactions = await storage.getAiInteractionsByStudent(student.id);
+          const studentInteractions = interactions.map(interaction => ({
+            ...interaction,
+            studentName: `${student.firstName} ${student.lastName}`,
+            className: classItem.name
+          }));
+          allInteractions.push(...studentInteractions);
+        }
+      }
+      
+      // Sort by most recent first
+      allInteractions.sort((a, b) => {
+        const dateA = a.createdAt ? new Date(a.createdAt.toString()).getTime() : 0;
+        const dateB = b.createdAt ? new Date(b.createdAt.toString()).getTime() : 0;
+        return dateB - dateA;
+      });
+      
+      res.json(allInteractions);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch AI interactions" });
+    }
+  });
+
+  app.get("/api/parent/:parentId/student-ai-interactions", async (req, res) => {
+    try {
+      const parentId = parseInt(req.params.parentId);
+      
+      // For demo, assume parent has access to student with ID 1
+      const studentId = 1;
+      const student = await storage.getUser(studentId);
+      const interactions = await storage.getAiInteractionsByStudent(studentId);
+      
+      const studentInteractions = interactions.map(interaction => ({
+        ...interaction,
+        studentName: `${student?.firstName} ${student?.lastName}`
+      }));
+      
+      // Sort by most recent first
+      studentInteractions.sort((a, b) => {
+        const dateA = a.createdAt ? new Date(a.createdAt.toString()).getTime() : 0;
+        const dateB = b.createdAt ? new Date(b.createdAt.toString()).getTime() : 0;
+        return dateB - dateA;
+      });
+      
+      res.json(studentInteractions);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch student AI interactions" });
+    }
+  });
+
   // Parent routes
   app.get("/api/parent/:id/dashboard", async (req, res) => {
     try {

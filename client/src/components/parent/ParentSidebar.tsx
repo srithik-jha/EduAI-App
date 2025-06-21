@@ -91,6 +91,13 @@ export default function ParentSidebar({ onSectionClick }: ParentSidebarProps) {
       color: "orange"
     },
     {
+      id: "ai-interactions",
+      title: "AI Questions",
+      icon: Brain,
+      count: null,
+      color: "cyan"
+    },
+    {
       id: "resources",
       title: "Parent Resources",
       icon: BookOpen,
@@ -334,6 +341,31 @@ export default function ParentSidebar({ onSectionClick }: ParentSidebarProps) {
             <Button size="sm" variant="outline" className="w-full">
               <Calendar className="w-3 h-3 mr-1" />
               View All Events
+            </Button>
+          </div>
+        );
+
+      case "ai-interactions":
+        return (
+          <div className="space-y-3">
+            <div className="p-3 bg-cyan-50 rounded-lg border border-cyan-200">
+              <h4 className="text-sm font-medium text-cyan-800 mb-2">Recent AI Questions</h4>
+              <p className="text-xs text-cyan-600 mb-1">Last question: "How do I solve quadratic equations?"</p>
+              <span className="text-xs text-slate-500">2 hours ago</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="p-2 bg-blue-50 rounded text-center">
+                <p className="text-sm font-bold text-blue-600">15</p>
+                <p className="text-xs text-blue-600">This Week</p>
+              </div>
+              <div className="p-2 bg-green-50 rounded text-center">
+                <p className="text-sm font-bold text-green-600">Math</p>
+                <p className="text-xs text-green-600">Top Subject</p>
+              </div>
+            </div>
+            <Button size="sm" variant="outline" className="w-full">
+              <Brain className="w-3 h-3 mr-1" />
+              View All Questions
             </Button>
           </div>
         );

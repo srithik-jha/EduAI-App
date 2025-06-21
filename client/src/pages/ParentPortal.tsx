@@ -12,6 +12,7 @@ import AcademicProgress from "@/components/parent/AcademicProgress";
 import RecentActivities from "@/components/parent/RecentActivities";
 import WellnessOverview from "@/components/parent/WellnessOverview";
 import ParentSidebar from "@/components/parent/ParentSidebar";
+import AIInteractionTracker from "@/components/parent/AIInteractionTracker";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -22,7 +23,8 @@ import {
   Mail, 
   Calendar, 
   Users,
-  LogOut
+  LogOut,
+  MessageSquare
 } from "lucide-react";
 
 export default function ParentPortal() {
@@ -205,6 +207,9 @@ export default function ParentPortal() {
           <WellnessOverview wellness={null} />
         </div>
       );
+    }
+    if (activeSection === "ai-interactions") {
+      return <AIInteractionTracker />;
     }
     return null;
   };

@@ -200,24 +200,338 @@ export default function ParentPortal() {
   };
 
   const renderMainContent = () => {
-    if (activeSection === "overview") {
-      return (
-        <div className="space-y-8">
-          <AcademicProgress dashboard={dashboard || null} />
-          <RecentActivities activities={[]} />
-          <WellnessOverview wellness={null} />
-        </div>
-      );
+    switch (activeSection) {
+      case "overview":
+        return (
+          <div className="space-y-8">
+            <AcademicProgress dashboard={dashboard || null} />
+            <RecentActivities activities={[]} />
+            <WellnessOverview wellness={null} />
+          </div>
+        );
+      case "ai-interactions":
+        return <AIInteractionTracker />;
+      case "alerts":
+        return (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold text-slate-800">Alerts & Notifications</h2>
+            <div className="grid gap-4">
+              {alerts.map((alert, index) => {
+                const IconComponent = getAlertIcon(alert.type);
+                const color = getAlertColor(alert.severity);
+                
+                return (
+                  <Card key={index} className={`bg-${color}-50 border-${color}-200`}>
+                    <CardContent className="p-6">
+                      <div className="flex items-center mb-3">
+                        <IconComponent className={`w-6 h-6 text-${color}-500 mr-3`} />
+                        <h3 className={`font-semibold text-${color}-800`}>
+                          {alert.type === "assignment" && "Assignment Alert"}
+                          {alert.type === "performance" && "Performance Note"}
+                          {alert.type === "achievement" && "Achievement"}
+                        </h3>
+                      </div>
+                      <p className={`text-sm text-${color}-700 mb-3`}>{alert.message}</p>
+                      <Button 
+                        size="sm" 
+                        className={`bg-${color}-500 hover:bg-${color}-600 text-white`}
+                        onClick={() => alert.severity === "high" ? 
+                          handleSendReminder("assignment", alert.message) : 
+                          setAlertDetailDialog({isOpen: true, alert: alert})}
+                      >
+                        {alert.severity === "high" ? "Send Reminder" : 
+                         alert.severity === "positive" ? "View Details" : "Take Action"}
+                      </Button>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          </div>
+        );
+      case "achievements":
+        return (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold text-slate-800">Achievements & Notes</h2>
+            <Card className="p-6">
+              <CardContent className="p-0">
+                <div className="flex items-center mb-4">
+                  <Trophy className="w-8 h-8 text-yellow-500 mr-3" />
+                  <div>
+                    <h3 className="text-lg font-semibold">Recent Achievements</h3>
+                    <p className="text-slate-600">Your child's latest accomplishments</p>
+                  </div>
+                </div>
+                <div className="space-y-4">
+                  <div className="flex items-center p-4 bg-yellow-50 rounded-lg">
+                    <Trophy className="w-6 h-6 text-yellow-500 mr-3" />
+                    <div>
+                      <p className="font-medium">Math Master Badge</p>
+                      <p className="text-sm text-slate-600">Completed 10 math exercises in a row</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center p-4 bg-green-50 rounded-lg">
+                    <Trophy className="w-6 h-6 text-green-500 mr-3" />
+                    <div>
+                      <p className="font-medium">Science Explorer</p>
+                      <p className="text-sm text-slate-600">Finished all chemistry lessons this week</p>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        );
+      case "academic":
+        return <AcademicProgress dashboard={dashboard || null} />;
+      case "activities":
+        return <RecentActivities activities={[]} />;
+      case "wellness":
+        return <WellnessOverview wellness={null} />;
+      case "communication":
+        return (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold text-slate-800">Communication</h2>
+            <div className="grid lg:grid-cols-2 gap-6">
+              <Card className="p-6">
+                <CardContent className="p-0">
+                  <h3 className="text-lg font-semibold mb-4">Message Teachers</h3>
+                  <Dialog open={isMessageDialogOpen} onOpenChange={setIsMessageDialogOpen}>
+                    <DialogTrigger asChild>
+                      <Button className="w-full bg-edu-blue hover:bg-edu-blue/90 text-white py-3 flex items-center justify-center">
+                        <Mail className="w-4 h-4 mr-2" />
+                        Send Message
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-[425px]">
+                      <DialogHeader>
+                        <DialogTitle>Send Message to Teacher</DialogTitle>
+                        <DialogDescription>
+                          Send a message to one of your child's teachers.
+                        </DialogDescription>
+                      </DialogHeader>
+                      <div className="grid gap-4 py-4">
+                        <div className="grid gap-2">
+                          <Label htmlFor="teacher">Select Teacher</Label>
+                          <Select value={selectedTeacher} onValueChange={setSelectedTeacher}>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Choose a teacher" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {teachers.map((teacher) => (
+                                <SelectItem key={teacher.id} value={teacher.id}>
+                                  {teacher.name} - {teacher.subject}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="grid gap-2">
+                          <Label htmlFor="subject">Subject</Label>
+                          <Input
+                            id="subject"
+                            placeholder="Message subject"
+                            value={messageSubject}
+                            onChange={(e) => setMessageSubject(e.target.value)}
+                          />
+                        </div>
+                        <div className="grid gap-2">
+                          <Label htmlFor="message">Message</Label>
+                          <Textarea
+                            id="message"
+                            placeholder="Type your message here..."
+                            value={messageContent}
+                            onChange={(e) => setMessageContent(e.target.value)}
+                            className="min-h-[100px]"
+                          />
+                        </div>
+                      </div>
+                      <div className="flex justify-end space-x-2">
+                        <Button 
+                          variant="outline" 
+                          onClick={() => setIsMessageDialogOpen(false)}
+                        >
+                          Cancel
+                        </Button>
+                        <Button 
+                          onClick={handleSendMessage}
+                          disabled={sendMessageMutation.isPending}
+                        >
+                          {sendMessageMutation.isPending ? "Sending..." : "Send Message"}
+                        </Button>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+                </CardContent>
+              </Card>
+              <Card className="p-6">
+                <CardContent className="p-0">
+                  <h3 className="text-lg font-semibold mb-4">Schedule Meeting</h3>
+                  <Dialog open={isScheduleDialogOpen} onOpenChange={setIsScheduleDialogOpen}>
+                    <DialogTrigger asChild>
+                      <Button variant="outline" className="w-full py-3 flex items-center justify-center">
+                        <Calendar className="w-4 h-4 mr-2" />
+                        Schedule Conference
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-[425px]">
+                      <DialogHeader>
+                        <DialogTitle>Schedule Parent-Teacher Conference</DialogTitle>
+                        <DialogDescription>
+                          Request a meeting with one of your child's teachers.
+                        </DialogDescription>
+                      </DialogHeader>
+                      <div className="grid gap-4 py-4">
+                        <div className="grid gap-2">
+                          <Label htmlFor="teacher-meeting">Select Teacher</Label>
+                          <Select value={selectedTeacher} onValueChange={setSelectedTeacher}>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Choose a teacher" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {teachers.map((teacher) => (
+                                <SelectItem key={teacher.id} value={teacher.id}>
+                                  {teacher.name} - {teacher.subject}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="grid gap-2">
+                          <Label htmlFor="purpose">Meeting Purpose</Label>
+                          <Input
+                            id="purpose"
+                            placeholder="Reason for meeting"
+                            value={meetingPurpose}
+                            onChange={(e) => setMeetingPurpose(e.target.value)}
+                          />
+                        </div>
+                        <div className="grid gap-2">
+                          <Label htmlFor="date">Preferred Date</Label>
+                          <Input
+                            id="date"
+                            type="date"
+                            value={preferredDate}
+                            onChange={(e) => setPreferredDate(e.target.value)}
+                          />
+                        </div>
+                        <div className="grid gap-2">
+                          <Label htmlFor="time">Preferred Time</Label>
+                          <Input
+                            id="time"
+                            type="time"
+                            value={preferredTime}
+                            onChange={(e) => setPreferredTime(e.target.value)}
+                          />
+                        </div>
+                      </div>
+                      <div className="flex justify-end space-x-2">
+                        <Button 
+                          variant="outline" 
+                          onClick={() => setIsScheduleDialogOpen(false)}
+                        >
+                          Cancel
+                        </Button>
+                        <Button 
+                          onClick={handleScheduleMeeting}
+                          disabled={scheduleConferenceMutation.isPending}
+                        >
+                          {scheduleConferenceMutation.isPending ? "Scheduling..." : "Schedule Meeting"}
+                        </Button>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        );
+      case "events":
+        return (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold text-slate-800">Upcoming Events</h2>
+            <div className="grid gap-4">
+              <Card className="p-6">
+                <CardContent className="p-0">
+                  <div className="flex items-center mb-3">
+                    <Calendar className="w-6 h-6 text-blue-500 mr-3" />
+                    <div>
+                      <h3 className="font-semibold">Parent-Teacher Conference</h3>
+                      <p className="text-sm text-slate-600">March 15, 2024 at 2:00 PM</p>
+                    </div>
+                  </div>
+                  <p className="text-sm text-slate-700">Math progress discussion with Ms. Sonam Jha</p>
+                </CardContent>
+              </Card>
+              <Card className="p-6">
+                <CardContent className="p-0">
+                  <div className="flex items-center mb-3">
+                    <Calendar className="w-6 h-6 text-green-500 mr-3" />
+                    <div>
+                      <h3 className="font-semibold">Science Fair</h3>
+                      <p className="text-sm text-slate-600">March 20, 2024 at 10:00 AM</p>
+                    </div>
+                  </div>
+                  <p className="text-sm text-slate-700">Student science project presentations</p>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        );
+      case "resources":
+        return (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold text-slate-800">Parent Resources</h2>
+            <div className="grid gap-4">
+              <Card className="p-6">
+                <CardContent className="p-0">
+                  <h3 className="text-lg font-semibold mb-3">Educational Support</h3>
+                  <div className="space-y-2">
+                    <Button variant="outline" className="w-full justify-start">
+                      How to Help with Math Homework
+                    </Button>
+                    <Button variant="outline" className="w-full justify-start">
+                      Supporting Your Child's Learning at Home
+                    </Button>
+                    <Button variant="outline" className="w-full justify-start">
+                      Understanding Grade-Level Expectations
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+              <Card className="p-6">
+                <CardContent className="p-0">
+                  <h3 className="text-lg font-semibold mb-3">Wellness Resources</h3>
+                  <div className="space-y-2">
+                    <Button variant="outline" className="w-full justify-start">
+                      Managing School Stress
+                    </Button>
+                    <Button variant="outline" className="w-full justify-start">
+                      Building Healthy Study Habits
+                    </Button>
+                    <Button variant="outline" className="w-full justify-start">
+                      Supporting Mental Health
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        );
+      default:
+        return (
+          <div className="space-y-8">
+            <AcademicProgress dashboard={dashboard || null} />
+            <RecentActivities activities={[]} />
+            <WellnessOverview wellness={null} />
+          </div>
+        );
     }
-    if (activeSection === "ai-interactions") {
-      return <AIInteractionTracker />;
-    }
-    return null;
   };
 
   return (
     <div className="min-h-screen bg-slate-50 flex">
-      <ParentSidebar onSectionClick={setActiveSection} />
+      <ParentSidebar onSectionClick={setActiveSection} activeSection={activeSection} />
       
       <div className="flex-1 overflow-y-auto">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

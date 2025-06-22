@@ -690,6 +690,14 @@ export default function WellnessSection() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* AI-Generated Article Dialog */}
+      <ArticleDialog 
+        isOpen={articleDialog.isOpen}
+        onClose={() => setArticleDialog({isOpen: false, topic: ""})}
+        topic={articleDialog.topic}
+        audience="student"
+      />
     </div>
   );
 }

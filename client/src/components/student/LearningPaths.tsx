@@ -7,18 +7,32 @@ import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { type LearningPath } from "@shared/schema";
 import TailoredProblemGenerator from "./TailoredProblemGenerator";
-import { BookOpen, Play, Brain, ExternalLink, Clock, Star } from "lucide-react";
+import { BookOpen, Play, Brain, ExternalLink, Clock, Star, Users } from "lucide-react";
 import ArticleDialog from "@/components/ArticleDialog";
 import LessonTree from "./LessonTree";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface LearningPathsProps {
   paths: LearningPath[];
 }
 
 export default function LearningPaths({ paths }: LearningPathsProps) {
+  const { user } = useAuth();
   const [activeGenerator, setActiveGenerator] = useState<{topic: string, subject: string} | null>(null);
-  const [activeTab, setActiveTab] = useState("paths");
+  const [activeTab, setActiveTab] = useState("enrolled-classes");
   const [articleDialog, setArticleDialog] = useState<{isOpen: boolean, topic: string}>({isOpen: false, topic: ""});
+
+  // Get student's enrolled classes
+  const { data: studentClasses, isLoading: classesLoading } = useQuery({
+    queryKey: ["/api/student", user?.id, "classes"],
+    enabled: !!user?.id
+  });
+
+  // Get student's actual learning paths (filtered by enrolled classes)
+  const { data: studentPaths, isLoading: pathsLoading } = useQuery({
+    queryKey: ["/api/student", user?.id, "learning-paths"],
+    enabled: !!user?.id
+  });
 
   const { data: aiResources, isLoading: resourcesLoading } = useQuery({
     queryKey: ["/api/learning/resources/Mathematics"],
@@ -43,11 +57,106 @@ export default function LearningPaths({ paths }: LearningPathsProps) {
         </CardHeader>
         <CardContent>
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="paths">Active Paths</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-4">
+              <TabsTrigger value="enrolled-classes">My Classes</TabsTrigger>
+              <TabsTrigger value="paths">Learning Paths</TabsTrigger>
               <TabsTrigger value="lesson-tree">Lesson Tree</TabsTrigger>
               <TabsTrigger value="ai-resources">AI Resources</TabsTrigger>
             </TabsList>
+
+            <TabsContent value="enrolled-classes" className="mt-6">
+              <div className="space-y-4">
+                {classesLoading ? (
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div className="h-32 bg-slate-200 rounded animate-pulse"></div>
+                    <div className="h-32 bg-slate-200 rounded animate-pulse"></div>
+                  </div>
+                ) : studentClasses && Array.isArray(studentClasses) && studentClasses.length > 0 ? (
+                  <div className="grid md:grid-cols-2 gap-4">
+                    {(studentClasses as any[]).map((classItem: any) => (
+                      <Card key={classItem.id} className="edu-card hover:shadow-lg transition-shadow cursor-pointer">
+                        <CardContent className="p-6">
+                          <div className="flex items-center justify-between mb-4">
+                            <div className="flex items-center gap-3">
+                              <div className={`w-12 h-12 rounded-lg flex items-center justify-center text-white font-bold ${
+                                classItem.subject === 'Mathematics' ? 'bg-blue-500' :
+                                classItem.subject === 'Science' ? 'bg-green-500' :
+                                classItem.subject === 'English' ? 'bg-purple-500' :
+                                classItem.subject === 'History' ? 'bg-orange-500' : 'bg-slate-500'
+                              }`}>
+                                {classItem.subject?.charAt(0) || 'C'}
+                              </div>
+                              <div>
+                                <h3 className="font-semibold text-slate-800">{classItem.name}</h3>
+                                <p className="text-sm text-slate-600">{classItem.subject}</p>
+                              </div>
+                            </div>
+                            <Badge variant="outline">{classItem.studentCount} students</Badge>
+                          </div>
+                          
+                          <div className="space-y-3">
+                            <div className="flex justify-between text-sm">
+                              <span className="text-slate-600">Teacher:</span>
+                              <span className="font-medium">{classItem.teacher}</span>
+                            </div>
+                            <div className="flex justify-between text-sm">
+                              <span className="text-slate-600">Pending Assignments:</span>
+                              <Badge className={classItem.pendingAssignments > 0 ? "bg-red-100 text-red-800" : "bg-green-100 text-green-800"}>
+                                {classItem.pendingAssignments}
+                              </Badge>
+                            </div>
+                          </div>
+
+                          <div className="mt-4 grid grid-cols-2 gap-2">
+                            <Button 
+                              size="sm" 
+                              onClick={() => setActiveTab("paths")}
+                              className="flex items-center gap-1"
+                            >
+                              <BookOpen className="w-4 h-4" />
+                              Study Path
+                            </Button>
+                            <Button 
+                              size="sm" 
+                              variant="outline"
+                              onClick={() => handleStartNow({
+                                id: 0,
+                                studentId: user?.id || 0,
+                                title: `${classItem.subject} Practice`,
+                                subject: classItem.subject,
+                                description: `Practice problems for ${classItem.name}`,
+                                progress: 0,
+                                totalLessons: 10,
+                                isActive: true,
+                                createdAt: new Date()
+                              })}
+                              className="flex items-center gap-1"
+                            >
+                              <Brain className="w-4 h-4" />
+                              Practice
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                ) : (
+                  <Card className="edu-card">
+                    <CardContent className="p-8 text-center">
+                      <Users className="w-16 h-16 text-slate-300 mx-auto mb-4" />
+                      <h3 className="text-lg font-semibold text-slate-800 mb-2">No Classes Joined Yet</h3>
+                      <p className="text-slate-600 mb-4">
+                        Join a class to access personalized learning paths and assignments for that subject.
+                      </p>
+                      <Button onClick={() => {/* Navigate to join class */}} className="flex items-center gap-2 mx-auto">
+                        <Users className="w-4 h-4" />
+                        Join a Class
+                      </Button>
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+            </TabsContent>
 
             <TabsContent value="paths" className="mt-6">
             <div className="space-y-4">

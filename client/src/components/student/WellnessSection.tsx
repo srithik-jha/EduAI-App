@@ -17,9 +17,13 @@ import {
   Target,
   TrendingUp,
   Calendar,
-  MessageCircle
+  MessageCircle,
+  Bell,
+  TrendingDown,
+  Minus
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface WellnessActivity {
   id: string;
@@ -41,6 +45,7 @@ interface WellnessTip {
 export default function WellnessSection() {
   const [activeTab, setActiveTab] = useState("dashboard");
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   const { data: wellnessActivities, isLoading: activitiesLoading } = useQuery<WellnessActivity>({
     queryKey: ["/api/wellness/content/activity"],
@@ -52,11 +57,29 @@ export default function WellnessSection() {
     enabled: activeTab === "dashboard"
   });
 
+  // Real wellness data
+  const { data: wellnessData, isLoading: wellnessLoading } = useQuery({
+    queryKey: ["/api/student", user?.id, "wellness"],
+    enabled: !!user?.id
+  });
+
+  // Real class data
+  const { data: studentClasses, isLoading: classesLoading } = useQuery({
+    queryKey: ["/api/student", user?.id, "classes"],
+    enabled: !!user?.id
+  });
+
+  // Live announcements
+  const { data: announcements, isLoading: announcementsLoading } = useQuery({
+    queryKey: ["/api/student", user?.id, "announcements"],
+    enabled: !!user?.id
+  });
+
   const moodTrackerMutation = useMutation({
     mutationFn: (moodData: any) => 
-      apiRequest("/api/student/1/wellness-checkin", "POST", moodData),
+      apiRequest(`/api/student/${user?.id}/wellness-checkin`, "POST", moodData),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/student/1/wellness"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/student", user?.id, "wellness"] });
     }
   });
 
@@ -66,6 +89,14 @@ export default function WellnessSection() {
       stressLevel,
       notes
     });
+  };
+
+  const getTrendIcon = (trend: string) => {
+    switch (trend) {
+      case 'improving': return <TrendingUp className="w-4 h-4 text-green-500" />;
+      case 'declining': return <TrendingDown className="w-4 h-4 text-red-500" />;
+      default: return <Minus className="w-4 h-4 text-slate-500" />;
+    }
   };
 
   const mockCommunityPosts = [
@@ -93,8 +124,9 @@ export default function WellnessSection() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-6">
+        <TabsList className="grid w-full grid-cols-7">
           <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
+          <TabsTrigger value="announcements">Live Updates</TabsTrigger>
           <TabsTrigger value="ai-support">AI Support</TabsTrigger>
           <TabsTrigger value="mood-tracker">Mood Tracker</TabsTrigger>
           <TabsTrigger value="activities">Activities</TabsTrigger>
@@ -109,28 +141,47 @@ export default function WellnessSection() {
               <CardHeader>
                 <CardTitle className="flex items-center">
                   <Heart className="w-5 h-5 mr-2 text-red-500" />
-                  Wellness Overview
+                  This Week's Wellness
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-slate-600">Weekly Check-ins</span>
-                    <Badge className="bg-green-100 text-green-800">5/7 Complete</Badge>
+                {wellnessLoading ? (
+                  <div className="space-y-4">
+                    <div className="h-4 bg-slate-200 rounded animate-pulse"></div>
+                    <div className="h-2 bg-slate-200 rounded animate-pulse"></div>
+                    <div className="h-4 bg-slate-200 rounded animate-pulse"></div>
                   </div>
-                  <Progress value={71} className="h-2" />
-                  
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-slate-600">Stress Level</span>
-                    <span className="text-sm font-medium text-green-600">Low</span>
+                ) : (
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-slate-600">Weekly Check-ins</span>
+                      <Badge className={`${
+                        ((wellnessData as any)?.completionRate || 0) >= 70 ? "bg-green-100 text-green-800" : 
+                        ((wellnessData as any)?.completionRate || 0) >= 50 ? "bg-yellow-100 text-yellow-800" : 
+                        "bg-red-100 text-red-800"
+                      }`}>
+                        {(wellnessData as any)?.weeklyCheckins || 0}/{(wellnessData as any)?.totalCheckins || 7} Complete
+                      </Badge>
+                    </div>
+                    <Progress value={(wellnessData as any)?.completionRate || 0} className="h-2" />
+                    
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-slate-600">Stress Level</span>
+                      <span className={`text-sm font-medium ${
+                        (wellnessData as any)?.stressLevel === 'Low' ? 'text-green-600' :
+                        (wellnessData as any)?.stressLevel === 'Medium' ? 'text-yellow-600' : 'text-red-600'
+                      }`}>
+                        {(wellnessData as any)?.stressLevel || 'Unknown'}
+                      </span>
+                    </div>
+                    <Progress value={(wellnessData as any)?.stressScore || 0} className="h-2" />
+                    
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-slate-600">Mood Trend</span>
+                      {getTrendIcon((wellnessData as any)?.moodTrend || 'stable')}
+                    </div>
                   </div>
-                  <Progress value={25} className="h-2" />
-                  
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-slate-600">Mood Trend</span>
-                    <TrendingUp className="w-4 h-4 text-green-500" />
-                  </div>
-                </div>
+                )}
               </CardContent>
             </Card>
 
@@ -199,6 +250,82 @@ export default function WellnessSection() {
               </CardContent>
             </Card>
           </div>
+
+          {/* Class Overview Section */}
+          <div className="mt-8">
+            <h3 className="text-lg font-semibold text-slate-800 mb-4">Your Classes</h3>
+            {classesLoading ? (
+              <div className="grid md:grid-cols-2 gap-4">
+                <div className="h-24 bg-slate-200 rounded animate-pulse"></div>
+                <div className="h-24 bg-slate-200 rounded animate-pulse"></div>
+              </div>
+            ) : studentClasses && Array.isArray(studentClasses) && studentClasses.length > 0 ? (
+              <div className="grid md:grid-cols-2 gap-4">
+                {(studentClasses as any[]).map((classItem: any) => (
+                  <Card key={classItem.id} className="edu-card">
+                    <CardContent className="p-4">
+                      <div className="flex justify-between items-start mb-2">
+                        <h4 className="font-medium text-slate-800">{classItem.name}</h4>
+                        <Badge variant="outline">{classItem.subject}</Badge>
+                      </div>
+                      <p className="text-sm text-slate-600 mb-2">Teacher: {classItem.teacher}</p>
+                      <div className="flex justify-between text-xs text-slate-500">
+                        <span>{classItem.studentCount} students</span>
+                        <span>{classItem.pendingAssignments} pending assignments</span>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <Card className="edu-card">
+                <CardContent className="p-6 text-center">
+                  <p className="text-slate-600">You're not enrolled in any classes yet.</p>
+                  <Button className="mt-4" variant="outline">Join a Class</Button>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="announcements" className="space-y-6">
+          <Card className="edu-card">
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Bell className="w-5 h-5 mr-2 text-blue-500" />
+                Live Announcements
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {announcementsLoading ? (
+                <div className="space-y-4">
+                  <div className="h-16 bg-slate-200 rounded animate-pulse"></div>
+                  <div className="h-16 bg-slate-200 rounded animate-pulse"></div>
+                  <div className="h-16 bg-slate-200 rounded animate-pulse"></div>
+                </div>
+              ) : announcements && Array.isArray(announcements) && announcements.length > 0 ? (
+                <div className="space-y-4">
+                  {(announcements as any[]).map((announcement: any) => (
+                    <div key={announcement.id} className="border-l-4 border-blue-500 pl-4 py-3 bg-blue-50 rounded-r">
+                      <div className="flex justify-between items-start mb-2">
+                        <h5 className="font-medium text-slate-800">{announcement.className}</h5>
+                        <span className="text-xs text-slate-500">
+                          {new Date(announcement.sentAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                      <p className="text-sm text-slate-700">{announcement.content}</p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-8">
+                  <Bell className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+                  <p className="text-slate-600">No announcements yet</p>
+                  <p className="text-sm text-slate-500">Check back later for updates from your teachers</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </TabsContent>
 
         <TabsContent value="ai-support" className="space-y-6">

@@ -483,6 +483,106 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Student wellness dashboard data
+  app.get("/api/student/:id/wellness", async (req, res) => {
+    try {
+      const studentId = parseInt(req.params.id);
+      const checkins = await storage.getWellnessCheckinsByStudent(studentId);
+      const latestCheckin = await storage.getLatestWellnessCheckin(studentId);
+      
+      // Calculate weekly stats
+      const thisWeek = new Date();
+      thisWeek.setDate(thisWeek.getDate() - 7);
+      const weeklyCheckins = checkins.filter(c => c.checkinDate && new Date(c.checkinDate) >= thisWeek);
+      
+      // Calculate mood trend
+      const moodValues = weeklyCheckins.map(c => {
+        const moodMap = { sad: 1, stressed: 2, okay: 3, good: 4, great: 5 };
+        return moodMap[c.mood as keyof typeof moodMap] || 3;
+      });
+      const avgMood = moodValues.length > 0 ? moodValues.reduce((a, b) => a + b, 0) / moodValues.length : 3;
+      
+      // Calculate stress level
+      const avgStress = weeklyCheckins.length > 0 
+        ? weeklyCheckins.reduce((sum, c) => sum + (c.stressLevel || 0), 0) / weeklyCheckins.length 
+        : 2;
+
+      res.json({
+        weeklyCheckins: weeklyCheckins.length,
+        totalCheckins: 7, // Expected checkins per week
+        completionRate: Math.round((weeklyCheckins.length / 7) * 100),
+        moodTrend: avgMood >= 3.5 ? 'improving' : avgMood >= 2.5 ? 'stable' : 'declining',
+        moodScore: Math.round(avgMood * 20), // Convert to percentage
+        stressLevel: avgStress <= 2 ? 'Low' : avgStress <= 3 ? 'Medium' : 'High',
+        stressScore: Math.round(avgStress * 20),
+        latestCheckin,
+        weeklyData: weeklyCheckins.slice(-7)
+      });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch wellness data" });
+    }
+  });
+
+  // Student class overview 
+  app.get("/api/student/:id/classes", async (req, res) => {
+    try {
+      const studentId = parseInt(req.params.id);
+      const classes = await storage.getClassesByStudent(studentId);
+      
+      const classesWithDetails = await Promise.all(
+        classes.map(async (classItem) => {
+          const assignments = await storage.getAssignmentsByClass(classItem.id);
+          const students = await storage.getStudentsByClass(classItem.id);
+          const teacher = await storage.getUser(classItem.teacherId);
+          
+          return {
+            ...classItem,
+            teacher: teacher ? `${teacher.firstName} ${teacher.lastName}` : 'Unknown Teacher',
+            studentCount: students.length,
+            assignmentCount: assignments.length,
+            pendingAssignments: assignments.filter(a => a.status === 'pending').length
+          };
+        })
+      );
+      
+      res.json(classesWithDetails);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch student classes" });
+    }
+  });
+
+  // Live announcements for student
+  app.get("/api/student/:id/announcements", async (req, res) => {
+    try {
+      const studentId = parseInt(req.params.id);
+      const classes = await storage.getClassesByStudent(studentId);
+      
+      const allAnnouncements = [];
+      for (const classItem of classes) {
+        const announcements = await storage.getMessagesByClass(classItem.id);
+        const classAnnouncements = announcements
+          .filter(msg => msg.type === "announcement")
+          .map(announcement => ({
+            ...announcement,
+            className: classItem.name,
+            classId: classItem.id
+          }));
+        allAnnouncements.push(...classAnnouncements);
+      }
+      
+      // Sort by most recent first
+      allAnnouncements.sort((a, b) => {
+        const dateA = a.sentAt ? new Date(a.sentAt).getTime() : 0;
+        const dateB = b.sentAt ? new Date(b.sentAt).getTime() : 0;
+        return dateB - dateA;
+      });
+      
+      res.json(allAnnouncements.slice(0, 10)); // Return latest 10 announcements
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch announcements" });
+    }
+  });
+
   // Article generation endpoint
   app.get("/api/articles/:topic", async (req, res) => {
     try {

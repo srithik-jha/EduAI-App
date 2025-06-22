@@ -118,7 +118,7 @@ export default function StudentPortal() {
                 {studentLevel}
               </div>
               <div>
-                <h2 className="font-bold text-lg">{user?.firstName} {user?.lastName}</h2>
+                <h2 className="font-bold text-lg">{user?.firstName ? `${user.firstName} ${user.lastName}` : user?.username}</h2>
                 <p className="text-sm text-slate-600">Level {studentLevel} Explorer</p>
               </div>
             </div>

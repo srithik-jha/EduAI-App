@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/contexts/AuthContext";
+import ArticleDialog from "@/components/ArticleDialog";
 
 interface WellnessActivity {
   id: string;
@@ -44,6 +45,7 @@ interface WellnessTip {
 
 export default function WellnessSection() {
   const [activeTab, setActiveTab] = useState("dashboard");
+  const [articleDialog, setArticleDialog] = useState<{isOpen: boolean, topic: string}>({isOpen: false, topic: ""});
   const queryClient = useQueryClient();
   const { user } = useAuth();
 
@@ -77,7 +79,7 @@ export default function WellnessSection() {
 
   const moodTrackerMutation = useMutation({
     mutationFn: (moodData: any) => 
-      apiRequest(`/api/student/${user?.id}/wellness-checkin`, "POST", moodData),
+      apiRequest("/api/student/1/wellness-checkin", "POST", moodData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/student", user?.id, "wellness"] });
     }
@@ -533,14 +535,36 @@ export default function WellnessSection() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  <div className="p-3 bg-blue-50 rounded-lg">
-                    <h5 className="font-medium text-blue-800">Crisis Support</h5>
-                    <p className="text-sm text-blue-600">24/7 helpline and resources</p>
-                  </div>
-                  <div className="p-3 bg-blue-50 rounded-lg">
-                    <h5 className="font-medium text-blue-800">Counseling Services</h5>
-                    <p className="text-sm text-blue-600">Professional support available</p>
-                  </div>
+                  <Button 
+                    variant="ghost" 
+                    className="w-full p-3 bg-blue-50 rounded-lg hover:bg-blue-100 justify-start h-auto"
+                    onClick={() => setArticleDialog({isOpen: true, topic: "Crisis Support and Mental Health Resources for Students"})}
+                  >
+                    <div className="text-left">
+                      <h5 className="font-medium text-blue-800">Crisis Support</h5>
+                      <p className="text-sm text-blue-600">24/7 helpline and resources</p>
+                    </div>
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    className="w-full p-3 bg-blue-50 rounded-lg hover:bg-blue-100 justify-start h-auto"
+                    onClick={() => setArticleDialog({isOpen: true, topic: "Student Counseling Services and When to Seek Help"})}
+                  >
+                    <div className="text-left">
+                      <h5 className="font-medium text-blue-800">Counseling Services</h5>
+                      <p className="text-sm text-blue-600">Professional support available</p>
+                    </div>
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    className="w-full p-3 bg-blue-50 rounded-lg hover:bg-blue-100 justify-start h-auto"
+                    onClick={() => setArticleDialog({isOpen: true, topic: "Understanding Anxiety and Depression in Students"})}
+                  >
+                    <div className="text-left">
+                      <h5 className="font-medium text-blue-800">Mental Health Awareness</h5>
+                      <p className="text-sm text-blue-600">Understanding common challenges</p>
+                    </div>
+                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -551,14 +575,36 @@ export default function WellnessSection() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  <div className="p-3 bg-green-50 rounded-lg">
-                    <h5 className="font-medium text-green-800">Time Management</h5>
-                    <p className="text-sm text-green-600">Balance study and personal time</p>
-                  </div>
-                  <div className="p-3 bg-green-50 rounded-lg">
-                    <h5 className="font-medium text-green-800">Stress Reduction</h5>
-                    <p className="text-sm text-green-600">Techniques for academic stress</p>
-                  </div>
+                  <Button 
+                    variant="ghost" 
+                    className="w-full p-3 bg-green-50 rounded-lg hover:bg-green-100 justify-start h-auto"
+                    onClick={() => setArticleDialog({isOpen: true, topic: "Effective Time Management Strategies for Students"})}
+                  >
+                    <div className="text-left">
+                      <h5 className="font-medium text-green-800">Time Management</h5>
+                      <p className="text-sm text-green-600">Balance study and personal time</p>
+                    </div>
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    className="w-full p-3 bg-green-50 rounded-lg hover:bg-green-100 justify-start h-auto"
+                    onClick={() => setArticleDialog({isOpen: true, topic: "Academic Stress Reduction Techniques for Better Learning"})}
+                  >
+                    <div className="text-left">
+                      <h5 className="font-medium text-green-800">Stress Reduction</h5>
+                      <p className="text-sm text-green-600">Techniques for academic stress</p>
+                    </div>
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    className="w-full p-3 bg-green-50 rounded-lg hover:bg-green-100 justify-start h-auto"
+                    onClick={() => setArticleDialog({isOpen: true, topic: "Creating Effective Study Habits and Learning Environment"})}
+                  >
+                    <div className="text-left">
+                      <h5 className="font-medium text-green-800">Study Habits</h5>
+                      <p className="text-sm text-green-600">Build lasting learning routines</p>
+                    </div>
+                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -569,14 +615,36 @@ export default function WellnessSection() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  <div className="p-3 bg-purple-50 rounded-lg">
-                    <h5 className="font-medium text-purple-800">Exercise Routines</h5>
-                    <p className="text-sm text-purple-600">Simple workouts for students</p>
-                  </div>
-                  <div className="p-3 bg-purple-50 rounded-lg">
-                    <h5 className="font-medium text-purple-800">Nutrition Tips</h5>
-                    <p className="text-sm text-purple-600">Healthy eating for brain power</p>
-                  </div>
+                  <Button 
+                    variant="ghost" 
+                    className="w-full p-3 bg-purple-50 rounded-lg hover:bg-purple-100 justify-start h-auto"
+                    onClick={() => setArticleDialog({isOpen: true, topic: "Simple Exercise Routines for Busy Students"})}
+                  >
+                    <div className="text-left">
+                      <h5 className="font-medium text-purple-800">Exercise Routines</h5>
+                      <p className="text-sm text-purple-600">Simple workouts for students</p>
+                    </div>
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    className="w-full p-3 bg-purple-50 rounded-lg hover:bg-purple-100 justify-start h-auto"
+                    onClick={() => setArticleDialog({isOpen: true, topic: "Brain-Boosting Nutrition and Healthy Eating for Students"})}
+                  >
+                    <div className="text-left">
+                      <h5 className="font-medium text-purple-800">Nutrition Tips</h5>
+                      <p className="text-sm text-purple-600">Healthy eating for brain power</p>
+                    </div>
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    className="w-full p-3 bg-purple-50 rounded-lg hover:bg-purple-100 justify-start h-auto"
+                    onClick={() => setArticleDialog({isOpen: true, topic: "Sleep Hygiene and Recovery for Academic Success"})}
+                  >
+                    <div className="text-left">
+                      <h5 className="font-medium text-purple-800">Sleep & Recovery</h5>
+                      <p className="text-sm text-purple-600">Better rest for better learning</p>
+                    </div>
+                  </Button>
                 </div>
               </CardContent>
             </Card>

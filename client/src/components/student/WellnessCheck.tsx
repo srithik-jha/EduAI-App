@@ -20,7 +20,7 @@ export default function WellnessCheck() {
   const queryClient = useQueryClient();
 
   const wellnessCheckinMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("POST", "/api/student/1/wellness-checkin", data),
+    mutationFn: (data: any) => apiRequest("/api/student/1/wellness-checkin", "POST", data),
     onSuccess: () => {
       toast({
         title: "Wellness check-in completed",

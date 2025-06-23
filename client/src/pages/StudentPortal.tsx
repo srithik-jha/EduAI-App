@@ -132,34 +132,27 @@ export default function StudentPortal() {
       component: StoryMode
     },
     {
-      id: "enhanced-progress",
-      label: "Progress Tracking",
-      icon: TrendingUp,
-      component: EnhancedProgress
+      id: "progress-overview",
+      label: "Progress & Stats",
+      icon: Trophy,
+      component: () => (
+        <div className="space-y-6">
+          <DuolingoFeatures userLevel={studentLevel} xpPoints={1250} streakDays={12} gems={85} />
+          <EnhancedProgress />
+        </div>
+      )
     },
     {
       id: "personalized-learning",
-      label: "AI Recommendations",
+      label: "AI Learning Path",
       icon: Brain,
       component: PersonalizedLearning
     },
     {
-      id: "ai-lesson-generator",
-      label: "AI Lesson Creator",
-      icon: Wand2,
-      component: AILessonGenerator
-    },
-    {
       id: "smart-study-planner",
-      label: "Smart Planner",
+      label: "Study Planner",
       icon: CalendarSchedule,
       component: SmartStudyPlanner
-    },
-    {
-      id: "gamification",
-      label: "My Progress",
-      icon: Trophy,
-      component: () => <DuolingoFeatures userLevel={studentLevel} xpPoints={1250} streakDays={12} gems={85} />
     }
   ];
 

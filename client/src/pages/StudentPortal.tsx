@@ -18,6 +18,9 @@ import RewardsSystem from "@/components/student/RewardsSystem";
 import SocialFeatures from "@/components/student/SocialFeatures";
 import StoryMode from "@/components/student/StoryMode";
 import EnhancedProgress from "@/components/student/EnhancedProgress";
+import PersonalizedLearning from "@/components/student/PersonalizedLearning";
+import AILessonGenerator from "@/components/student/AILessonGenerator";
+import SmartStudyPlanner from "@/components/student/SmartStudyPlanner";
 import { useAuth } from "@/contexts/AuthContext";
 import { 
   BookOpen, 
@@ -39,7 +42,9 @@ import {
   Gem,
   UserPlus,
   BookOpenText,
-  TrendingUp
+  TrendingUp,
+  Wand2,
+  Calendar as CalendarSchedule
 } from "lucide-react";
 import { mockLearningPaths, mockAssignments } from "@/lib/mockData";
 
@@ -131,6 +136,24 @@ export default function StudentPortal() {
       label: "Progress Tracking",
       icon: TrendingUp,
       component: EnhancedProgress
+    },
+    {
+      id: "personalized-learning",
+      label: "AI Recommendations",
+      icon: Brain,
+      component: PersonalizedLearning
+    },
+    {
+      id: "ai-lesson-generator",
+      label: "AI Lesson Creator",
+      icon: Wand2,
+      component: AILessonGenerator
+    },
+    {
+      id: "smart-study-planner",
+      label: "Smart Planner",
+      icon: CalendarSchedule,
+      component: SmartStudyPlanner
     },
     {
       id: "gamification",

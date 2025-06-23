@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import ActivityPlayer from "./ActivityPlayer";
 import { 
   BookOpen, 
   Play, 
@@ -57,6 +58,37 @@ interface LearningPath {
 export default function DiverseLessonPaths() {
   const [selectedPath, setSelectedPath] = useState<string | null>(null);
   const [activeActivity, setActiveActivity] = useState<LessonActivity | null>(null);
+  const [playingActivity, setPlayingActivity] = useState<LessonActivity | null>(null);
+  const [learningPaths, setLearningPaths] = useState<LearningPath[]>([]);
+
+  // Initialize learning paths on component mount
+  useState(() => {
+    setLearningPaths(diverseLearningPaths);
+  });
+
+  const handleActivityComplete = (activityId: string, score?: number) => {
+    setLearningPaths(prevPaths => 
+      prevPaths.map(path => ({
+        ...path,
+        activities: path.activities.map(activity => 
+          activity.id === activityId 
+            ? { ...activity, status: score && score > 90 ? 'mastered' : 'completed' as const }
+            : activity
+        ),
+        completedActivities: path.activities.filter(a => 
+          a.status === 'completed' || a.status === 'mastered' || a.id === activityId
+        ).length
+      }))
+    );
+    
+    setPlayingActivity(null);
+    setActiveActivity(null);
+  };
+
+  const handleStartActivity = (activity: LessonActivity) => {
+    if (activity.status === 'locked') return;
+    setPlayingActivity(activity);
+  };
 
   const diverseLearningPaths: LearningPath[] = [
     {

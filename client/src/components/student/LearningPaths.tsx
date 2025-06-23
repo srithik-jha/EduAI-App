@@ -7,6 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { type LearningPath } from "@shared/schema";
 import TailoredProblemGenerator from "./TailoredProblemGenerator";
+import DiverseLessonPaths from "./DiverseLessonPaths";
 import { BookOpen, Play, Brain, ExternalLink, Clock, Star } from "lucide-react";
 import ArticleDialog from "@/components/ArticleDialog";
 import LessonTree from "./LessonTree";
@@ -43,8 +44,9 @@ export default function LearningPaths({ paths }: LearningPathsProps) {
         </CardHeader>
         <CardContent>
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger value="paths">Active Paths</TabsTrigger>
+              <TabsTrigger value="diverse-paths">Diverse Learning</TabsTrigger>
               <TabsTrigger value="lesson-tree">Lesson Tree</TabsTrigger>
               <TabsTrigger value="ai-resources">AI Resources</TabsTrigger>
             </TabsList>
@@ -168,6 +170,10 @@ export default function LearningPaths({ paths }: LearningPathsProps) {
                 </>
               )}
             </div>
+          </TabsContent>
+
+          <TabsContent value="diverse-paths" className="mt-6">
+            <DiverseLessonPaths />
           </TabsContent>
 
           <TabsContent value="ai-resources" className="mt-6">

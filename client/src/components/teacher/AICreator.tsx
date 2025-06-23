@@ -241,6 +241,29 @@ export default function AICreator({ type, children }: AICreatorProps) {
                 />
               </div>
               
+              <div>
+                <Label className="text-sm font-semibold text-slate-800">State Standards</Label>
+                <Select value={formData.state} onValueChange={(value) => handleInputChange("state", value)}>
+                  <SelectTrigger className="w-full mt-1">
+                    <SelectValue placeholder="Select state for standards alignment" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="common-core">Common Core Standards</SelectItem>
+                    <SelectItem value="california">California (CCSS-CA)</SelectItem>
+                    <SelectItem value="texas">Texas (TEKS)</SelectItem>
+                    <SelectItem value="florida">Florida (BEST)</SelectItem>
+                    <SelectItem value="new-york">New York (CCLS)</SelectItem>
+                    <SelectItem value="virginia">Virginia (SOL)</SelectItem>
+                    <SelectItem value="north-carolina">North Carolina (NCCCOS)</SelectItem>
+                    <SelectItem value="georgia">Georgia (GSE)</SelectItem>
+                    <SelectItem value="pennsylvania">Pennsylvania (SAS)</SelectItem>
+                    <SelectItem value="illinois">Illinois (ILS)</SelectItem>
+                    <SelectItem value="ohio">Ohio (OLS)</SelectItem>
+                    <SelectItem value="michigan">Michigan (MELS)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
               {type === "lesson" && (
                 <div>
                   <Label className="text-sm font-semibold text-slate-800">Duration (minutes)</Label>

@@ -62,9 +62,9 @@ export default function DiverseLessonPaths() {
   const [learningPaths, setLearningPaths] = useState<LearningPath[]>([]);
 
   // Initialize learning paths on component mount
-  useState(() => {
+  useEffect(() => {
     setLearningPaths(diverseLearningPaths);
-  });
+  }, []);
 
   const handleActivityComplete = (activityId: string, score?: number) => {
     setLearningPaths(prevPaths => 
@@ -411,7 +411,7 @@ export default function DiverseLessonPaths() {
 
   const renderPathOverview = () => (
     <div className="grid gap-6">
-      {diverseLearningPaths.map((path) => (
+      {(learningPaths.length > 0 ? learningPaths : diverseLearningPaths).map((path) => (
         <Card key={path.id} className="hover:shadow-lg transition-shadow cursor-pointer">
           <CardHeader>
             <div className="flex items-center justify-between">
@@ -479,7 +479,8 @@ export default function DiverseLessonPaths() {
   );
 
   const renderPathDetails = () => {
-    const path = diverseLearningPaths.find(p => p.id === selectedPath);
+    const pathsToUse = learningPaths.length > 0 ? learningPaths : diverseLearningPaths;
+    const path = pathsToUse.find(p => p.id === selectedPath);
     if (!path) return null;
 
     return (
@@ -658,13 +659,25 @@ export default function DiverseLessonPaths() {
                   ))}
                 </div>
               </div>
-              <Button className="w-full">
+              <Button 
+                className="w-full"
+                onClick={() => handleStartActivity(activeActivity)}
+              >
                 <Play className="w-4 h-4 mr-2" />
                 Start Activity
               </Button>
             </CardContent>
           </Card>
         </div>
+      )}
+
+      {/* Activity Player */}
+      {playingActivity && (
+        <ActivityPlayer
+          activity={playingActivity}
+          onComplete={handleActivityComplete}
+          onClose={() => setPlayingActivity(null)}
+        />
       )}
     </div>
   );

@@ -14,6 +14,10 @@ import ProgressAchievements from "@/components/student/ProgressAchievements";
 import ClassEnrollment from "@/components/student/ClassEnrollment";
 import DuolingoFeatures from "@/components/student/DuolingoFeatures";
 import SmartScheduler from "@/components/student/SmartScheduler";
+import RewardsSystem from "@/components/student/RewardsSystem";
+import SocialFeatures from "@/components/student/SocialFeatures";
+import StoryMode from "@/components/student/StoryMode";
+import EnhancedProgress from "@/components/student/EnhancedProgress";
 import { useAuth } from "@/contexts/AuthContext";
 import { 
   BookOpen, 
@@ -31,7 +35,11 @@ import {
   Users,
   Star,
   Target,
-  Calendar
+  Calendar,
+  Gem,
+  UserPlus,
+  BookOpenText,
+  TrendingUp
 } from "lucide-react";
 import { mockLearningPaths, mockAssignments } from "@/lib/mockData";
 
@@ -99,6 +107,30 @@ export default function StudentPortal() {
       label: "Smart Scheduler",
       icon: Calendar,
       component: SmartScheduler
+    },
+    {
+      id: "rewards",
+      label: "Rewards & Shop",
+      icon: Gem,
+      component: RewardsSystem
+    },
+    {
+      id: "social",
+      label: "Friends & Social",
+      icon: UserPlus,
+      component: SocialFeatures
+    },
+    {
+      id: "story-mode",
+      label: "Story Adventures",
+      icon: BookOpenText,
+      component: StoryMode
+    },
+    {
+      id: "enhanced-progress",
+      label: "Progress Tracking",
+      icon: TrendingUp,
+      component: EnhancedProgress
     },
     {
       id: "gamification",

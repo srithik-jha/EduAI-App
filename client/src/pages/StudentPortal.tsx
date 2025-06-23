@@ -13,6 +13,7 @@ import Assessment from "@/components/student/Assessment";
 import ProgressAchievements from "@/components/student/ProgressAchievements";
 import ClassEnrollment from "@/components/student/ClassEnrollment";
 import DuolingoFeatures from "@/components/student/DuolingoFeatures";
+import SmartScheduler from "@/components/student/SmartScheduler";
 import { useAuth } from "@/contexts/AuthContext";
 import { 
   BookOpen, 
@@ -29,7 +30,8 @@ import {
   X,
   Users,
   Star,
-  Target
+  Target,
+  Calendar
 } from "lucide-react";
 import { mockLearningPaths, mockAssignments } from "@/lib/mockData";
 
@@ -91,6 +93,12 @@ export default function StudentPortal() {
       label: "Join Class",
       icon: Users,
       component: ClassEnrollment
+    },
+    {
+      id: "smart-scheduler",
+      label: "Smart Scheduler",
+      icon: Calendar,
+      component: SmartScheduler
     },
     {
       id: "gamification",

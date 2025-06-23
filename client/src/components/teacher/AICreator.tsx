@@ -23,7 +23,9 @@ export default function AICreator({ type, children }: AICreatorProps) {
     gradeLevel: "",
     topic: "",
     objectives: "",
-    duration: ""
+    duration: "",
+    state: "",
+    standards: []
   });
   const [generatedContent, setGeneratedContent] = useState<any>(null);
   const { toast } = useToast();

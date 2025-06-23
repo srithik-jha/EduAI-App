@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Clock, BookOpen, X } from "lucide-react";
+import { Clock, BookOpen, X, Brain, Sparkles, Zap, Target } from "lucide-react";
 
 interface ArticleDialogProps {
   isOpen: boolean;
@@ -74,14 +74,43 @@ export default function ArticleDialog({ isOpen, onClose, topic, audience = 'stud
         <ScrollArea className="flex-1 max-h-[calc(90vh-120px)]">
           <div className="p-6">
             {isLoading && (
-              <div className="space-y-4">
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-3/4" />
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-1/2" />
-                <Skeleton className="h-24 w-full" />
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-2/3" />
+              <div className="flex flex-col items-center justify-center py-16 space-y-6">
+                <div className="relative">
+                  <Brain className="w-16 h-16 text-purple-500 animate-pulse" />
+                  <div className="absolute -top-2 -right-2 animate-bounce">
+                    <Sparkles className="w-6 h-6 text-yellow-400" />
+                  </div>
+                  <div className="absolute -bottom-2 -left-2 animate-bounce" style={{animationDelay: '0.5s'}}>
+                    <Zap className="w-5 h-5 text-blue-400" />
+                  </div>
+                  <div className="absolute top-1/2 -right-4 animate-bounce" style={{animationDelay: '1s'}}>
+                    <Target className="w-4 h-4 text-green-400" />
+                  </div>
+                </div>
+                
+                <div className="text-center space-y-3">
+                  <h3 className="text-xl font-semibold text-slate-800">AI is crafting your article...</h3>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-center space-x-2 text-sm text-slate-600">
+                      <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse"></div>
+                      <span>Analyzing topic and audience</span>
+                    </div>
+                    <div className="flex items-center justify-center space-x-2 text-sm text-slate-600" style={{animationDelay: '1s'}}>
+                      <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+                      <span>Generating engaging content</span>
+                    </div>
+                    <div className="flex items-center justify-center space-x-2 text-sm text-slate-600" style={{animationDelay: '2s'}}>
+                      <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                      <span>Adding interactive elements</span>
+                    </div>
+                  </div>
+                  
+                  <div className="w-64 mx-auto">
+                    <div className="bg-slate-200 rounded-full h-2 overflow-hidden">
+                      <div className="bg-gradient-to-r from-purple-500 to-blue-500 h-full rounded-full animate-pulse" style={{width: '75%'}}></div>
+                    </div>
+                  </div>
+                </div>
               </div>
             )}
             

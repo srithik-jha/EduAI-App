@@ -10,7 +10,8 @@ import {
   Calendar,
   BookOpen,
   Brain,
-  Library
+  Library,
+  FileText
 } from "lucide-react";
 import ArticleDialog from "@/components/ArticleDialog";
 
@@ -35,6 +36,13 @@ export default function ParentSidebar({ onSectionClick, activeSection }: ParentS
       color: "red"
     },
     {
+      id: "assignments-lessons",
+      title: "Assignments & Lessons",
+      icon: FileText,
+      count: 12,
+      color: "blue"
+    },
+    {
       id: "achievements",
       title: "Achievements & Notes",
       icon: Trophy,
@@ -57,7 +65,7 @@ export default function ParentSidebar({ onSectionClick, activeSection }: ParentS
     },
     {
       id: "wellness",
-      title: "Wellness & Mental Health",
+      title: "Wellness Center",
       icon: Heart,
       count: 2,
       color: "purple"

@@ -14,6 +14,7 @@ import WellnessOverview from "@/components/parent/WellnessOverview";
 import ParentSidebar from "@/components/parent/ParentSidebar";
 import AIInteractionTracker from "@/components/parent/AIInteractionTracker";
 import ContentLibrary from "@/components/parent/ContentLibrary";
+import AssignmentsLessons from "@/components/parent/AssignmentsLessons";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -210,6 +211,8 @@ export default function ParentPortal() {
             <WellnessOverview wellness={null} />
           </div>
         );
+      case "assignments-lessons":
+        return <AssignmentsLessons />;
       case "ai-interactions":
         return <AIInteractionTracker />;
       case "alerts":
@@ -288,7 +291,17 @@ export default function ParentPortal() {
       case "activities":
         return <RecentActivities activities={[]} />;
       case "wellness":
-        return <WellnessOverview wellness={null} />;
+        return (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-2xl font-bold text-slate-800">Wellness Center</h2>
+                <p className="text-slate-600">Monitor your child's mental health and well-being</p>
+              </div>
+            </div>
+            <WellnessOverview wellness={null} />
+          </div>
+        );
       case "communication":
         return (
           <div className="space-y-6">

@@ -13,6 +13,7 @@ import RecentActivities from "@/components/parent/RecentActivities";
 import WellnessOverview from "@/components/parent/WellnessOverview";
 import ParentSidebar from "@/components/parent/ParentSidebar";
 import AIInteractionTracker from "@/components/parent/AIInteractionTracker";
+import ContentLibrary from "@/components/parent/ContentLibrary";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -518,6 +519,8 @@ export default function ParentPortal() {
             </div>
           </div>
         );
+      case "content-library":
+        return <ContentLibrary />;
       default:
         return (
           <div className="space-y-8">

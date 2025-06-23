@@ -9,7 +9,8 @@ import {
   MessageCircle, 
   Calendar,
   BookOpen,
-  Brain
+  Brain,
+  Library
 } from "lucide-react";
 import ArticleDialog from "@/components/ArticleDialog";
 
@@ -81,6 +82,13 @@ export default function ParentSidebar({ onSectionClick, activeSection }: ParentS
       icon: Brain,
       count: null,
       color: "cyan"
+    },
+    {
+      id: "content-library",
+      title: "Content Library",
+      icon: Library,
+      count: null,
+      color: "indigo"
     },
     {
       id: "resources",

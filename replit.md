@@ -117,6 +117,12 @@ EduAI is a comprehensive educational platform designed to serve students, teache
 
 ## Changelog
 
+- June 25, 2025: Enhanced gamification system with EduCoins, virtual item shop, and topic-specific lessons
+  - Added comprehensive virtual currency system (EduCoins, Gems, Hearts, Streaks)
+  - Implemented full-featured item shop with avatar customization, learning boosters, themed packs, wellness rewards, achievement badges, and social sharing items
+  - Created topic-specific lesson content with adaptive elements and difficulty progression
+  - Enhanced lesson player with real-time progress tracking, booster integration, and reward systems
+  - Added currency display component showing user progress and achievements
 - June 20, 2025. Initial setup
 
 ## User Preferences

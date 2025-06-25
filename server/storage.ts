@@ -1035,6 +1035,120 @@ export class MemStorage implements IStorage {
     return Array.from(this.classes.values())
       .find(classData => classData.classCode === classCode);
   }
+
+  // Gamification methods
+  async getUserCurrency(userId: number): Promise<UserCurrency | undefined> {
+    return Array.from(this.userCurrencies.values()).find(currency => currency.userId === userId);
+  }
+
+  async updateUserCurrency(userId: number, updates: Partial<UserCurrency>): Promise<UserCurrency> {
+    let currency = await this.getUserCurrency(userId);
+    if (!currency) {
+      currency = {
+        id: this.currentUserCurrencyId++,
+        userId,
+        eduCoins: 0,
+        gems: 0,
+        streak: 0,
+        hearts: 5,
+        level: 1,
+        xp: 0,
+        totalXp: 0,
+        updatedAt: new Date()
+      };
+    }
+
+    const updatedCurrency = { ...currency, ...updates, updatedAt: new Date() };
+    this.userCurrencies.set(updatedCurrency.id, updatedCurrency);
+    return updatedCurrency;
+  }
+
+  async awardEduCoins(userId: number, amount: number, source: string): Promise<UserCurrency> {
+    const currency = await this.getUserCurrency(userId);
+    const currentCoins = currency?.eduCoins || 0;
+    return this.updateUserCurrency(userId, { eduCoins: currentCoins + amount });
+  }
+
+  async spendCurrency(userId: number, amount: number, currency: 'eduCoins' | 'gems'): Promise<UserCurrency> {
+    const userCurrency = await this.getUserCurrency(userId);
+    if (!userCurrency) throw new Error("User currency not found");
+
+    const currentAmount = userCurrency[currency];
+    if (currentAmount < amount) throw new Error("Insufficient funds");
+
+    return this.updateUserCurrency(userId, { [currency]: currentAmount - amount });
+  }
+
+  async getShopItems(category?: string): Promise<ShopItem[]> {
+    const items = Array.from(this.shopItems.values()).filter(item => item.isActive);
+    return category ? items.filter(item => item.category === category) : items;
+  }
+
+  async getUserInventory(userId: number): Promise<UserInventory[]> {
+    return Array.from(this.userInventories.values()).filter(item => item.userId === userId);
+  }
+
+  async purchaseItem(userId: number, shopItemId: number): Promise<UserInventory> {
+    const item = this.shopItems.get(shopItemId);
+    if (!item) throw new Error("Item not found");
+
+    await this.spendCurrency(userId, item.price, item.currency as 'eduCoins' | 'gems');
+
+    const inventory: UserInventory = {
+      id: this.currentUserInventoryId++,
+      userId,
+      shopItemId,
+      purchasedAt: new Date(),
+      isActive: true,
+      expiresAt: null
+    };
+
+    this.userInventories.set(inventory.id, inventory);
+    return inventory;
+  }
+
+  async getUserAvatar(userId: number): Promise<UserAvatar | undefined> {
+    return Array.from(this.userAvatars.values()).find(avatar => avatar.userId === userId);
+  }
+
+  async updateUserAvatar(userId: number, avatarData: any): Promise<UserAvatar> {
+    let avatar = await this.getUserAvatar(userId);
+    if (!avatar) {
+      avatar = {
+        id: this.currentUserAvatarId++,
+        userId,
+        avatarData: {},
+        updatedAt: new Date()
+      };
+    }
+
+    avatar.avatarData = avatarData;
+    avatar.updatedAt = new Date();
+    this.userAvatars.set(avatar.id, avatar);
+    return avatar;
+  }
+
+  async getLessonContent(pathId: number, topic: string): Promise<LessonContent | undefined> {
+    return Array.from(this.lessonContents.values()).find(
+      content => content.pathId === pathId && content.topic.toLowerCase().includes(topic.toLowerCase())
+    );
+  }
+
+  async createLessonContent(insertContent: InsertLessonContent): Promise<LessonContent> {
+    const content: LessonContent = {
+      id: this.currentLessonContentId++,
+      ...insertContent,
+      createdAt: new Date()
+    };
+    this.lessonContents.set(content.id, content);
+    return content;
+  }
+
+  async getTopicSpecificLessons(subject: string, topic: string): Promise<LessonContent[]> {
+    return Array.from(this.lessonContents.values()).filter(
+      content => content.subject === subject && content.topic.toLowerCase().includes(topic.toLowerCase())
+    );
+  }
 }
 
 export class DatabaseStorage implements IStorage {

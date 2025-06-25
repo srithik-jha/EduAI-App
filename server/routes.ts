@@ -559,8 +559,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return "Effective studying involves active learning: summarize key points, create flashcards, practice problems, and teach concepts to someone else. Break large topics into smaller chunks and review regularly rather than cramming. What subject are you preparing for?";
     }
     
-    // Default response
-    return "I'm here to help you learn and understand new concepts across all subjects. Whether it's math, science, English, history, or study strategies, I can break down complex topics into manageable steps. What specific topic or question can I help you with today?";
+    // Default response with more specific guidance
+    return "I'm here to help you learn! I can assist with:\n\n📚 Math (equations, fractions, geometry, algebra)\n🔬 Science (physics, chemistry, biology)\n✍️ English (writing, grammar, essays)\n📜 History (events, civilizations, causes & effects)\n📖 Study skills (homework strategies, test prep)\n\nWhat specific topic or question can I help you with today?";
   }
 
   // Wellness check-ins

@@ -1,0 +1,39 @@
+Item Shop Features for Gamification
+Virtual Currency System
+Description: Students earn “EduCoins” or points through activities like completing quizzes, assignments, or wellness challenges (e.g., gratitude quests). These can be spent in the item shop.
+Purpose: Motivates consistent engagement, similar to Duolingo’s Lingots.
+Implementation: Store EduCoins in Firebase, tied to user profiles. Use a simple UI (React Native) to display earnings on the student dashboard.
+Example: Earn 10 EduCoins for a quiz, 5 for a mindfulness exercise.
+Customizable Avatars
+Description: Offer avatar accessories (e.g., hats, outfits, or themed backpacks) for purchase with EduCoins, allowing students to personalize their profiles.
+Purpose: Encourages self-expression and engagement, especially for younger users.
+Implementation: Use a sprite-based system in React Native for avatar rendering, with assets stored in Firebase. Ensure accessibility with high-contrast designs.
+Example: A “Math Wizard Hat” for 50 EduCoins or a “Science Star Cape” for 100 EduCoins.
+Learning Boosters
+Description: Sell temporary boosts like “Extra Quiz Hint” or “Double XP for 24 Hours” to enhance learning or progress in adaptive paths.
+Purpose: Provides strategic rewards, keeping students motivated without undermining learning.
+Implementation: Code boosters as timed modifiers in Firebase, integrated with quiz and progress-tracking logic. Ensure offline caching for accessibility.
+Example: Buy a “Hint Token” for 20 EduCoins to reveal a clue during a math quiz.
+Themed Study Packs
+Description: Offer themed content packs (e.g., “Space Explorer” or “History Quest”) with unique quiz designs, game backgrounds, or AI tutor voices.
+Purpose: Enhances immersion, aligning with your app’s interactive simulations (e.g., WebGL-based history lessons).
+Implementation: Store pack assets in Firebase, with React Native components for dynamic theming. Support multilingual options for inclusivity.
+Example: A “Dino Adventure” pack for 150 EduCoins with dinosaur-themed math games.
+Wellness Rewards
+Description: Include items like exclusive mindfulness exercises, calming backgrounds, or motivational quotes unlockable with EduCoins.
+Purpose: Ties into your wellness section, reinforcing emotional well-being.
+Implementation: Integrate with the wellness section’s chatbot and resource hub, using Firebase to unlock content. Ensure text-to-speech for accessibility.
+Example: Unlock a “Zen Garden” meditation background for 30 EduCoins.
+Achievement Badges
+Description: Sell special badges or trophies (e.g., “Master of Fractions” or “Kindness Champion”) that display on student profiles.
+Purpose: Boosts motivation through visible rewards, as seen in your progress tracker feature.
+Implementation: Store badges in Firebase, displayed on the student dashboard via React Native. Ensure badges are screen-reader compatible.
+Example: A “Study Streak” badge for 75 EduCoins after a 7-day streak.
+Social Sharing Items
+Description: Allow students to buy “shout-out” tokens to celebrate peers’ achievements (e.g., “Great Job!” animations) in the anonymous peer support forum.
+Purpose: Fosters community and positive interactions, aligning with your anti-bullying focus.
+Implementation: Use Firebase to manage tokens and React Native for animated UI elements. Ensure anonymity and AI moderation for safety.
+Example: A “High-Five” animation for 15 EduCoins to cheer a peer.
+Implementation Notes
+Accessibility: Ensure all shop items (avatars, badges) support high-contrast visuals, text-to-speech descriptions, and voice navigation, per your app’s WCAG 2.1 compliance.
+Equity: Keep EduCoins earnable through free activities (e.g., quizzes, wellness tasks) to ensure low-income students can access the shop without real-money purchases.

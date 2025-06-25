@@ -74,6 +74,24 @@ export interface IStorage {
   enrollStudentInClass(classId: number, studentId: number): Promise<ClassEnrollment>;
   getStudentsByClass(classId: number): Promise<User[]>;
   getClassByCode(classCode: string): Promise<Class | undefined>;
+  
+  // Gamification
+  getUserCurrency(userId: number): Promise<UserCurrency | undefined>;
+  updateUserCurrency(userId: number, updates: Partial<UserCurrency>): Promise<UserCurrency>;
+  awardEduCoins(userId: number, amount: number, source: string): Promise<UserCurrency>;
+  spendCurrency(userId: number, amount: number, currency: 'eduCoins' | 'gems'): Promise<UserCurrency>;
+  
+  // Shop & Inventory
+  getShopItems(category?: string): Promise<ShopItem[]>;
+  getUserInventory(userId: number): Promise<UserInventory[]>;
+  purchaseItem(userId: number, shopItemId: number): Promise<UserInventory>;
+  getUserAvatar(userId: number): Promise<UserAvatar | undefined>;
+  updateUserAvatar(userId: number, avatarData: any): Promise<UserAvatar>;
+  
+  // Enhanced Lessons
+  getLessonContent(pathId: number, topic: string): Promise<LessonContent | undefined>;
+  createLessonContent(content: InsertLessonContent): Promise<LessonContent>;
+  getTopicSpecificLessons(subject: string, topic: string): Promise<LessonContent[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -88,6 +106,11 @@ export class MemStorage implements IStorage {
   private aiInteractions: Map<number, AiInteraction> = new Map();
   private generatedContent: Map<number, GeneratedContent> = new Map();
   private classEnrollments: Map<number, ClassEnrollment> = new Map();
+  private userCurrencies: Map<number, UserCurrency> = new Map();
+  private shopItems: Map<number, ShopItem> = new Map();
+  private userInventories: Map<number, UserInventory> = new Map();
+  private userAvatars: Map<number, UserAvatar> = new Map();
+  private lessonContents: Map<number, LessonContent> = new Map();
 
   private currentUserId = 1;
   private currentLearningPathId = 1;
@@ -100,6 +123,11 @@ export class MemStorage implements IStorage {
   private currentAiInteractionId = 1;
   private currentGeneratedContentId = 1;
   private currentClassEnrollmentId = 1;
+  private currentUserCurrencyId = 1;
+  private currentShopItemId = 1;
+  private currentUserInventoryId = 1;
+  private currentUserAvatarId = 1;
+  private currentLessonContentId = 1;
 
   constructor() {
     this.initializeData();
@@ -338,6 +366,309 @@ export class MemStorage implements IStorage {
     this.aiInteractions.set(aiInteraction2.id, aiInteraction2);
     this.aiInteractions.set(aiInteraction3.id, aiInteraction3);
     this.aiInteractions.set(aiInteraction4.id, aiInteraction4);
+  }
+
+  private initializeShopItems() {
+    const shopItems: ShopItem[] = [
+      // Avatar Items
+      {
+        id: this.currentShopItemId++,
+        name: "Math Wizard Hat",
+        description: "Show your mathematical prowess with this magical hat",
+        category: "avatar",
+        price: 50,
+        currency: "eduCoins",
+        itemData: { type: "hat", style: "wizard", color: "blue" },
+        isActive: true,
+        createdAt: new Date()
+      },
+      {
+        id: this.currentShopItemId++,
+        name: "Science Star Cape",
+        description: "Soar through scientific discoveries with this stellar cape",
+        category: "avatar",
+        price: 100,
+        currency: "eduCoins",
+        itemData: { type: "cape", style: "star", color: "purple" },
+        isActive: true,
+        createdAt: new Date()
+      },
+      {
+        id: this.currentShopItemId++,
+        name: "Explorer Backpack",
+        description: "Carry all your learning tools in this adventure-ready pack",
+        category: "avatar",
+        price: 75,
+        currency: "eduCoins",
+        itemData: { type: "backpack", style: "explorer", color: "green" },
+        isActive: true,
+        createdAt: new Date()
+      },
+      // Boosters
+      {
+        id: this.currentShopItemId++,
+        name: "Hint Token",
+        description: "Get an extra hint during any quiz or lesson",
+        category: "booster",
+        price: 20,
+        currency: "eduCoins",
+        itemData: { type: "hint", uses: 1, duration: null },
+        isActive: true,
+        createdAt: new Date()
+      },
+      {
+        id: this.currentShopItemId++,
+        name: "Double XP Boost",
+        description: "Earn double experience points for 24 hours",
+        category: "booster",
+        price: 40,
+        currency: "eduCoins",
+        itemData: { type: "xp_multiplier", multiplier: 2, duration: 24 },
+        isActive: true,
+        createdAt: new Date()
+      },
+      {
+        id: this.currentShopItemId++,
+        name: "Heart Refill",
+        description: "Restore all your hearts instantly",
+        category: "booster",
+        price: 15,
+        currency: "gems",
+        itemData: { type: "heart_refill", amount: 5, duration: null },
+        isActive: true,
+        createdAt: new Date()
+      },
+      // Themed Packs
+      {
+        id: this.currentShopItemId++,
+        name: "Space Explorer Pack",
+        description: "Embark on cosmic adventures with space-themed lessons",
+        category: "theme",
+        price: 150,
+        currency: "eduCoins",
+        itemData: { theme: "space", subjects: ["math", "science"], duration: null },
+        isActive: true,
+        createdAt: new Date()
+      },
+      {
+        id: this.currentShopItemId++,
+        name: "Dino Adventure Pack",
+        description: "Learn with dinosaur-themed games and activities",
+        category: "theme",
+        price: 120,
+        currency: "eduCoins",
+        itemData: { theme: "dinosaur", subjects: ["math", "history"], duration: null },
+        isActive: true,
+        createdAt: new Date()
+      },
+      // Wellness Items
+      {
+        id: this.currentShopItemId++,
+        name: "Zen Garden Background",
+        description: "A peaceful meditation background for your wellness activities",
+        category: "wellness",
+        price: 30,
+        currency: "eduCoins",
+        itemData: { type: "background", theme: "zen", meditation: true },
+        isActive: true,
+        createdAt: new Date()
+      },
+      {
+        id: this.currentShopItemId++,
+        name: "Mindfulness Quotes Pack",
+        description: "Daily inspirational quotes for emotional well-being",
+        category: "wellness",
+        price: 25,
+        currency: "eduCoins",
+        itemData: { type: "quotes", count: 30, category: "mindfulness" },
+        isActive: true,
+        createdAt: new Date()
+      },
+      // Achievement Badges
+      {
+        id: this.currentShopItemId++,
+        name: "Master of Fractions Badge",
+        description: "Display your mastery of fractions on your profile",
+        category: "badge",
+        price: 75,
+        currency: "eduCoins",
+        itemData: { type: "badge", subject: "math", skill: "fractions" },
+        isActive: true,
+        createdAt: new Date()
+      },
+      {
+        id: this.currentShopItemId++,
+        name: "Kindness Champion Badge",
+        description: "Show others your commitment to kindness and empathy",
+        category: "badge",
+        price: 60,
+        currency: "eduCoins",
+        itemData: { type: "badge", category: "social", skill: "kindness" },
+        isActive: true,
+        createdAt: new Date()
+      },
+      // Social Items
+      {
+        id: this.currentShopItemId++,
+        name: "High-Five Animation",
+        description: "Celebrate your peers' achievements with this cheerful animation",
+        category: "social",
+        price: 15,
+        currency: "eduCoins",
+        itemData: { type: "animation", style: "high_five", uses: 5 },
+        isActive: true,
+        createdAt: new Date()
+      },
+      {
+        id: this.currentShopItemId++,
+        name: "Great Job Shout-out",
+        description: "Send encouraging messages to classmates",
+        category: "social",
+        price: 10,
+        currency: "eduCoins",
+        itemData: { type: "shout_out", message: "Great Job!", uses: 3 },
+        isActive: true,
+        createdAt: new Date()
+      }
+    ];
+
+    shopItems.forEach(item => {
+      this.shopItems.set(item.id, item);
+    });
+  }
+
+  private initializeLessonContent() {
+    const lessonContents: LessonContent[] = [
+      // Linear Equations Lessons
+      {
+        id: this.currentLessonContentId++,
+        pathId: 1,
+        topic: "Linear Equations",
+        subject: "Mathematics",
+        difficulty: 2,
+        content: {
+          title: "Introduction to Linear Equations",
+          sections: [
+            {
+              type: "concept",
+              title: "What is a Linear Equation?",
+              content: "A linear equation is an equation where the highest power of the variable is 1. It forms a straight line when graphed.",
+              examples: ["2x + 3 = 7", "y = 2x + 1", "3a - 5 = 16"]
+            },
+            {
+              type: "practice",
+              title: "Solving Linear Equations",
+              problems: [
+                {
+                  question: "Solve for x: 2x + 5 = 13",
+                  options: ["x = 4", "x = 6", "x = 8", "x = 9"],
+                  correct: 0,
+                  explanation: "Subtract 5 from both sides: 2x = 8, then divide by 2: x = 4"
+                },
+                {
+                  question: "Solve for y: 3y - 7 = 14",
+                  options: ["y = 5", "y = 7", "y = 9", "y = 11"],
+                  correct: 1,
+                  explanation: "Add 7 to both sides: 3y = 21, then divide by 3: y = 7"
+                }
+              ]
+            }
+          ]
+        },
+        adaptiveElements: {
+          hints: ["Remember to perform the same operation on both sides", "Work backwards from the answer"],
+          scaffolding: ["Use visual models", "Break into smaller steps"],
+          extensions: ["Try multi-step equations", "Explore graphing"]
+        },
+        estimatedDuration: 20,
+        requiredLevel: 2,
+        createdAt: new Date()
+      },
+      // Photosynthesis Lessons
+      {
+        id: this.currentLessonContentId++,
+        pathId: 2,
+        topic: "Photosynthesis",
+        subject: "Science",
+        difficulty: 1,
+        content: {
+          title: "How Plants Make Food",
+          sections: [
+            {
+              type: "concept",
+              title: "What is Photosynthesis?",
+              content: "Photosynthesis is the process by which plants use sunlight, water, and carbon dioxide to create glucose and oxygen.",
+              interactive: {
+                type: "diagram",
+                elements: ["sunlight", "water", "carbon dioxide", "glucose", "oxygen"]
+              }
+            },
+            {
+              type: "experiment",
+              title: "Virtual Lab: Observing Photosynthesis",
+              activity: {
+                description: "Watch how changing light levels affects plant growth",
+                variables: ["light intensity", "water amount", "CO2 level"],
+                observations: ["leaf color", "growth rate", "oxygen production"]
+              }
+            }
+          ]
+        },
+        adaptiveElements: {
+          hints: ["Think about what plants need to survive", "Consider the green color of leaves"],
+          scaffolding: ["Use animations", "Break down the chemical equation"],
+          extensions: ["Explore different types of plants", "Learn about cellular respiration"]
+        },
+        estimatedDuration: 25,
+        requiredLevel: 1,
+        createdAt: new Date()
+      },
+      // Creative Writing Lessons
+      {
+        id: this.currentLessonContentId++,
+        pathId: 3,
+        topic: "Creative Writing",
+        subject: "English",
+        difficulty: 2,
+        content: {
+          title: "Building Compelling Stories",
+          sections: [
+            {
+              type: "concept",
+              title: "Story Elements",
+              content: "Every great story has five key elements: character, setting, plot, conflict, and theme.",
+              interactive: {
+                type: "story_builder",
+                prompts: ["Create your main character", "Choose a setting", "Design a conflict"]
+              }
+            },
+            {
+              type: "writing",
+              title: "Writing Practice",
+              prompts: [
+                {
+                  prompt: "Write a short paragraph describing your character in their setting",
+                  word_limit: 100,
+                  criteria: ["vivid description", "character traits", "setting details"]
+                }
+              ]
+            }
+          ]
+        },
+        adaptiveElements: {
+          hints: ["Show, don't tell", "Use sensory details", "Consider your character's motivation"],
+          scaffolding: ["Provide sentence starters", "Use graphic organizers"],
+          extensions: ["Write dialogue", "Develop subplots", "Explore different genres"]
+        },
+        estimatedDuration: 30,
+        requiredLevel: 2,
+        createdAt: new Date()
+      }
+    ];
+
+    lessonContents.forEach(content => {
+      this.lessonContents.set(content.id, content);
+    });
   }
 
   // User methods

@@ -1,0 +1,363 @@
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
+import { 
+  ShoppingBag, Crown, Zap, Heart, Palette, Flower2, 
+  Trophy, Users, Coins, Gem, Timer, Lightbulb,
+  Star, Gift, Sparkles, Target, BookOpen, Smile
+} from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
+import type { ShopItem, UserCurrency } from "@shared/schema";
+
+interface ShopItemDisplayProps {
+  item: ShopItem;
+  userCurrency: UserCurrency;
+  onPurchase: (itemId: number) => void;
+  isOwned: boolean;
+  isPurchasing: boolean;
+}
+
+function ShopItemDisplay({ item, userCurrency, onPurchase, isOwned, isPurchasing }: ShopItemDisplayProps) {
+  const canAfford = item.currency === 'eduCoins' 
+    ? userCurrency.eduCoins >= item.price 
+    : userCurrency.gems >= item.price;
+
+  const getCategoryIcon = (category: string) => {
+    switch (category) {
+      case 'avatar': return Palette;
+      case 'booster': return Zap;
+      case 'theme': return Sparkles;
+      case 'wellness': return Flower2;
+      case 'badge': return Trophy;
+      case 'social': return Users;
+      default: return Gift;
+    }
+  };
+
+  const getCategoryColor = (category: string) => {
+    switch (category) {
+      case 'avatar': return 'purple';
+      case 'booster': return 'yellow';
+      case 'theme': return 'blue';
+      case 'wellness': return 'green';
+      case 'badge': return 'orange';
+      case 'social': return 'pink';
+      default: return 'gray';
+    }
+  };
+
+  const getItemTypeIcon = (itemData: any) => {
+    if (!itemData) return Gift;
+    
+    switch (itemData.type) {
+      case 'hat': return Crown;
+      case 'cape': return Sparkles;
+      case 'backpack': return BookOpen;
+      case 'hint': return Lightbulb;
+      case 'xp_multiplier': return Zap;
+      case 'heart_refill': return Heart;
+      case 'badge': return Trophy;
+      case 'background': return Palette;
+      case 'quotes': return Smile;
+      case 'animation': return Star;
+      case 'shout_out': return Users;
+      default: return Gift;
+    }
+  };
+
+  const IconComponent = getCategoryIcon(item.category);
+  const ItemIcon = getItemTypeIcon(item.itemData);
+  const color = getCategoryColor(item.category);
+
+  return (
+    <Card className={`relative transition-all duration-200 hover:shadow-lg ${
+      isOwned ? 'bg-green-50 border-green-200' : canAfford ? 'hover:scale-105' : 'opacity-75'
+    }`}>
+      <CardHeader className="pb-3">
+        <div className="flex items-start justify-between">
+          <div className="flex items-center space-x-3">
+            <div className={`p-2 rounded-lg bg-${color}-100 border border-${color}-200`}>
+              <ItemIcon className={`w-6 h-6 text-${color}-600`} />
+            </div>
+            <div className="flex-1">
+              <CardTitle className="text-lg font-semibold">{item.name}</CardTitle>
+              <Badge variant="outline" className="mt-1">
+                <IconComponent className="w-3 h-3 mr-1" />
+                {item.category}
+              </Badge>
+            </div>
+          </div>
+          {isOwned && (
+            <Badge className="bg-green-100 text-green-800 border-green-300">
+              Owned
+            </Badge>
+          )}
+        </div>
+      </CardHeader>
+      
+      <CardContent>
+        <p className="text-gray-600 mb-4 text-sm leading-relaxed">{item.description}</p>
+        
+        {/* Item Details */}
+        {item.itemData && (
+          <div className="mb-4 p-3 bg-gray-50 rounded-lg">
+            <div className="text-xs text-gray-500 mb-1">Item Details</div>
+            {item.itemData.duration && (
+              <div className="flex items-center text-sm text-gray-700">
+                <Timer className="w-3 h-3 mr-1" />
+                Duration: {item.itemData.duration}h
+              </div>
+            )}
+            {item.itemData.uses && (
+              <div className="flex items-center text-sm text-gray-700">
+                <Target className="w-3 h-3 mr-1" />
+                Uses: {item.itemData.uses}
+              </div>
+            )}
+            {item.itemData.multiplier && (
+              <div className="flex items-center text-sm text-gray-700">
+                <Zap className="w-3 h-3 mr-1" />
+                {item.itemData.multiplier}x Multiplier
+              </div>
+            )}
+          </div>
+        )}
+        
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-2">
+            {item.currency === 'eduCoins' ? (
+              <div className="flex items-center">
+                <Coins className="w-4 h-4 text-orange-500 mr-1" />
+                <span className="font-semibold text-orange-700">{item.price}</span>
+              </div>
+            ) : (
+              <div className="flex items-center">
+                <Gem className="w-4 h-4 text-purple-500 mr-1" />
+                <span className="font-semibold text-purple-700">{item.price}</span>
+              </div>
+            )}
+          </div>
+          
+          {!isOwned && (
+            <Button
+              size="sm"
+              disabled={!canAfford || isPurchasing}
+              onClick={() => onPurchase(item.id)}
+              className={canAfford ? "bg-green-600 hover:bg-green-700" : ""}
+            >
+              {isPurchasing ? "Purchasing..." : canAfford ? "Buy Now" : "Can't Afford"}
+            </Button>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+export default function EnhancedItemShop() {
+  const [selectedCategory, setSelectedCategory] = useState<string | undefined>();
+  const [purchasingItems, setPurchasingItems] = useState<Set<number>>(new Set());
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const { data: userCurrency } = useQuery({
+    queryKey: ["/api/users/currency"]
+  });
+
+  const { data: shopItems, isLoading } = useQuery({
+    queryKey: ["/api/shop/items", selectedCategory],
+    enabled: true
+  });
+
+  const { data: userInventory } = useQuery({
+    queryKey: ["/api/users/inventory"]
+  });
+
+  const purchaseItem = useMutation({
+    mutationFn: (itemId: number) => apiRequest("/api/shop/purchase", "POST", { itemId }),
+    onMutate: (itemId) => {
+      setPurchasingItems(prev => new Set(prev).add(itemId));
+    },
+    onSuccess: (data, itemId) => {
+      setPurchasingItems(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(itemId);
+        return newSet;
+      });
+      
+      queryClient.invalidateQueries({ queryKey: ["/api/users/currency"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users/inventory"] });
+      
+      toast({
+        title: "Purchase Successful!",
+        description: "Item has been added to your inventory.",
+      });
+    },
+    onError: (error, itemId) => {
+      setPurchasingItems(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(itemId);
+        return newSet;
+      });
+      
+      toast({
+        title: "Purchase Failed",
+        description: "You don't have enough currency for this item.",
+        variant: "destructive"
+      });
+    }
+  });
+
+  const categories = [
+    { id: 'avatar', name: 'Customizable Avatars', icon: Palette, description: 'Personalize your profile' },
+    { id: 'booster', name: 'Learning Boosters', icon: Zap, description: 'Enhance your learning' },
+    { id: 'theme', name: 'Themed Study Packs', icon: Sparkles, description: 'Immersive content' },
+    { id: 'wellness', name: 'Wellness Rewards', icon: Flower2, description: 'Mental well-being' },
+    { id: 'badge', name: 'Achievement Badges', icon: Trophy, description: 'Show your progress' },
+    { id: 'social', name: 'Social Sharing', icon: Users, description: 'Celebrate with others' }
+  ];
+
+  const ownedItemIds = new Set(userInventory?.map((item: any) => item.shopItemId) || []);
+
+  if (isLoading || !userCurrency) {
+    return (
+      <Card>
+        <CardContent className="p-6">
+          <div className="flex items-center justify-center h-64">
+            <div className="text-center">
+              <ShoppingBag className="w-12 h-12 mx-auto mb-4 text-blue-500 animate-pulse" />
+              <p className="text-lg font-semibold">Loading EduShop...</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Currency Display */}
+      <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200">
+        <CardHeader>
+          <CardTitle className="flex items-center">
+            <ShoppingBag className="w-6 h-6 mr-2 text-blue-600" />
+            EduShop - Your Learning Store
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center justify-between">
+            <div className="flex space-x-6">
+              <div className="flex items-center bg-orange-100 px-4 py-2 rounded-full">
+                <Coins className="w-5 h-5 text-orange-500 mr-2" />
+                <span className="font-bold text-orange-700">{userCurrency.eduCoins}</span>
+                <span className="text-orange-600 ml-1 text-sm">EduCoins</span>
+              </div>
+              <div className="flex items-center bg-purple-100 px-4 py-2 rounded-full">
+                <Gem className="w-5 h-5 text-purple-500 mr-2" />
+                <span className="font-bold text-purple-700">{userCurrency.gems}</span>
+                <span className="text-purple-600 ml-1 text-sm">Gems</span>
+              </div>
+            </div>
+            <div className="text-right">
+              <div className="text-sm text-gray-600">Level {userCurrency.level}</div>
+              <div className="text-xs text-gray-500">{userCurrency.streak} day streak</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Category Navigation */}
+      <Tabs value={selectedCategory || 'all'} onValueChange={(value) => setSelectedCategory(value === 'all' ? undefined : value)}>
+        <TabsList className="grid w-full grid-cols-7">
+          <TabsTrigger value="all">All Items</TabsTrigger>
+          {categories.map((category) => (
+            <TabsTrigger key={category.id} value={category.id}>
+              <category.icon className="w-4 h-4 mr-1" />
+              {category.name.split(' ')[0]}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+
+        {/* Category Descriptions */}
+        {selectedCategory && (
+          <div className="mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+            {(() => {
+              const category = categories.find(c => c.id === selectedCategory);
+              return category ? (
+                <div className="flex items-center">
+                  <category.icon className="w-5 h-5 text-blue-600 mr-2" />
+                  <div>
+                    <h3 className="font-semibold text-blue-800">{category.name}</h3>
+                    <p className="text-blue-600 text-sm">{category.description}</p>
+                  </div>
+                </div>
+              ) : null;
+            })()}
+          </div>
+        )}
+
+        {/* Items Grid */}
+        <TabsContent value={selectedCategory || 'all'} className="mt-6">
+          {shopItems && shopItems.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {shopItems.map((item: ShopItem) => (
+                <ShopItemDisplay
+                  key={item.id}
+                  item={item}
+                  userCurrency={userCurrency}
+                  onPurchase={(itemId) => purchaseItem.mutate(itemId)}
+                  isOwned={ownedItemIds.has(item.id)}
+                  isPurchasing={purchasingItems.has(item.id)}
+                />
+              ))}
+            </div>
+          ) : (
+            <Card>
+              <CardContent className="p-6 text-center">
+                <Gift className="w-12 h-12 mx-auto mb-4 text-gray-400" />
+                <h3 className="text-lg font-semibold mb-2">No Items Available</h3>
+                <p className="text-gray-600">
+                  {selectedCategory 
+                    ? `No items in the ${selectedCategory} category right now.`
+                    : "The shop is currently being restocked."
+                  }
+                </p>
+              </CardContent>
+            </Card>
+          )}
+        </TabsContent>
+      </Tabs>
+
+      {/* Earning Tips */}
+      <Card className="bg-gradient-to-r from-green-50 to-blue-50 border-green-200">
+        <CardHeader>
+          <CardTitle className="flex items-center text-green-800">
+            <Lightbulb className="w-5 h-5 mr-2" />
+            How to Earn More Currency
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid md:grid-cols-3 gap-4 text-sm">
+            <div className="flex items-center">
+              <BookOpen className="w-4 h-4 text-blue-500 mr-2" />
+              <span>Complete lessons: <strong>10-25 EduCoins</strong></span>
+            </div>
+            <div className="flex items-center">
+              <Target className="w-4 h-4 text-green-500 mr-2" />
+              <span>Perfect quiz scores: <strong>50 EduCoins</strong></span>
+            </div>
+            <div className="flex items-center">
+              <Star className="w-4 h-4 text-yellow-500 mr-2" />
+              <span>Daily streaks: <strong>5-15 Gems</strong></span>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

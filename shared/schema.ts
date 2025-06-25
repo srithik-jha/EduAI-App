@@ -131,6 +131,61 @@ export const classEnrollments = pgTable("class_enrollments", {
   enrolledAt: timestamp("enrolled_at").defaultNow(),
 });
 
+// Gamification tables
+export const userCurrency = pgTable("user_currency", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  eduCoins: integer("edu_coins").default(0),
+  gems: integer("gems").default(0),
+  streak: integer("streak").default(0),
+  hearts: integer("hearts").default(5),
+  level: integer("level").default(1),
+  xp: integer("xp").default(0),
+  totalXp: integer("total_xp").default(0),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const shopItems = pgTable("shop_items", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  category: text("category").notNull(), // 'avatar', 'booster', 'theme', 'wellness', 'badge', 'social'
+  price: integer("price").notNull(),
+  currency: text("currency").notNull(), // 'eduCoins' or 'gems'
+  itemData: json("item_data"), // Stores item-specific data
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const userInventory = pgTable("user_inventory", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  shopItemId: integer("shop_item_id").notNull(),
+  purchasedAt: timestamp("purchased_at").defaultNow(),
+  isActive: boolean("is_active").default(true), // For boosters with duration
+  expiresAt: timestamp("expires_at"), // For temporary items
+});
+
+export const userAvatar = pgTable("user_avatar", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  avatarData: json("avatar_data").notNull(), // Stores equipped items, colors, etc.
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const lessonContent = pgTable("lesson_content", {
+  id: serial("id").primaryKey(),
+  pathId: integer("path_id").notNull(),
+  topic: text("topic").notNull(),
+  subject: text("subject").notNull(),
+  difficulty: integer("difficulty").default(1),
+  content: json("content").notNull(), // Stores lesson structure, questions, etc.
+  adaptiveElements: json("adaptive_elements"), // AI-driven adaptations
+  estimatedDuration: integer("estimated_duration").default(15), // minutes
+  requiredLevel: integer("required_level").default(1),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
@@ -229,6 +284,50 @@ export const insertClassEnrollmentSchema = createInsertSchema(classEnrollments).
   studentId: true,
 });
 
+export const insertUserCurrencySchema = createInsertSchema(userCurrency).pick({
+  userId: true,
+  eduCoins: true,
+  gems: true,
+  streak: true,
+  hearts: true,
+  level: true,
+  xp: true,
+  totalXp: true,
+});
+
+export const insertShopItemSchema = createInsertSchema(shopItems).pick({
+  name: true,
+  description: true,
+  category: true,
+  price: true,
+  currency: true,
+  itemData: true,
+  isActive: true,
+});
+
+export const insertUserInventorySchema = createInsertSchema(userInventory).pick({
+  userId: true,
+  shopItemId: true,
+  isActive: true,
+  expiresAt: true,
+});
+
+export const insertUserAvatarSchema = createInsertSchema(userAvatar).pick({
+  userId: true,
+  avatarData: true,
+});
+
+export const insertLessonContentSchema = createInsertSchema(lessonContent).pick({
+  pathId: true,
+  topic: true,
+  subject: true,
+  difficulty: true,
+  content: true,
+  adaptiveElements: true,
+  estimatedDuration: true,
+  requiredLevel: true,
+});
+
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -252,3 +351,13 @@ export type InsertGeneratedContent = z.infer<typeof insertGeneratedContentSchema
 export type GeneratedContent = typeof generatedContent.$inferSelect;
 export type InsertClassEnrollment = z.infer<typeof insertClassEnrollmentSchema>;
 export type ClassEnrollment = typeof classEnrollments.$inferSelect;
+export type InsertUserCurrency = z.infer<typeof insertUserCurrencySchema>;
+export type UserCurrency = typeof userCurrency.$inferSelect;
+export type InsertShopItem = z.infer<typeof insertShopItemSchema>;
+export type ShopItem = typeof shopItems.$inferSelect;
+export type InsertUserInventory = z.infer<typeof insertUserInventorySchema>;
+export type UserInventory = typeof userInventory.$inferSelect;
+export type InsertUserAvatar = z.infer<typeof insertUserAvatarSchema>;
+export type UserAvatar = typeof userAvatar.$inferSelect;
+export type InsertLessonContent = z.infer<typeof insertLessonContentSchema>;
+export type LessonContent = typeof lessonContent.$inferSelect;

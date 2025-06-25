@@ -63,7 +63,23 @@ export default function StudentPortal() {
       id: "learning-paths",
       label: "Learning Paths",
       icon: BookOpen,
-      component: () => <LearningPaths paths={mockLearningPaths} />
+      component: () => (
+        <div className="space-y-6">
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div>
+              <h3 className="text-lg font-semibold mb-4">My Learning Paths</h3>
+              <LearningPaths paths={mockLearningPaths} />
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                <Brain className="h-5 w-5" />
+                AI-Powered Learning
+              </h3>
+              <PersonalizedLearning />
+            </div>
+          </div>
+        </div>
+      )
     },
     {
       id: "assignments",
@@ -142,12 +158,7 @@ export default function StudentPortal() {
         </div>
       )
     },
-    {
-      id: "personalized-learning",
-      label: "AI Learning Path",
-      icon: Brain,
-      component: PersonalizedLearning
-    },
+
     {
       id: "smart-study-planner",
       label: "Study Planner",

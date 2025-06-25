@@ -5,10 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { type LearningPath } from "@shared/schema";
 import TailoredProblemGenerator from "./TailoredProblemGenerator";
 import DiverseLessonPaths from "./DiverseLessonPaths";
-import { BookOpen, Play, Brain, ExternalLink, Clock, Star } from "lucide-react";
+import EnhancedLessonPlayer from "./EnhancedLessonPlayer";
+import EnhancedItemShop from "./EnhancedItemShop";
+import { BookOpen, Play, Brain, ExternalLink, Clock, Star, ShoppingBag, Coins } from "lucide-react";
 import ArticleDialog from "@/components/ArticleDialog";
 import LessonTree from "./LessonTree";
 
@@ -20,6 +23,9 @@ export default function LearningPaths({ paths }: LearningPathsProps) {
   const [activeGenerator, setActiveGenerator] = useState<{topic: string, subject: string} | null>(null);
   const [activeTab, setActiveTab] = useState("paths");
   const [articleDialog, setArticleDialog] = useState<{isOpen: boolean, topic: string}>({isOpen: false, topic: ""});
+  const [activeLessonPlayer, setActiveLessonPlayer] = useState<{pathId: number, topic: string} | null>(null);
+  const [showCompletionDialog, setShowCompletionDialog] = useState(false);
+  const [completionRewards, setCompletionRewards] = useState<{xp: number, eduCoins: number}>({xp: 0, eduCoins: 0});
 
   const { data: aiResources, isLoading: resourcesLoading } = useQuery({
     queryKey: ["/api/learning/resources/Mathematics"],
@@ -27,10 +33,16 @@ export default function LearningPaths({ paths }: LearningPathsProps) {
   });
 
   const handleStartNow = (path: LearningPath) => {
-    setActiveGenerator({
-      topic: path.title,
-      subject: path.subject
+    setActiveLessonPlayer({
+      pathId: path.id,
+      topic: path.title
     });
+  };
+
+  const handleLessonComplete = (xp: number, eduCoins: number) => {
+    setCompletionRewards({ xp, eduCoins });
+    setShowCompletionDialog(true);
+    setActiveLessonPlayer(null);
   };
 
   return (
@@ -44,11 +56,15 @@ export default function LearningPaths({ paths }: LearningPathsProps) {
         </CardHeader>
         <CardContent>
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-4">
+            <TabsList className="grid w-full grid-cols-5">
               <TabsTrigger value="paths">Active Paths</TabsTrigger>
               <TabsTrigger value="diverse-paths">Diverse Learning</TabsTrigger>
               <TabsTrigger value="lesson-tree">Lesson Tree</TabsTrigger>
               <TabsTrigger value="ai-resources">AI Resources</TabsTrigger>
+              <TabsTrigger value="shop">
+                <ShoppingBag className="w-4 h-4 mr-1" />
+                EduShop
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="paths" className="mt-6">

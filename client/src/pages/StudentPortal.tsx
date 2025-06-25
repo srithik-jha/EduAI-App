@@ -50,7 +50,6 @@ import { mockLearningPaths, mockAssignments } from "@/lib/mockData";
 
 export default function StudentPortal() {
   const [activeSection, setActiveSection] = useState("learning-paths");
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const { user, logout } = useAuth();
 
   const studentLevel = 7;

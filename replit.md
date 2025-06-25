@@ -127,6 +127,7 @@ EduAI is a comprehensive educational platform designed to serve students, teache
   - Consolidated dashboard layout from 6 to 5 tabs for streamlined navigation
   - Combined "Learning Paths" and "AI Learning Path" into unified learning section
   - Combined "Smart Scheduler" and "Study Planner" into unified planner section
+  - Unified sidebar and main content into single integrated interface with top navigation
   - Created comprehensive WellnessHub with daily check-ins and mood tracking
 - June 20, 2025. Initial setup
 

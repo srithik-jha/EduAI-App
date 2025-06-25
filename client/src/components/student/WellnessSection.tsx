@@ -61,7 +61,7 @@ export default function WellnessSection() {
 
   // Real wellness data
   const { data: wellnessData, isLoading: wellnessLoading } = useQuery({
-    queryKey: ["/api/student", user?.id, "wellness"],
+    queryKey: ["/api/wellness/checkins"],
     enabled: !!user?.id
   });
 

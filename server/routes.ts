@@ -437,14 +437,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // AI Interaction tracking
   app.post("/api/ai/interaction", async (req, res) => {
     try {
-      const interactionData = insertAiInteractionSchema.parse(req.body);
+      const { studentId, question } = req.body;
+      
+      // Simple AI response simulation
+      const response = generateSimpleAIResponse(question);
+      
+      const interactionData = {
+        studentId,
+        question,
+        response,
+        subject: extractSubjectFromQuestion(question)
+      };
+      
       const interaction = await storage.createAiInteraction(interactionData);
-      res.json(interaction);
+      res.json({ answer: response, interaction });
     } catch (error) {
       console.error("AI interaction tracking error:", error);
-      res.status(500).json({ error: "Failed to track AI interaction" });
+      res.status(500).json({ error: "Failed to process AI interaction" });
     }
   });
+
+  function extractSubjectFromQuestion(question: string): string | null {
+    const lowerQuestion = question.toLowerCase();
+    if (lowerQuestion.includes('math') || lowerQuestion.includes('algebra') || lowerQuestion.includes('geometry')) {
+      return 'Mathematics';
+    }
+    if (lowerQuestion.includes('science') || lowerQuestion.includes('chemistry') || lowerQuestion.includes('physics')) {
+      return 'Science';
+    }
+    if (lowerQuestion.includes('english') || lowerQuestion.includes('writing') || lowerQuestion.includes('literature')) {
+      return 'English';
+    }
+    return null;
+  }
+
+  function generateSimpleAIResponse(question: string): string {
+    const lowerQuestion = question.toLowerCase();
+    
+    if (lowerQuestion.includes('hello') || lowerQuestion.includes('hi')) {
+      return "Hello! I'm here to help you with your studies. What would you like to learn about today?";
+    }
+    
+    if (lowerQuestion.includes('math') || lowerQuestion.includes('algebra')) {
+      return "Math can be challenging, but breaking it down step by step makes it easier! What specific math topic are you working on? I can help explain concepts, walk through examples, or suggest practice problems.";
+    }
+    
+    if (lowerQuestion.includes('science') || lowerQuestion.includes('chemistry') || lowerQuestion.includes('physics')) {
+      return "Science is all about understanding how the world works! Whether it's chemistry reactions, physics principles, or biological processes, I can help explain concepts with examples and practical applications.";
+    }
+    
+    if (lowerQuestion.includes('homework') || lowerQuestion.includes('assignment')) {
+      return "I can help you approach your homework systematically! Let's break down the assignment into smaller parts and work through them together. What subject is your homework in?";
+    }
+    
+    if (lowerQuestion.includes('study') || lowerQuestion.includes('exam') || lowerQuestion.includes('test')) {
+      return "Effective studying involves active learning techniques! Try creating summaries, practicing problems, and teaching concepts back to yourself. What subject are you studying for?";
+    }
+    
+    return "That's a great question! I'm here to help you learn and understand new concepts. Could you provide a bit more detail about what you're trying to understand? I can break down complex topics into easier steps.";
+  }
 
   // AI-generated parent resources
   app.get("/api/parent/resources/:topic", async (req, res) => {

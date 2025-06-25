@@ -28,9 +28,12 @@ function Router() {
   if (!user) {
     return (
       <Switch>
-        <Route path="/" component={Auth} />
+        <Route path="/" component={Home} />
         <Route path="/auth" component={Auth} />
-        <Route component={() => <Auth />} />
+        <Route path="/student" component={Auth} />
+        <Route path="/teacher" component={Auth} />
+        <Route path="/parent" component={Auth} />
+        <Route component={Home} />
       </Switch>
     );
   }

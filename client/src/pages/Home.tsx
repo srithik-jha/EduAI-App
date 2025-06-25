@@ -1,6 +1,7 @@
 import { useLocation } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
 import { 
   GraduationCap, 
   Users, 
@@ -13,8 +14,9 @@ import {
 
 export default function Home() {
   const [, setLocation] = useLocation();
+  const { user } = useAuth();
 
-  const portals = [
+  const allPortals = [
     {
       id: "student",
       title: "Student Portal",
@@ -55,6 +57,11 @@ export default function Home() {
       path: "/parent"
     }
   ];
+
+  // Filter portals based on login status
+  const portals = user 
+    ? allPortals.filter(portal => portal.id === user.role)
+    : allPortals;
 
   const platformFeatures = [
     {
@@ -145,13 +152,18 @@ export default function Home() {
       {/* Portal Selection */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
         <div className="text-center mb-16">
-          <h2 className="text-4xl font-bold text-slate-800 mb-4">Choose Your Portal</h2>
+          <h2 className="text-4xl font-bold text-slate-800 mb-4">
+            {user ? `Welcome back, ${user.firstName || user.username}!` : 'Choose Your Portal'}
+          </h2>
           <p className="text-xl text-slate-600 max-w-3xl mx-auto">
-            Access personalized features designed specifically for your role in the educational journey
+            {user 
+              ? `Access your ${user.role} portal with personalized features designed for you`
+              : 'Access personalized features designed specifically for your role in the educational journey'
+            }
           </p>
         </div>
         
-        <div className="grid md:grid-cols-3 gap-8">
+        <div className={`grid gap-8 ${user ? 'md:grid-cols-1 max-w-md mx-auto' : 'md:grid-cols-3'}`}>
           {portals.map((portal) => {
             const IconComponent = portal.icon;
             return (
@@ -173,9 +185,9 @@ export default function Home() {
                   </ul>
                   <Button 
                     className={`w-full bg-${portal.color} hover:bg-${portal.color}/90 text-white py-3 font-semibold`}
-                    onClick={() => setLocation(portal.path)}
+                    onClick={() => setLocation(user ? portal.path : "/auth")}
                   >
-                    Enter {portal.title}
+                    {user ? `Enter ${portal.title}` : `Login to ${portal.title}`}
                   </Button>
                 </CardContent>
               </Card>

@@ -439,8 +439,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { studentId, question } = req.body;
       
-      // Simple AI response simulation
-      const response = generateSimpleAIResponse(question);
+      // Get intelligent AI response using OpenAI
+      const response = await generateIntelligentAIResponse(question);
       
       const interactionData = {
         studentId,
@@ -471,7 +471,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     return null;
   }
 
-  function generateSimpleAIResponse(question: string): string {
+  async function generateIntelligentAIResponse(question: string): Promise<string> {
+    try {
+      // Import OpenAI here to avoid issues if not available
+      const OpenAI = (await import('openai')).default;
+      const openai = new OpenAI({ 
+        apiKey: process.env.OPENAI_API_KEY 
+      });
+
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: `You are an intelligent AI tutor for students. You should:
+- Provide clear, educational explanations appropriate for students
+- Break down complex concepts into understandable parts
+- Use examples and analogies when helpful
+- Encourage learning and critical thinking
+- Be supportive and patient
+- Ask follow-up questions to ensure understanding
+- Keep responses concise but thorough (aim for 2-4 sentences)
+- Adapt your language to be accessible for students`
+          },
+          {
+            role: "user",
+            content: question
+          }
+        ],
+        max_tokens: 300,
+        temperature: 0.7
+      });
+
+      return completion.choices[0].message.content || "I apologize, but I'm having trouble processing your question right now. Could you try rephrasing it?";
+    } catch (error) {
+      console.error("OpenAI API error:", error);
+      // Fallback to basic response if OpenAI fails
+      return generateBasicFallbackResponse(question);
+    }
+  }
+
+  function generateBasicFallbackResponse(question: string): string {
     const lowerQuestion = question.toLowerCase();
     
     if (lowerQuestion.includes('hello') || lowerQuestion.includes('hi')) {
@@ -484,14 +524,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     
     if (lowerQuestion.includes('science') || lowerQuestion.includes('chemistry') || lowerQuestion.includes('physics')) {
       return "Science is all about understanding how the world works! Whether it's chemistry reactions, physics principles, or biological processes, I can help explain concepts with examples and practical applications.";
-    }
-    
-    if (lowerQuestion.includes('homework') || lowerQuestion.includes('assignment')) {
-      return "I can help you approach your homework systematically! Let's break down the assignment into smaller parts and work through them together. What subject is your homework in?";
-    }
-    
-    if (lowerQuestion.includes('study') || lowerQuestion.includes('exam') || lowerQuestion.includes('test')) {
-      return "Effective studying involves active learning techniques! Try creating summaries, practicing problems, and teaching concepts back to yourself. What subject are you studying for?";
     }
     
     return "That's a great question! I'm here to help you learn and understand new concepts. Could you provide a bit more detail about what you're trying to understand? I can break down complex topics into easier steps.";

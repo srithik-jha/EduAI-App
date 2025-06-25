@@ -124,9 +124,10 @@ EduAI is a comprehensive educational platform designed to serve students, teache
   - Enhanced lesson player with real-time progress tracking, booster integration, and reward systems
   - Added currency display component showing user progress and achievements
   - Fixed AI interaction API endpoints and improved fallback responses
-  - Consolidated dashboard layout from 8 to 6 tabs for better organization
+  - Consolidated dashboard layout from 6 to 5 tabs for streamlined navigation
+  - Combined "Learning Paths" and "AI Learning Path" into unified learning section
+  - Combined "Smart Scheduler" and "Study Planner" into unified planner section
   - Created comprehensive WellnessHub with daily check-ins and mood tracking
-  - Combined schedule and rewards into unified Planner section
 - June 20, 2025. Initial setup
 
 ## User Preferences

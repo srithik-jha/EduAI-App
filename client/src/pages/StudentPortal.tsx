@@ -156,56 +156,60 @@ export default function StudentPortal() {
     }
   ];
 
-  const ActiveComponent = sidebarItems.find(item => item.id === activeSection)?.component || (() => <LearningPaths paths={mockLearningPaths} />);
+  // Filter out social features section
+  const filteredSidebarItems = sidebarItems.filter(item => item.id !== "social");
+  
+  const ActiveComponent = filteredSidebarItems.find(item => item.id === activeSection)?.component || (() => <LearningPaths paths={mockLearningPaths} />);
 
   const handleLogout = () => {
     logout();
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex">
-      {/* Sidebar */}
-      <div className={`${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} fixed inset-y-0 left-0 z-50 w-80 bg-white shadow-lg transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0`}>
-        <div className="flex flex-col h-full">
-          {/* Header */}
-          <div className="flex items-center justify-between p-6 border-b">
-            <div className="flex items-center gap-3">
-              <div className="bg-edu-blue text-white rounded-full w-10 h-10 flex items-center justify-center font-bold">
-                {studentLevel}
+    <div className="min-h-screen bg-slate-50">
+      <div className="max-w-7xl mx-auto">
+        {/* Header with User Info and Navigation */}
+        <div className="bg-white shadow-sm border-b sticky top-0 z-40">
+          <div className="p-6">
+            {/* User Header */}
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-4">
+                <div className="bg-edu-blue text-white rounded-full w-12 h-12 flex items-center justify-center font-bold text-lg">
+                  {studentLevel}
+                </div>
+                <div>
+                  <h1 className="font-bold text-2xl">{user?.firstName ? `${user.firstName} ${user.lastName}` : user?.username}</h1>
+                  <p className="text-slate-600">Level {studentLevel} Explorer</p>
+                </div>
               </div>
-              <div>
-                <h2 className="font-bold text-lg">{user?.firstName ? `${user.firstName} ${user.lastName}` : user?.username}</h2>
-                <p className="text-sm text-slate-600">Level {studentLevel} Explorer</p>
+              
+              <div className="flex items-center gap-4">
+                <Button
+                  variant="outline"
+                  onClick={handleLogout}
+                  className="gap-2"
+                >
+                  <LogOut className="h-4 w-4" />
+                  Logout
+                </Button>
               </div>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="lg:hidden"
-              onClick={() => setIsSidebarOpen(false)}
-            >
-              <X className="h-5 w-5" />
-            </Button>
-          </div>
 
-          {/* XP Progress */}
-          <div className="p-6 border-b">
-            <div className="space-y-2">
-              <div className="flex justify-between text-sm">
+            {/* XP Progress */}
+            <div className="mb-6">
+              <div className="flex justify-between text-sm mb-2">
                 <span>Progress to Level {studentLevel + 1}</span>
                 <span>{currentXP}/{nextLevelXP} XP</span>
               </div>
-              <Progress value={xpProgress} className="h-2" />
-              <p className="text-xs text-slate-600">
+              <Progress value={xpProgress} className="h-3" />
+              <p className="text-xs text-slate-600 mt-1">
                 {nextLevelXP - currentXP} XP needed for next level
               </p>
             </div>
-          </div>
 
-          {/* Navigation */}
-          <nav className="flex-1 overflow-y-auto p-4">
-            <div className="space-y-2">
-              {sidebarItems.map((item) => {
+            {/* Navigation Tabs */}
+            <nav className="flex flex-wrap gap-2">
+              {filteredSidebarItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeSection === item.id;
                 
@@ -213,145 +217,26 @@ export default function StudentPortal() {
                   <button
                     key={item.id}
                     onClick={() => setActiveSection(item.id)}
-                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                       isActive
-                        ? 'bg-edu-blue text-white'
-                        : 'text-slate-700 hover:bg-slate-100'
+                        ? 'bg-edu-blue text-white shadow-md'
+                        : 'text-slate-700 hover:bg-slate-100 border border-slate-200'
                     }`}
                   >
-                    <Icon className="h-5 w-5" />
-                    <span className="font-medium">{item.label}</span>
+                    <Icon className="h-4 w-4" />
+                    <span>{item.label}</span>
                   </button>
                 );
               })}
-            </div>
-          </nav>
-
-          {/* Footer */}
-          <div className="p-4 border-t">
-            <Button
-              variant="outline"
-              className="w-full"
-              onClick={handleLogout}
-            >
-              <LogOut className="h-4 w-4 mr-2" />
-              Logout
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Content */}
-      <div className="flex-1 lg:ml-0">
-        {/* Mobile Header */}
-        <div className="lg:hidden bg-white shadow-sm border-b p-4">
-          <div className="flex items-center justify-between">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setIsSidebarOpen(true)}
-            >
-              <Menu className="h-5 w-5" />
-            </Button>
-            <h1 className="font-bold text-lg">Student Portal</h1>
-            <div></div>
+            </nav>
           </div>
         </div>
 
-        {/* Content Area */}
+        {/* Main Content */}
         <div className="p-6">
-          <div className="max-w-5xl mx-auto">
-            {/* Welcome Header */}
-            <div className="mb-8 relative">
-              {/* Gamified Header with animations */}
-              <div className="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 rounded-2xl p-6 text-white mb-6 relative overflow-hidden">
-                {/* Floating elements */}
-                <div className="absolute top-2 right-4 w-6 h-6 bg-white/20 rounded-full animate-bounce" style={{animationDelay: '0s'}}></div>
-                <div className="absolute top-8 right-12 w-4 h-4 bg-white/30 rounded-full animate-bounce" style={{animationDelay: '0.3s'}}></div>
-                <div className="absolute bottom-4 left-8 w-5 h-5 bg-white/25 rounded-full animate-bounce" style={{animationDelay: '0.6s'}}></div>
-                
-                <div className="flex items-center justify-between relative z-10">
-                  <div>
-                    <h1 className="text-3xl font-bold mb-2 animate-pulse">
-                      {sidebarItems.find(item => item.id === activeSection)?.label}
-                    </h1>
-                    <p className="text-blue-100 mb-3">
-                      {activeSection === "learning-paths" && "🎯 Explore personalized learning journeys tailored to your goals"}
-                      {activeSection === "assignments" && "📚 Complete your assignments and unlock new achievements"}
-                      {activeSection === "games" && "🎮 Level up through fun and interactive learning games"}
-                      {activeSection === "assessment" && "🧠 Tell us how you prefer to learn for better recommendations"}
-                      {activeSection === "progress" && "🏆 Track your achievements and celebrate your learning victories"}
-                      {activeSection === "ai-tutor" && "🤖 Get personalized help from your AI learning companion"}
-                      {activeSection === "wellness" && "💚 Check in on your wellbeing and mental health journey"}
-                      {activeSection === "gamification" && "🏅 Track streaks, earn badges, and compete on leaderboards"}
-                    </p>
-                    
-                    {/* Quick Stats */}
-                    <div className="flex items-center space-x-6 text-sm">
-                      <div className="flex items-center bg-white/20 rounded-full px-3 py-1">
-                        <Star className="w-4 h-4 text-yellow-300 mr-1" />
-                        <span>1,250 XP</span>
-                      </div>
-                      <div className="flex items-center bg-white/20 rounded-full px-3 py-1">
-                        <Target className="w-4 h-4 text-green-300 mr-1" />
-                        <span>12 Day Streak</span>
-                      </div>
-                      <div className="flex items-center bg-white/20 rounded-full px-3 py-1">
-                        <Trophy className="w-4 h-4 text-orange-300 mr-1" />
-                        <span>Level {studentLevel}</span>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  {/* Level Progress Circle */}
-                  <div className="text-center">
-                    <div className="relative w-24 h-24">
-                      <svg className="w-24 h-24 transform -rotate-90" viewBox="0 0 100 100">
-                        <circle cx="50" cy="50" r="40" stroke="rgba(255,255,255,0.2)" strokeWidth="8" fill="none" />
-                        <circle 
-                          cx="50" 
-                          cy="50" 
-                          r="40" 
-                          stroke="url(#gradient)" 
-                          strokeWidth="8" 
-                          fill="none"
-                          strokeDasharray={`${2 * Math.PI * 40}`}
-                          strokeDashoffset={`${2 * Math.PI * 40 * (1 - 0.75)}`}
-                          className="transition-all duration-1000 ease-out"
-                        />
-                        <defs>
-                          <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                            <stop offset="0%" stopColor="#fbbf24" />
-                            <stop offset="100%" stopColor="#f97316" />
-                          </linearGradient>
-                        </defs>
-                      </svg>
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <div className="text-center">
-                          <div className="text-2xl font-bold">{studentLevel}</div>
-                          <div className="text-xs opacity-80">Level</div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="mt-2 text-xs">750/1000 XP</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Active Component */}
-            <ActiveComponent />
-          </div>
+          <ActiveComponent />
         </div>
       </div>
-
-      {/* Overlay for mobile */}
-      {isSidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
-          onClick={() => setIsSidebarOpen(false)}
-        />
-      )}
     </div>
   );
 }

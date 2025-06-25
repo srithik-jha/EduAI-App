@@ -124,16 +124,33 @@ export default function StudentPortal() {
       component: ClassEnrollment
     },
     {
-      id: "smart-scheduler",
-      label: "Smart Scheduler",
+      id: "schedule-planner",
+      label: "Schedule & Planning",
       icon: Calendar,
-      component: SmartScheduler
-    },
-    {
-      id: "rewards",
-      label: "Rewards & Shop",
-      icon: Gem,
-      component: RewardsSystem
+      component: () => (
+        <div className="space-y-6">
+          <div className="grid gap-6">
+            <div>
+              <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                <Calendar className="h-5 w-5" />
+                Smart Scheduler & Study Planning
+              </h3>
+              <div className="grid gap-6 lg:grid-cols-2">
+                <SmartScheduler />
+                <SmartStudyPlanner />
+              </div>
+            </div>
+            
+            <div>
+              <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                <Gem className="h-5 w-5" />
+                Rewards & Achievements
+              </h3>
+              <RewardsSystem />
+            </div>
+          </div>
+        </div>
+      )
     },
     {
       id: "social",
@@ -159,12 +176,7 @@ export default function StudentPortal() {
       )
     },
 
-    {
-      id: "smart-study-planner",
-      label: "Study Planner",
-      icon: CalendarSchedule,
-      component: SmartStudyPlanner
-    }
+
   ];
 
   // Filter out social features section

@@ -497,6 +497,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
     return "That's a great question! I'm here to help you learn and understand new concepts. Could you provide a bit more detail about what you're trying to understand? I can break down complex topics into easier steps.";
   }
 
+  // Wellness check-ins
+  app.get("/api/wellness/checkins", async (req, res) => {
+    try {
+      const userId = req.session.user?.id;
+      if (!userId) {
+        return res.status(401).json({ error: "Not authenticated" });
+      }
+      
+      const checkins = await storage.getWellnessCheckinsByStudent(userId);
+      res.json(checkins);
+    } catch (error) {
+      console.error("Error getting wellness checkins:", error);
+      res.status(500).json({ error: "Failed to get wellness checkins" });
+    }
+  });
+
+  app.post("/api/wellness/checkin", async (req, res) => {
+    try {
+      const userId = req.session.user?.id;
+      if (!userId) {
+        return res.status(401).json({ error: "Not authenticated" });
+      }
+      
+      const { mood, stressLevel, energyLevel, notes } = req.body;
+      const checkinData = { 
+        studentId: userId,
+        mood,
+        stressLevel,
+        energyLevel,
+        notes 
+      };
+      
+      const checkin = await storage.createWellnessCheckin(checkinData);
+      res.json(checkin);
+    } catch (error) {
+      console.error("Error creating wellness checkin:", error);
+      res.status(500).json({ error: "Failed to create wellness checkin" });
+    }
+  });
+
   // AI-generated parent resources
   app.get("/api/parent/resources/:topic", async (req, res) => {
     try {

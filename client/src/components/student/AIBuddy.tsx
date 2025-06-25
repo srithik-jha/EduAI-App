@@ -24,11 +24,22 @@ export default function AIBuddy() {
 
   // AI interaction mutation
   const aiInteractionMutation = useMutation({
-    mutationFn: (question: string) => 
-      apiRequest("/api/ai/interaction", "POST", { 
-        studentId: user?.id, 
-        question 
-      }),
+    mutationFn: async (question: string) => {
+      const response = await fetch("/api/ai/interaction", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          studentId: user?.id, 
+          question 
+        })
+      });
+      
+      if (!response.ok) {
+        throw new Error("Failed to get AI response");
+      }
+      
+      return response.json();
+    },
     onSuccess: (response: any) => {
       setMessages(prev => [...prev, {
         id: Date.now().toString(),

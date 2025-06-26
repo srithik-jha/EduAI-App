@@ -24,11 +24,11 @@ export default function Assignments({ assignments }: AssignmentsProps) {
       console.log("Sending assignment generation request:", data);
       const response = await apiRequest("POST", "/api/ai/generate-assignment", data);
       console.log("Received assignment response:", response);
-      return response;
+      return response as any;
     },
-    onSuccess: (data, variables) => {
+    onSuccess: (data: any, variables) => {
       console.log("Assignment generation successful:", data);
-      if (data && data.questions && data.questions.length > 0) {
+      if (data && Array.isArray(data.questions) && data.questions.length > 0) {
         toast({
           title: "Assignment Generated!",
           description: `Your ${variables.title} assignment is ready with ${data.questions.length} questions.`
@@ -58,54 +58,6 @@ export default function Assignments({ assignments }: AssignmentsProps) {
 
   const startAssignment = async (assignmentId: number, title: string, subject?: string, description?: string) => {
     console.log("Starting assignment:", title);
-    setGeneratingAssignment(assignmentId);
-    
-    // Use the assignment data or fallback to mock data
-    const assignmentData = {
-      assignmentId,
-      title,
-      subject: subject || "Mathematics",
-      description: description || "Practice problems to test your understanding"
-    };
-
-    toast({
-      title: "Generating Assignment...",
-      description: "AI is creating personalized questions for you."
-    });
-
-    generateAssignmentMutation.mutate(assignmentData);
-  };
-
-  const formatDueDate = (date: Date) => {
-    const now = new Date();
-    const due = new Date(date);
-    const diffTime = due.getTime() - now.getTime();
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    
-    if (diffDays === 0) return "Due today";
-    if (diffDays === 1) return "Due tomorrow";
-    if (diffDays > 1) return `Due in ${diffDays} days`;
-    return "Overdue";
-  };
-
-  const getSeverityColor = (date: Date) => {
-    const now = new Date();
-    const due = new Date(date);
-    const diffTime = due.getTime() - now.getTime();
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    
-    if (diffDays <= 0) return "red";
-    if (diffDays === 1) return "red";
-    if (diffDays <= 3) return "yellow";
-    return "green";
-  };
-
-  const handleBackToAssignments = () => {
-    setShowAssignmentViewer(false);
-    setGeneratedAssignment(null);
-  };
-
-  const startAssignment = async (assignmentId: number, title: string, subject?: string, description?: string) => {
     setGeneratingAssignment(assignmentId);
     
     // Use the assignment data or fallback to mock data

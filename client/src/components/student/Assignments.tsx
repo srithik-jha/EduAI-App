@@ -150,7 +150,7 @@ export default function Assignments({ assignments }: AssignmentsProps) {
                     size="sm" 
                     variant="ghost" 
                     className="text-xs text-edu-blue hover:underline p-0"
-                    onClick={() => startAssignment(assignment.id, assignment.title, assignment.subject, assignment.description)}
+                    onClick={() => startAssignment(assignment.id, assignment.title, assignment.subject ?? undefined, assignment.description ?? undefined)}
                     disabled={generatingAssignment === assignment.id}
                   >
                     {generatingAssignment === assignment.id ? (

@@ -42,6 +42,26 @@ export default function AssignmentViewer({ assignment, onBack }: AssignmentViewe
   const [submitted, setSubmitted] = useState(false);
   const [showResults, setShowResults] = useState(false);
 
+  // Safety check for assignment structure
+  if (!assignment || !assignment.questions || assignment.questions.length === 0) {
+    return (
+      <div className="max-w-4xl mx-auto p-6">
+        <Button variant="ghost" onClick={onBack} className="mb-4">
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Back to Assignments
+        </Button>
+        <Card className="edu-card">
+          <CardContent className="p-6 text-center">
+            <p className="text-slate-600">Assignment could not be loaded. Please try again.</p>
+            <Button onClick={onBack} className="mt-4">
+              Go Back
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   const handleAnswerChange = (questionId: string, answer: string) => {
     setAnswers(prev => ({
       ...prev,

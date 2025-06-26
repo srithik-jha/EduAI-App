@@ -79,7 +79,7 @@ export default function WellnessSection() {
 
   const moodTrackerMutation = useMutation({
     mutationFn: (moodData: any) => 
-      apiRequest("/api/student/1/wellness-checkin", "POST", moodData),
+      apiRequest("POST", "/api/student/1/wellness-checkin", moodData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/student", user?.id, "wellness"] });
     }

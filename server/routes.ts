@@ -1019,11 +1019,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // AI assignment generation endpoint
   app.post("/api/ai/generate-assignment", async (req, res) => {
     try {
-      const { description } = req.body;
-      if (!description) {
-        return res.status(400).json({ error: "Description is required" });
+      const { title, subject, description, assignmentId } = req.body;
+      
+      if (!title || !subject || !description) {
+        return res.status(400).json({ error: "Title, subject, and description are required" });
       }
-      const assignment = await generateAssignment(description);
+
+      console.log("Generating assignment for:", { title, subject, description });
+      
+      const assignment = await generateAssignment(title, subject, description, 8);
+      
+      console.log("Generated assignment with", assignment.questions.length, "questions");
+      
       res.json(assignment);
     } catch (error) {
       console.error("Assignment generation error:", error);

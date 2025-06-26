@@ -335,32 +335,65 @@ Make questions engaging, current, and relevant to real-world applications. Inclu
   } catch (error) {
     console.error("Error generating assignment:", error);
     
-    // Fallback assignment
+    // Fallback assignment with multiple questions
+    const fallbackQuestions = [];
+    const questionCount = 8;
+    
+    for (let i = 0; i < questionCount; i++) {
+      if (i < 5) {
+        // Multiple choice questions
+        fallbackQuestions.push({
+          id: `q${i + 1}`,
+          question: `Which of the following best describes a key concept in ${title}?`,
+          type: "multiple-choice",
+          options: [
+            `The fundamental principle underlying ${subject}`,
+            `A basic application of ${title} concepts`,
+            `An advanced technique requiring mastery`,
+            `A supporting concept that aids understanding`
+          ],
+          correctAnswer: 0,
+          points: 10,
+          explanation: `This question tests your understanding of core concepts in ${subject}.`,
+          difficulty: i < 2 ? "easy" : i < 4 ? "medium" : "hard",
+          source: "Educational curriculum standards"
+        });
+      } else if (i < 7) {
+        // True/false questions
+        fallbackQuestions.push({
+          id: `q${i + 1}`,
+          question: `${title} concepts can be applied to solve real-world problems.`,
+          type: "true-false",
+          options: ["True", "False"],
+          correctAnswer: 0,
+          points: 5,
+          explanation: `${title} is designed to help students apply theoretical knowledge to practical situations.`,
+          difficulty: "easy",
+          source: "Educational curriculum standards"
+        });
+      } else {
+        // Short answer questions
+        fallbackQuestions.push({
+          id: `q${i + 1}`,
+          question: `Explain how you would apply ${title} concepts to solve a problem in your daily life. Provide a specific example.`,
+          type: "short-answer",
+          correctAnswer: `Students should provide a clear example showing understanding of ${title} concepts applied to real situations.`,
+          points: 15,
+          explanation: `This question assesses your ability to connect ${title} concepts to real-world applications.`,
+          difficulty: "medium",
+          source: "Educational curriculum standards"
+        });
+      }
+    }
+
     return {
       title,
       subject,
       description,
-      instructions: `Complete this ${title} assignment to test your understanding of ${subject} concepts.`,
-      estimatedTime: "30 minutes",
-      totalPoints: 100,
-      questions: [
-        {
-          id: "q1",
-          question: `What is a key concept in ${title}?`,
-          type: "multiple-choice",
-          options: [
-            "Fundamental principle A",
-            "Basic concept B", 
-            "Core idea C",
-            "Primary element D"
-          ],
-          correctAnswer: 0,
-          points: 10,
-          explanation: `This question tests your understanding of fundamental concepts in ${subject}.`,
-          difficulty: "medium",
-          source: "Educational curriculum standards"
-        }
-      ]
+      instructions: `Complete this ${title} assignment to demonstrate your understanding of ${subject} concepts. Read each question carefully and show your work where applicable.`,
+      estimatedTime: "45 minutes",
+      totalPoints: fallbackQuestions.reduce((sum, q) => sum + q.points, 0),
+      questions: fallbackQuestions
     };
   }
 }

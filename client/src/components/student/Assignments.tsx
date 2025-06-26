@@ -9,6 +9,12 @@ interface AssignmentsProps {
 }
 
 export default function Assignments({ assignments }: AssignmentsProps) {
+  const startAssignment = (assignmentId: number, title: string) => {
+    console.log("Starting assignment:", title);
+    // TODO: Navigate to assignment page or open assignment modal
+    // For now, just log the action
+  };
+
   const formatDueDate = (date: Date) => {
     const now = new Date();
     const due = new Date(date);

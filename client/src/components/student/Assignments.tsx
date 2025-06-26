@@ -68,10 +68,7 @@ export default function Assignments({ assignments }: AssignmentsProps) {
                     size="sm" 
                     variant="ghost" 
                     className="text-xs text-edu-blue hover:underline p-0"
-                    onClick={() => {
-                      console.log("Starting assignment:", assignment.title);
-                      // Navigate to assignment or open assignment modal
-                    }}
+                    onClick={() => startAssignment(assignment.id, assignment.title)}
                   >
                     {assignment.status === "pending" ? "Start Now" : "Continue"}
                   </Button>
@@ -94,10 +91,7 @@ export default function Assignments({ assignments }: AssignmentsProps) {
                     size="sm" 
                     variant="ghost" 
                     className="text-xs text-edu-blue hover:underline p-0"
-                    onClick={() => {
-                      console.log("Starting Math Homework #5");
-                      // Navigate to assignment
-                    }}
+                    onClick={() => startAssignment(1, "Math Homework #5")}
                   >
                     Start Now
                   </Button>

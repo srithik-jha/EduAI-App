@@ -63,7 +63,7 @@ export default function LearningPaths({ paths }: LearningPathsProps) {
               <TabsTrigger value="ai-resources">AI Resources</TabsTrigger>
               <TabsTrigger value="shop">
                 <ShoppingBag className="w-4 h-4 mr-1" />
-                EduShop
+                Recommendations
               </TabsTrigger>
             </TabsList>
 

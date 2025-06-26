@@ -129,6 +129,9 @@ EduAI is a comprehensive educational platform designed to serve students, teache
   - Combined "Smart Scheduler" and "Study Planner" into unified "Schedule & Planning" section with side-by-side layout and integrated rewards
   - Created comprehensive sidebar with 11 sections: Learning Paths, Assignment and lessons, Games, Assessment, Progress and achievement, AI tutor, Wellness, Join Class, Schedule and planning, Story adventures, Progress and stats
   - Modified home screen to show all portals when not logged in, and only user's specific portal when logged in
+  - Renamed "EduShop" to "Recommendations" in learning paths and resources
+  - Implemented functional assignment start system with interactive question interface
+  - Created fully functional learning games: Bingo (math terms matching), Pictionary (drawing and guessing), Crossword (educational puzzle), and Jeopardy (quiz show format)
   - Removed Friends & Social section to streamline the experience
   - Created comprehensive WellnessHub with daily check-ins and mood tracking
 - June 20, 2025. Initial setup

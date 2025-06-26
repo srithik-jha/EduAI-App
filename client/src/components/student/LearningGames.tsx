@@ -2,6 +2,10 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import HangmanGame from "@/components/games/HangmanGame";
+import BingoGame from "@/components/games/BingoGame";
+import PictionaryGame from "@/components/games/PictionaryGame";
+import CrosswordGame from "@/components/games/CrosswordGame";
+import JeopardyGame from "@/components/games/JeopardyGame";
 import { Gamepad2, SpellCheck, Search, HelpCircle, Grid3X3, Calendar, Feather, PenTool } from "lucide-react";
 
 export default function LearningGames() {
@@ -133,22 +137,7 @@ export default function LearningGames() {
               </div>
             </div>
           )}
-          {openGame === "pictionary" && (
-            <div className="p-6">
-              <div className="text-center mb-4">
-                <h3 className="text-xl font-bold mb-2">History Pictionary</h3>
-                <p className="text-slate-600">Draw the concept and let others guess!</p>
-              </div>
-              <div className="border-2 border-dashed border-slate-300 h-64 rounded-lg flex items-center justify-center mb-4">
-                <p className="text-slate-500">Drawing area - Revolutionary War</p>
-              </div>
-              <div className="flex gap-2 justify-center">
-                <button className="px-4 py-2 bg-blue-500 text-white rounded">Pencil</button>
-                <button className="px-4 py-2 bg-green-500 text-white rounded">Eraser</button>
-                <button className="px-4 py-2 bg-red-500 text-white rounded">Clear</button>
-              </div>
-            </div>
-          )}
+          {openGame === "pictionary" && <PictionaryGame />}
           {openGame === "wordsearch" && (
             <div className="p-6">
               <div className="text-center mb-4">
@@ -164,25 +153,7 @@ export default function LearningGames() {
               </div>
             </div>
           )}
-          {openGame === "crossword" && (
-            <div className="p-6">
-              <div className="text-center mb-4">
-                <h3 className="text-xl font-bold mb-2">Literature Crossword</h3>
-                <p className="text-slate-600">Complete the crossword using literary terms</p>
-              </div>
-              <div className="grid grid-cols-8 gap-1 max-w-sm mx-auto">
-                {Array.from({length: 64}, (_, i) => (
-                  <div key={i} className={`aspect-square border ${Math.random() > 0.7 ? 'bg-slate-800' : 'bg-white border-slate-300'} flex items-center justify-center text-xs`}>
-                    {Math.random() > 0.7 ? '' : Math.random() > 0.5 ? String.fromCharCode(65 + Math.floor(Math.random() * 26)) : ''}
-                  </div>
-                ))}
-              </div>
-              <div className="mt-4 space-y-2 text-sm">
-                <p><strong>1 Across:</strong> Author of Romeo and Juliet</p>
-                <p><strong>2 Down:</strong> Literary device using like or as</p>
-              </div>
-            </div>
-          )}
+          {openGame === "crossword" && <CrosswordGame />}
           {openGame === "jeopardy" && (
             <div className="p-6">
               <div className="text-center mb-4">

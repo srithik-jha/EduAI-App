@@ -1027,83 +1027,91 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log("Generating assignment for:", { title, subject, description });
       
-      const assignment = await generateAssignment(title, subject, description, 8);
+      let assignment;
+      try {
+        assignment = await generateAssignment(title, subject, description, 8);
+      } catch (error) {
+        console.log("AI generation failed, using fallback:", error.message);
+        assignment = null;
+      }
       
       console.log("Generated assignment with", assignment?.questions?.length || 0, "questions");
       
-      // Ensure we always return a valid assignment structure
+      // Always provide a valid fallback assignment if AI generation fails or returns invalid data
       if (!assignment || !assignment.questions || assignment.questions.length === 0) {
-        console.log("No valid assignment generated, creating fallback");
+        console.log("Creating fallback assignment");
         const fallbackAssignment = {
           title,
           subject,
           description,
-          instructions: `Complete this ${title} assignment to demonstrate your understanding of ${subject} concepts.`,
-          estimatedTime: "45 minutes",
+          instructions: `Complete this ${title} assignment to demonstrate your understanding of ${subject} concepts. Read each question carefully and provide thoughtful answers.`,
+          estimatedTime: "30-45 minutes",
           totalPoints: 100,
           questions: [
             {
               id: "q1",
-              question: `What is the main concept behind ${title}?`,
+              question: `Which statement best describes the key concept behind ${title}?`,
               type: "multiple-choice",
               options: [
-                `The fundamental principle of ${subject}`,
-                `A secondary concept in ${subject}`,
-                `An advanced application`,
-                `A basic definition`
+                `The fundamental principle underlying ${subject} concepts`,
+                `A basic application requiring memorization only`,
+                `An advanced technique for experts only`,
+                `A supporting concept with limited applications`
               ],
               correctAnswer: 0,
               points: 25,
-              explanation: `This question tests your understanding of core concepts in ${subject}.`,
+              explanation: `This question tests your understanding of core concepts in ${subject}. The fundamental principles form the foundation for all other learning.`,
               difficulty: "medium",
-              source: "Educational standards"
+              source: "Educational curriculum standards"
             },
             {
               id: "q2",
-              question: `${title} concepts are important for understanding ${subject}.`,
+              question: `True or False: ${title} concepts can be applied to solve real-world problems.`,
               type: "true-false",
               options: ["True", "False"],
               correctAnswer: 0,
               points: 15,
-              explanation: `${title} forms a foundation for ${subject} understanding.`,
+              explanation: `This is true because ${title} is designed to help students connect theoretical knowledge to practical applications in everyday situations.`,
               difficulty: "easy",
-              source: "Educational standards"
+              source: "Educational curriculum standards"
             },
             {
               id: "q3",
-              question: `Explain how you would apply ${title} concepts to solve a real-world problem.`,
+              question: `Explain how you would apply ${title} concepts to solve a problem in your daily life. Provide a specific example and describe your approach step by step.`,
               type: "short-answer",
-              correctAnswer: `Students should demonstrate understanding of ${title} by providing practical examples.`,
+              correctAnswer: `Students should provide a clear, specific example showing understanding of ${title} concepts applied to real situations, with logical step-by-step reasoning.`,
               points: 30,
-              explanation: `This question assesses application of ${title} concepts.`,
+              explanation: `This question assesses your ability to connect ${title} concepts to real-world applications and think critically about problem-solving approaches.`,
               difficulty: "medium",
-              source: "Educational standards"
+              source: "Educational curriculum standards"
             },
             {
               id: "q4",
-              question: `Which strategy is most effective when working with ${title}?`,
+              question: `Which strategy is most effective when working with ${title} problems?`,
               type: "multiple-choice",
               options: [
-                "Breaking down complex problems into smaller parts",
-                "Memorizing formulas without understanding",
-                "Skipping difficult sections",
-                "Working without a plan"
+                "Breaking down complex problems into smaller, manageable parts",
+                "Memorizing formulas without understanding underlying principles",
+                "Skipping difficult sections to save time",
+                "Working without a systematic plan or approach"
               ],
               correctAnswer: 0,
               points: 30,
-              explanation: "Breaking down complex problems helps in systematic problem-solving.",
+              explanation: "Breaking down complex problems into smaller parts is a proven problem-solving strategy that helps students understand each component and build towards a complete solution systematically.",
               difficulty: "hard",
-              source: "Educational standards"
+              source: "Educational curriculum standards"
             }
           ]
         };
-        res.json(fallbackAssignment);
-        return;
+        
+        console.log("Sending fallback assignment with", fallbackAssignment.questions.length, "questions");
+        return res.json(fallbackAssignment);
       }
       
+      console.log("Sending AI-generated assignment with", assignment.questions.length, "questions");
       res.json(assignment);
     } catch (error) {
-      console.error("Assignment generation error:", error);
+      console.error("Assignment generation route error:", error);
       res.status(500).json({ error: "Failed to generate assignment" });
     }
   });

@@ -225,3 +225,142 @@ export async function generateArticle(topic: string, audience: 'student' | 'pare
     };
   }
 }
+
+export interface AssignmentQuestion {
+  id: string;
+  question: string;
+  type: 'multiple-choice' | 'true-false' | 'short-answer' | 'essay';
+  options?: string[];
+  correctAnswer?: string | number;
+  points: number;
+  explanation: string;
+  difficulty: 'easy' | 'medium' | 'hard';
+  source?: string;
+}
+
+export interface GeneratedAssignment {
+  title: string;
+  subject: string;
+  description: string;
+  questions: AssignmentQuestion[];
+  totalPoints: number;
+  estimatedTime: string;
+  instructions: string;
+}
+
+export async function generateAssignment(
+  title: string, 
+  subject: string, 
+  description: string,
+  questionCount: number = 10
+): Promise<GeneratedAssignment> {
+  try {
+    const prompt = `Generate a comprehensive assignment about "${title}" in ${subject} based on the description: "${description}".
+
+Create exactly ${questionCount} questions that test different levels of understanding. Include a mix of:
+- Multiple choice questions (60%)
+- True/false questions (20%) 
+- Short answer questions (20%)
+
+For each question, research and include current, real-world examples and up-to-date information from reliable educational sources.
+
+Return as JSON with this structure:
+{
+  "title": "Assignment title",
+  "subject": "Subject area", 
+  "description": "Brief description",
+  "instructions": "Clear instructions for students",
+  "estimatedTime": "Estimated completion time",
+  "totalPoints": "Total points possible",
+  "questions": [
+    {
+      "id": "unique_id",
+      "question": "Question text with real-world context",
+      "type": "multiple-choice|true-false|short-answer",
+      "options": ["option1", "option2", "option3", "option4"] (for multiple choice),
+      "correctAnswer": "correct answer or index",
+      "points": "point value",
+      "explanation": "Detailed explanation with sources",
+      "difficulty": "easy|medium|hard",
+      "source": "Educational source or real-world example"
+    }
+  ]
+}
+
+Make questions engaging, current, and relevant to real-world applications. Include diverse examples and scenarios.`;
+
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-pro",
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: "object",
+          properties: {
+            title: { type: "string" },
+            subject: { type: "string" },
+            description: { type: "string" },
+            instructions: { type: "string" },
+            estimatedTime: { type: "string" },
+            totalPoints: { type: "number" },
+            questions: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  id: { type: "string" },
+                  question: { type: "string" },
+                  type: { type: "string" },
+                  options: { 
+                    type: "array",
+                    items: { type: "string" }
+                  },
+                  correctAnswer: { type: ["string", "number"] },
+                  points: { type: "number" },
+                  explanation: { type: "string" },
+                  difficulty: { type: "string" },
+                  source: { type: "string" }
+                },
+                required: ["id", "question", "type", "points", "explanation", "difficulty"]
+              }
+            }
+          },
+          required: ["title", "subject", "description", "instructions", "estimatedTime", "totalPoints", "questions"]
+        }
+      },
+      contents: prompt,
+    });
+
+    const result = JSON.parse(response.text || "{}");
+    return result as GeneratedAssignment;
+  } catch (error) {
+    console.error("Error generating assignment:", error);
+    
+    // Fallback assignment
+    return {
+      title,
+      subject,
+      description,
+      instructions: `Complete this ${title} assignment to test your understanding of ${subject} concepts.`,
+      estimatedTime: "30 minutes",
+      totalPoints: 100,
+      questions: [
+        {
+          id: "q1",
+          question: `What is a key concept in ${title}?`,
+          type: "multiple-choice",
+          options: [
+            "Fundamental principle A",
+            "Basic concept B", 
+            "Core idea C",
+            "Primary element D"
+          ],
+          correctAnswer: 0,
+          points: 10,
+          explanation: `This question tests your understanding of fundamental concepts in ${subject}.`,
+          difficulty: "medium",
+          source: "Educational curriculum standards"
+        }
+      ]
+    };
+  }
+}

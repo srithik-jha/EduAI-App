@@ -13,14 +13,14 @@ import {
   insertGeneratedContentSchema,
   insertClassSchema
 } from "@shared/schema";
-import { generateParentResource, generateLearningResources, generateWellnessContent } from "./ai-service";
+import { generateParentResource, generateLearningResources, generateWellnessContent, generateArticle, generateAssignment } from "./ai-service";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication routes
   app.post("/api/auth/register", async (req, res) => {
     try {
       const userData = insertUserSchema.parse(req.body);
-      
+
       // Check if user already exists
       const existingUser = await storage.getUserByEmail(userData.email);
       if (existingUser) {
@@ -100,7 +100,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!user) {
         return res.status(404).json({ error: "User not found" });
       }
-      
+
       // Remove password from response
       const { password: _, ...userResponse } = user;
       res.json(userResponse);
@@ -114,7 +114,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/student/:id/dashboard", async (req, res) => {
     try {
       const studentId = parseInt(req.params.id);
-      
+
       const [learningPaths, assignments, achievements, recentActivities] = await Promise.all([
         storage.getLearningPathsByStudent(studentId),
         storage.getAssignmentsByStudent(studentId),
@@ -123,7 +123,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       ]);
 
       const latestWellness = await storage.getLatestWellnessCheckin(studentId);
-      
+
       res.json({
         learningPaths,
         assignments: assignments.filter(a => a.status === "pending"),
@@ -143,7 +143,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...req.body,
         studentId
       });
-      
+
       const checkin = await storage.createWellnessCheckin(checkinData);
       res.json(checkin);
     } catch (error) {
@@ -158,7 +158,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...req.body,
         studentId
       });
-      
+
       const activity = await storage.createActivity(activityData);
       res.json(activity);
     } catch (error) {
@@ -170,7 +170,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/teacher/:id/dashboard", async (req, res) => {
     try {
       const teacherId = parseInt(req.params.id);
-      
+
       const [classes, assignments] = await Promise.all([
         storage.getClassesByTeacher(teacherId),
         storage.getAssignmentsByTeacher(teacherId)
@@ -218,7 +218,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...req.body,
         teacherId
       });
-      
+
       const assignment = await storage.createAssignment(assignmentData);
       res.json(assignment);
     } catch (error) {
@@ -229,7 +229,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/ai/generate-content", async (req, res) => {
     try {
       const { type, subject, gradeLevel, topic, objectives, duration, teacherId } = req.body;
-      
+
       // Generate comprehensive educational content
       const generatedContent = {
         lesson: {
@@ -438,17 +438,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/ai/interaction", async (req, res) => {
     try {
       const { studentId, question } = req.body;
-      
+
       // Get intelligent AI response using OpenAI
       const response = await generateIntelligentAIResponse(question);
-      
+
       const interactionData = {
         studentId,
         question,
         response,
         subject: extractSubjectFromQuestion(question)
       };
-      
+
       const interaction = await storage.createAiInteraction(interactionData);
       res.json({ answer: response, interaction });
     } catch (error) {
@@ -513,12 +513,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   function generateBasicFallbackResponse(question: string): string {
     const lowerQuestion = question.toLowerCase();
-    
+
     // Greetings
     if (lowerQuestion.includes('hello') || lowerQuestion.includes('hi') || lowerQuestion.includes('hey')) {
       return "Hello! I'm your AI learning assistant. I can help you with math, science, English, history, and many other subjects. What would you like to explore today?";
     }
-    
+
     // Math topics
     if (lowerQuestion.includes('math') || lowerQuestion.includes('algebra') || lowerQuestion.includes('geometry') || lowerQuestion.includes('calculus')) {
       if (lowerQuestion.includes('equation')) {
@@ -529,7 +529,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       return "Math builds logical thinking skills! Whether you're working with numbers, patterns, or problem-solving, I can help break down concepts step by step. What specific math topic are you studying?";
     }
-    
+
     // Science topics
     if (lowerQuestion.includes('science') || lowerQuestion.includes('chemistry') || lowerQuestion.includes('physics') || lowerQuestion.includes('biology')) {
       if (lowerQuestion.includes('photosynthesis')) {
@@ -540,7 +540,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       return "Science helps us understand the natural world through observation and experimentation. Whether it's chemistry reactions, physics principles, or biological processes, I can explain concepts with real-world examples. What science topic are you curious about?";
     }
-    
+
     // English/Language Arts
     if (lowerQuestion.includes('english') || lowerQuestion.includes('writing') || lowerQuestion.includes('essay') || lowerQuestion.includes('grammar')) {
       if (lowerQuestion.includes('essay')) {
@@ -548,17 +548,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       return "Strong writing skills help you express ideas clearly and persuasively. Whether you're working on grammar, vocabulary, creative writing, or essay structure, I can provide guidance and examples. What writing challenge are you facing?";
     }
-    
+
     // History
     if (lowerQuestion.includes('history') || lowerQuestion.includes('war') || lowerQuestion.includes('ancient') || lowerQuestion.includes('revolution')) {
       return "History teaches us about past events, cultures, and civilizations to help us understand the present. Every historical event has causes, effects, and lasting impacts on society. What historical period or event would you like to explore?";
     }
-    
+
     // Study skills
     if (lowerQuestion.includes('study') || lowerQuestion.includes('homework') || lowerQuestion.includes('test') || lowerQuestion.includes('exam')) {
       return "Effective studying involves active learning: summarize key points, create flashcards, practice problems, and teach concepts to someone else. Break large topics into smaller chunks and review regularly rather than cramming. What subject are you preparing for?";
     }
-    
+
     // Default response with more specific guidance
     return "I'm here to help you learn! I can assist with:\n\n📚 Math (equations, fractions, geometry, algebra)\n🔬 Science (physics, chemistry, biology)\n✍️ English (writing, grammar, essays)\n📜 History (events, civilizations, causes & effects)\n📖 Study skills (homework strategies, test prep)\n\nWhat specific topic or question can I help you with today?";
   }
@@ -570,7 +570,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!userId) {
         return res.status(401).json({ error: "Not authenticated" });
       }
-      
+
       const checkins = await storage.getWellnessCheckinsByStudent(userId);
       res.json(checkins);
     } catch (error) {
@@ -585,7 +585,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!userId) {
         return res.status(401).json({ error: "Not authenticated" });
       }
-      
+
       const { mood, stressLevel, energyLevel, notes } = req.body;
       const checkinData = { 
         studentId: userId,
@@ -594,7 +594,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         energyLevel,
         notes 
       };
-      
+
       const checkin = await storage.createWellnessCheckin(checkinData);
       res.json(checkin);
     } catch (error) {
@@ -646,19 +646,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const studentId = parseInt(req.params.id);
       const checkins = await storage.getWellnessCheckinsByStudent(studentId);
       const latestCheckin = await storage.getLatestWellnessCheckin(studentId);
-      
+
       // Calculate weekly stats
       const thisWeek = new Date();
       thisWeek.setDate(thisWeek.getDate() - 7);
       const weeklyCheckins = checkins.filter(c => c.checkinDate && new Date(c.checkinDate) >= thisWeek);
-      
+
       // Calculate mood trend
       const moodValues = weeklyCheckins.map(c => {
         const moodMap = { sad: 1, stressed: 2, okay: 3, good: 4, great: 5 };
         return moodMap[c.mood as keyof typeof moodMap] || 3;
       });
       const avgMood = moodValues.length > 0 ? moodValues.reduce((a, b) => a + b, 0) / moodValues.length : 3;
-      
+
       // Calculate stress level
       const avgStress = weeklyCheckins.length > 0 
         ? weeklyCheckins.reduce((sum, c) => sum + (c.stressLevel || 0), 0) / weeklyCheckins.length 
@@ -685,13 +685,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const studentId = parseInt(req.params.id);
       const classes = await storage.getClassesByStudent(studentId);
-      
+
       const classesWithDetails = await Promise.all(
         classes.map(async (classItem) => {
           const assignments = await storage.getAssignmentsByClass(classItem.id);
           const students = await storage.getStudentsByClass(classItem.id);
           const teacher = await storage.getUser(classItem.teacherId);
-          
+
           return {
             ...classItem,
             teacher: teacher ? `${teacher.firstName} ${teacher.lastName}` : 'Unknown Teacher',
@@ -701,7 +701,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           };
         })
       );
-      
+
       res.json(classesWithDetails);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch student classes" });
@@ -713,7 +713,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const studentId = parseInt(req.params.id);
       const classes = await storage.getClassesByStudent(studentId);
-      
+
       const allAnnouncements = [];
       for (const classItem of classes) {
         const announcements = await storage.getMessagesByClass(classItem.id);
@@ -726,14 +726,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }));
         allAnnouncements.push(...classAnnouncements);
       }
-      
+
       // Sort by most recent first
       allAnnouncements.sort((a, b) => {
         const dateA = a.sentAt ? new Date(a.sentAt).getTime() : 0;
         const dateB = b.sentAt ? new Date(b.sentAt).getTime() : 0;
         return dateB - dateA;
       });
-      
+
       res.json(allAnnouncements.slice(0, 10)); // Return latest 10 announcements
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch announcements" });
@@ -773,7 +773,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...req.body,
         classCode
       });
-      
+
       const newClass = await storage.createClass(classData);
       res.json(newClass);
     } catch (error) {
@@ -785,7 +785,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/class/enroll", async (req, res) => {
     try {
       const { classCode, studentId } = req.body;
-      
+
       // Find class by code
       const classData = await storage.getClassByCode(classCode);
       if (!classData) {
@@ -815,13 +815,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/announcements", async (req, res) => {
     try {
       const { classId, senderId, content, title } = req.body;
-      
+
       const announcement = await storage.createAnnouncement(
         classId, 
         senderId, 
         `${title ? title + ': ' : ''}${content}`
       );
-      
+
       res.json(announcement);
     } catch (error) {
       console.error("Announcement creation error:", error);
@@ -854,11 +854,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/teacher/:teacherId/ai-interactions", async (req, res) => {
     try {
       const teacherId = parseInt(req.params.teacherId);
-      
+
       // Get all students for this teacher's classes
       const classes = await storage.getClassesByTeacher(teacherId);
       const allInteractions = [];
-      
+
       for (const classItem of classes) {
         const students = await storage.getStudentsByClass(classItem.id);
         for (const student of students) {
@@ -871,14 +871,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
           allInteractions.push(...studentInteractions);
         }
       }
-      
+
       // Sort by most recent first
       allInteractions.sort((a, b) => {
         const dateA = a.createdAt ? new Date(a.createdAt.toString()).getTime() : 0;
         const dateB = b.createdAt ? new Date(b.createdAt.toString()).getTime() : 0;
         return dateB - dateA;
       });
-      
+
       res.json(allInteractions);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch AI interactions" });
@@ -888,24 +888,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/parent/:parentId/student-ai-interactions", async (req, res) => {
     try {
       const parentId = parseInt(req.params.parentId);
-      
+
       // For demo, assume parent has access to student with ID 1
       const studentId = 1;
       const student = await storage.getUser(studentId);
       const interactions = await storage.getAiInteractionsByStudent(studentId);
-      
+
       const studentInteractions = interactions.map(interaction => ({
         ...interaction,
         studentName: `${student?.firstName} ${student?.lastName}`
       }));
-      
+
       // Sort by most recent first
       studentInteractions.sort((a, b) => {
         const dateA = a.createdAt ? new Date(a.createdAt.toString()).getTime() : 0;
         const dateB = b.createdAt ? new Date(b.createdAt.toString()).getTime() : 0;
         return dateB - dateA;
       });
-      
+
       res.json(studentInteractions);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch student AI interactions" });
@@ -916,10 +916,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/parent/:id/dashboard", async (req, res) => {
     try {
       const parentId = parseInt(req.params.id);
-      
+
       // For demo, assume parent has access to student with ID 1
       const studentId = 1;
-      
+
       const [student, learningPaths, assignments, achievements, recentActivities] = await Promise.all([
         storage.getUser(studentId),
         storage.getLearningPathsByStudent(studentId),
@@ -981,7 +981,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/games/hangman/check", async (req, res) => {
     try {
       const { word, guess, category } = req.body;
-      
+
       // Mock hangman logic
       const isCorrect = word.toLowerCase().includes(guess.toLowerCase());
       const result = {
@@ -990,7 +990,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         remaining: isCorrect ? 6 : 5,
         completed: false
       };
-      
+
       res.json(result);
     } catch (error) {
       res.status(400).json({ message: "Failed to process guess" });
@@ -1000,19 +1000,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/games/words/:category", async (req, res) => {
     try {
       const category = req.params.category;
-      
+
       const wordCategories = {
         science: ["mitochondria", "chloroplast", "nucleus", "ribosome", "cytoplasm"],
         math: ["polynomial", "quadratic", "derivative", "integral", "function"],
         history: ["revolution", "democracy", "constitution", "civilization", "empire"]
       };
-      
+
       const words = wordCategories[category as keyof typeof wordCategories] || [];
       const randomWord = words[Math.floor(Math.random() * words.length)];
-      
+
       res.json({ word: randomWord, hint: `A ${category} term` });
     } catch (error) {
       res.status(400).json({ message: "Failed to get word" });
+    }
+  });
+
+  // AI assignment generation endpoint
+  app.post("/api/ai/generate-assignment", async (req, res) => {
+    try {
+      const { description } = req.body;
+      if (!description) {
+        return res.status(400).json({ error: "Description is required" });
+      }
+      const assignment = await generateAssignment(description);
+      res.json(assignment);
+    } catch (error) {
+      console.error("Assignment generation error:", error);
+      res.status(500).json({ error: "Failed to generate assignment" });
     }
   });
 

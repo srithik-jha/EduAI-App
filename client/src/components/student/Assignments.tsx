@@ -2,17 +2,60 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { type Assignment } from "@shared/schema";
-import { Clock, FileText } from "lucide-react";
+import { Clock, FileText, Brain, Loader2 } from "lucide-react";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
 interface AssignmentsProps {
   assignments: Assignment[];
 }
 
 export default function Assignments({ assignments }: AssignmentsProps) {
-  const startAssignment = (assignmentId: number, title: string) => {
-    console.log("Starting assignment:", title);
-    // TODO: Navigate to assignment page or open assignment modal
-    // For now, just log the action
+  const [generatingAssignment, setGeneratingAssignment] = useState<number | null>(null);
+  const { toast } = useToast();
+
+  const generateAssignmentMutation = useMutation({
+    mutationFn: async (data: { assignmentId: number; title: string; subject: string; description: string }) => {
+      return await apiRequest("POST", "/api/ai/generate-assignment", data);
+    },
+    onSuccess: (data, variables) => {
+      toast({
+        title: "Assignment Generated!",
+        description: `Your ${variables.title} assignment is ready with ${data.questions?.length || 0} questions.`
+      });
+      setGeneratingAssignment(null);
+      // TODO: Navigate to the generated assignment page
+      console.log("Generated assignment:", data);
+    },
+    onError: (error) => {
+      toast({
+        title: "Generation Failed",
+        description: "Could not generate assignment. Please try again.",
+        variant: "destructive"
+      });
+      setGeneratingAssignment(null);
+    }
+  });
+
+  const startAssignment = async (assignmentId: number, title: string, subject?: string, description?: string) => {
+    setGeneratingAssignment(assignmentId);
+    
+    // Use the assignment data or fallback to mock data
+    const assignmentData = {
+      assignmentId,
+      title,
+      subject: subject || "Mathematics",
+      description: description || "Practice problems to test your understanding"
+    };
+
+    toast({
+      title: "Generating Assignment...",
+      description: "AI is creating personalized questions for you."
+    });
+
+    generateAssignmentMutation.mutate(assignmentData);
   };
 
   const formatDueDate = (date: Date) => {
@@ -74,9 +117,24 @@ export default function Assignments({ assignments }: AssignmentsProps) {
                     size="sm" 
                     variant="ghost" 
                     className="text-xs text-edu-blue hover:underline p-0"
-                    onClick={() => startAssignment(assignment.id, assignment.title)}
+                    onClick={() => startAssignment(assignment.id, assignment.title, assignment.subject, assignment.description)}
+                    disabled={generatingAssignment === assignment.id}
                   >
-                    {assignment.status === "pending" ? "Start Now" : "Continue"}
+                    {generatingAssignment === assignment.id ? (
+                      <>
+                        <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                        Generating...
+                      </>
+                    ) : (
+                      <>
+                        {assignment.status === "pending" ? (
+                          <>
+                            <Brain className="w-3 h-3 mr-1" />
+                            Start Now
+                          </>
+                        ) : "Continue"}
+                      </>
+                    )}
                   </Button>
                 </div>
               </div>
@@ -97,9 +155,20 @@ export default function Assignments({ assignments }: AssignmentsProps) {
                     size="sm" 
                     variant="ghost" 
                     className="text-xs text-edu-blue hover:underline p-0"
-                    onClick={() => startAssignment(1, "Math Homework #5")}
+                    onClick={() => startAssignment(1, "Math Homework #5", "Mathematics", "Linear Equations")}
+                    disabled={generatingAssignment === 1}
                   >
-                    Start Now
+                    {generatingAssignment === 1 ? (
+                      <>
+                        <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                        Generating...
+                      </>
+                    ) : (
+                      <>
+                        <Brain className="w-3 h-3 mr-1" />
+                        Start Now
+                      </>
+                    )}
                   </Button>
                 </div>
               </div>
@@ -117,12 +186,17 @@ export default function Assignments({ assignments }: AssignmentsProps) {
                     size="sm" 
                     variant="ghost" 
                     className="text-xs text-edu-blue hover:underline p-0"
-                    onClick={() => {
-                      console.log("Continuing Science Lab Report");
-                      // Navigate to assignment
-                    }}
+                    onClick={() => startAssignment(2, "Science Lab Report", "Biology", "Cell Structure")}
+                    disabled={generatingAssignment === 2}
                   >
-                    Continue
+                    {generatingAssignment === 2 ? (
+                      <>
+                        <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                        Generating...
+                      </>
+                    ) : (
+                      "Continue"
+                    )}
                   </Button>
                 </div>
               </div>

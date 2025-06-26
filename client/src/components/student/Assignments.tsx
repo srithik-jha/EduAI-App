@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import AssignmentViewer from "./AssignmentViewer";
 
 interface AssignmentsProps {
   assignments: Assignment[];
@@ -14,6 +15,8 @@ interface AssignmentsProps {
 
 export default function Assignments({ assignments }: AssignmentsProps) {
   const [generatingAssignment, setGeneratingAssignment] = useState<number | null>(null);
+  const [generatedAssignment, setGeneratedAssignment] = useState<any>(null);
+  const [showAssignmentViewer, setShowAssignmentViewer] = useState(false);
   const { toast } = useToast();
 
   const generateAssignmentMutation = useMutation({
@@ -26,7 +29,8 @@ export default function Assignments({ assignments }: AssignmentsProps) {
         description: `Your ${variables.title} assignment is ready with ${data.questions?.length || 0} questions.`
       });
       setGeneratingAssignment(null);
-      // TODO: Navigate to the generated assignment page
+      setGeneratedAssignment(data);
+      setShowAssignmentViewer(true);
       console.log("Generated assignment:", data);
     },
     onError: (error) => {
@@ -81,6 +85,21 @@ export default function Assignments({ assignments }: AssignmentsProps) {
     if (diffDays <= 3) return "yellow";
     return "green";
   };
+
+  const handleBackToAssignments = () => {
+    setShowAssignmentViewer(false);
+    setGeneratedAssignment(null);
+  };
+
+  // Show assignment viewer if we have a generated assignment
+  if (showAssignmentViewer && generatedAssignment) {
+    return (
+      <AssignmentViewer 
+        assignment={generatedAssignment} 
+        onBack={handleBackToAssignments}
+      />
+    );
+  }
 
   return (
     <Card className="edu-card">

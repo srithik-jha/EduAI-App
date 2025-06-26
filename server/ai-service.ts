@@ -335,16 +335,25 @@ Make questions engaging, current, and relevant to real-world applications. Inclu
   } catch (error) {
     console.error("Error generating assignment:", error);
     
-    // Fallback assignment with multiple questions
+    // Fallback assignment with multiple questions (minimum 10)
     const fallbackQuestions = [];
-    const questionCount = 8;
+    const minQuestionCount = Math.max(questionCount, 10);
     
-    for (let i = 0; i < questionCount; i++) {
-      if (i < 5) {
-        // Multiple choice questions
+    for (let i = 0; i < minQuestionCount; i++) {
+      if (i < 6) {
+        // Multiple choice questions (60%)
+        const mcQuestions = [
+          `Which of the following best describes a key concept in ${title}?`,
+          `What is the primary application of ${title} in ${subject}?`,
+          `Which strategy is most effective when working with ${title}?`,
+          `How does ${title} relate to other concepts in ${subject}?`,
+          `What is the main benefit of understanding ${title}?`,
+          `Which example best demonstrates ${title} principles?`
+        ];
+        
         fallbackQuestions.push({
           id: `q${i + 1}`,
-          question: `Which of the following best describes a key concept in ${title}?`,
+          question: mcQuestions[i] || `Which statement about ${title} is most accurate?`,
           type: "multiple-choice",
           options: [
             `The fundamental principle underlying ${subject}`,
@@ -358,11 +367,16 @@ Make questions engaging, current, and relevant to real-world applications. Inclu
           difficulty: i < 2 ? "easy" : i < 4 ? "medium" : "hard",
           source: "Educational curriculum standards"
         });
-      } else if (i < 7) {
-        // True/false questions
+      } else if (i < 8) {
+        // True/false questions (20%)
+        const tfQuestions = [
+          `${title} concepts can be applied to solve real-world problems.`,
+          `Understanding ${title} is essential for mastering ${subject}.`
+        ];
+        
         fallbackQuestions.push({
           id: `q${i + 1}`,
-          question: `${title} concepts can be applied to solve real-world problems.`,
+          question: tfQuestions[(i - 6) % tfQuestions.length],
           type: "true-false",
           options: ["True", "False"],
           correctAnswer: 0,
@@ -372,10 +386,17 @@ Make questions engaging, current, and relevant to real-world applications. Inclu
           source: "Educational curriculum standards"
         });
       } else {
-        // Short answer questions
+        // Short answer questions (20%)
+        const saQuestions = [
+          `Explain how you would apply ${title} concepts to solve a problem in your daily life. Provide a specific example.`,
+          `Describe the connection between ${title} and other topics you've studied in ${subject}.`,
+          `What challenges might you face when learning ${title}, and how would you overcome them?`,
+          `Create a real-world scenario where ${title} knowledge would be essential.`
+        ];
+        
         fallbackQuestions.push({
           id: `q${i + 1}`,
-          question: `Explain how you would apply ${title} concepts to solve a problem in your daily life. Provide a specific example.`,
+          question: saQuestions[(i - 8) % saQuestions.length],
           type: "short-answer",
           correctAnswer: `Students should provide a clear example showing understanding of ${title} concepts applied to real situations.`,
           points: 15,

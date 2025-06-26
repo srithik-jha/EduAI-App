@@ -1020,94 +1020,109 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/ai/generate-assignment", async (req, res) => {
     try {
       const { title, subject, description, assignmentId } = req.body;
-      
+
       if (!title || !subject || !description) {
         return res.status(400).json({ error: "Title, subject, and description are required" });
       }
 
       console.log("Generating assignment for:", { title, subject, description });
-      
+
       let assignment;
       try {
-        assignment = await generateAssignment(title, subject, description, 8);
+        const assignment = await generateAssignment(title, subject, description, 10);
       } catch (error) {
         console.log("AI generation failed, using fallback:", error.message);
         assignment = null;
       }
-      
+
       console.log("Generated assignment with", assignment?.questions?.length || 0, "questions");
-      
+
       // Always provide a valid fallback assignment if AI generation fails or returns invalid data
       if (!assignment || !assignment.questions || assignment.questions.length === 0) {
         console.log("Creating fallback assignment");
+        const fallbackQuestions = [];
+
+        // Generate at least 10 questions
+        for (let i = 0; i < 10; i++) {
+          if (i < 6) {
+            // Multiple choice questions (60%)
+            const mcQuestions = [
+              `What is the main concept behind ${title}?`,
+              `Which principle best describes ${title} in ${subject}?`,
+              `How does ${title} apply to real-world situations?`,
+              `What is the primary goal when learning ${title}?`,
+              `Which approach is most effective for ${title} problems?`,
+              `What makes ${title} important in ${subject}?`
+            ];
+
+            fallbackQuestions.push({
+              id: `q${i + 1}`,
+              question: mcQuestions[i],
+              type: "multiple-choice",
+              options: [
+                `The fundamental principle of ${subject}`,
+                `A secondary concept in ${subject}`,
+                `An advanced application requiring expertise`,
+                `A basic definition with limited scope`
+              ],
+              correctAnswer: 0,
+              points: 10,
+              explanation: `This question tests your understanding of core concepts in ${subject}.`,
+              difficulty: i < 2 ? "easy" : i < 4 ? "medium" : "hard",
+              source: "Educational standards"
+            });
+          } else if (i < 8) {
+            // True/false questions (20%)
+            const tfQuestions = [
+              `${title} concepts are important for understanding ${subject}.`,
+              `Students can apply ${title} knowledge to solve practical problems.`
+            ];
+
+            fallbackQuestions.push({
+              id: `q${i + 1}`,
+              question: tfQuestions[i - 6],
+              type: "true-false",
+              options: ["True", "False"],
+              correctAnswer: 0,
+              points: 5,
+              explanation: `${title} forms a foundation for ${subject} understanding.`,
+              difficulty: "easy",
+              source: "Educational standards"
+            });
+          } else {
+            // Short answer questions (20%)
+            const saQuestions = [
+              `Explain how you would apply ${title} concepts to solve a real-world problem.`,
+              `Describe a situation where ${title} knowledge would be essential.`
+            ];
+
+            fallbackQuestions.push({
+              id: `q${i + 1}`,
+              question: saQuestions[i - 8],
+              type: "short-answer",
+              correctAnswer: `Students should demonstrate understanding of ${title} by providing practical examples and clear explanations.`,
+              points: 15,
+              explanation: `This question assesses your ability to apply ${title} concepts to real situations.`,
+              difficulty: "medium",
+              source: "Educational standards"
+            });
+          }
+        }
+
         const fallbackAssignment = {
           title,
           subject,
           description,
           instructions: `Complete this ${title} assignment to demonstrate your understanding of ${subject} concepts. Read each question carefully and provide thoughtful answers.`,
-          estimatedTime: "30-45 minutes",
-          totalPoints: 100,
-          questions: [
-            {
-              id: "q1",
-              question: `Which statement best describes the key concept behind ${title}?`,
-              type: "multiple-choice",
-              options: [
-                `The fundamental principle underlying ${subject} concepts`,
-                `A basic application requiring memorization only`,
-                `An advanced technique for experts only`,
-                `A supporting concept with limited applications`
-              ],
-              correctAnswer: 0,
-              points: 25,
-              explanation: `This question tests your understanding of core concepts in ${subject}. The fundamental principles form the foundation for all other learning.`,
-              difficulty: "medium",
-              source: "Educational curriculum standards"
-            },
-            {
-              id: "q2",
-              question: `True or False: ${title} concepts can be applied to solve real-world problems.`,
-              type: "true-false",
-              options: ["True", "False"],
-              correctAnswer: 0,
-              points: 15,
-              explanation: `This is true because ${title} is designed to help students connect theoretical knowledge to practical applications in everyday situations.`,
-              difficulty: "easy",
-              source: "Educational curriculum standards"
-            },
-            {
-              id: "q3",
-              question: `Explain how you would apply ${title} concepts to solve a problem in your daily life. Provide a specific example and describe your approach step by step.`,
-              type: "short-answer",
-              correctAnswer: `Students should provide a clear, specific example showing understanding of ${title} concepts applied to real situations, with logical step-by-step reasoning.`,
-              points: 30,
-              explanation: `This question assesses your ability to connect ${title} concepts to real-world applications and think critically about problem-solving approaches.`,
-              difficulty: "medium",
-              source: "Educational curriculum standards"
-            },
-            {
-              id: "q4",
-              question: `Which strategy is most effective when working with ${title} problems?`,
-              type: "multiple-choice",
-              options: [
-                "Breaking down complex problems into smaller, manageable parts",
-                "Memorizing formulas without understanding underlying principles",
-                "Skipping difficult sections to save time",
-                "Working without a systematic plan or approach"
-              ],
-              correctAnswer: 0,
-              points: 30,
-              explanation: "Breaking down complex problems into smaller parts is a proven problem-solving strategy that helps students understand each component and build towards a complete solution systematically.",
-              difficulty: "hard",
-              source: "Educational curriculum standards"
-            }
-          ]
+          estimatedTime: "45-60 minutes",
+          totalPoints: fallbackQuestions.reduce((sum, q) => sum + q.points, 0),
+          questions: fallbackQuestions
         };
-        
+
         console.log("Sending fallback assignment with", fallbackAssignment.questions.length, "questions");
         return res.json(fallbackAssignment);
       }
-      
+
       console.log("Sending AI-generated assignment with", assignment.questions.length, "questions");
       res.json(assignment);
     } catch (error) {

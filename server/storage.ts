@@ -98,6 +98,17 @@ export interface IStorage {
   getLessonContent(pathId: number, topic: string): Promise<LessonContent | undefined>;
   createLessonContent(content: InsertLessonContent): Promise<LessonContent>;
   getTopicSpecificLessons(subject: string, topic: string): Promise<LessonContent[]>;
+  
+  // Achievement System
+  getAchievementsByUser(userId: number): Promise<Achievement[]>;
+  createAchievement(achievement: InsertAchievement): Promise<Achievement>;
+  unlockAchievement(userId: number, achievementId: number): Promise<Achievement>;
+  updateAchievementProgress(userId: number, achievementId: number, progress: number): Promise<Achievement>;
+  
+  // Collaborative Rewards
+  getCollaborativeRewards(): Promise<any[]>;
+  joinCollaborativeReward(userId: number, rewardId: number): Promise<any>;
+  createCollaborativeReward(reward: any): Promise<any>;
 }
 
 export class MemStorage implements IStorage {
@@ -117,6 +128,8 @@ export class MemStorage implements IStorage {
   private userInventories: Map<number, UserInventory> = new Map();
   private userAvatars: Map<number, UserAvatar> = new Map();
   private lessonContents: Map<number, LessonContent> = new Map();
+  private collaborativeRewards: Map<number, any> = new Map();
+  private userRewardParticipations: Map<number, any> = new Map();
 
   private currentUserId = 1;
   private currentLearningPathId = 1;
@@ -134,6 +147,7 @@ export class MemStorage implements IStorage {
   private currentUserInventoryId = 1;
   private currentUserAvatarId = 1;
   private currentLessonContentId = 1;
+  private currentCollaborativeRewardId = 1;
 
   constructor() {
     this.initializeData();

@@ -179,7 +179,7 @@ export default function EnhancedItemShop() {
   });
 
   const purchaseItem = useMutation({
-    mutationFn: (itemId: number) => apiRequest("/api/shop/purchase", "POST", { itemId }),
+    mutationFn: (itemId: number) => apiRequest("POST", "/api/shop/purchase", { itemId }),
     onMutate: (itemId) => {
       setPurchasingItems(prev => new Set(prev).add(itemId));
     },

@@ -525,7 +525,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return "Equations are mathematical statements that show two expressions are equal. For example, 2x + 5 = 13. To solve this, we subtract 5 from both sides (2x = 8), then divide by 2 (x = 4). What specific type of equation are you working with?";
       }
       if (lowerQuestion.includes('fraction')) {
-        return "Fractions represent parts of a whole. The top number (numerator) tells us how many parts we have, and the bottom number (denominator) tells us how many parts make up the whole. For example, 3/4 means 3 out of 4 equal parts. What would you like to know about fractions?";
+        return "Fractions represent parts of a whole. The top number (numerator) tells us how many parts we have, and the bottom number (denominator) tells us how many parts we have, and the bottom number (denominator) tells us how many parts make up the whole. For example, 3/4 means 3 out of 4 equal parts. What would you like to know about fractions?";
       }
       return "Math builds logical thinking skills! Whether you're working with numbers, patterns, or problem-solving, I can help break down concepts step by step. What specific math topic are you studying?";
     }
@@ -810,6 +810,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Announcements and notifications
   app.post("/api/announcements", async (req, res) => {
     try {
+```text
       const { classId, senderId, content, title } = req.body;
 
       const announcement = await storage.createAnnouncement(
@@ -1125,6 +1126,113 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Assignment generation route error:", error);
       res.status(500).json({ error: "Failed to generate assignment" });
     }
+  });
+
+  // Test endpoint
+  app.get("/api/test", (req, res) => {
+    res.json({ message: "API is working!" });
+  });
+
+  // User currency endpoint
+  app.get("/api/users/currency", (req, res) => {
+    // Mock currency data for demo
+    res.json({
+      eduCoins: 250,
+      gems: 15,
+      hearts: 5,
+      level: 7,
+      streak: 12
+    });
+  });
+
+  // Shop items endpoint
+  app.get("/api/shop/items", (req, res) => {
+    const { category } = req.query;
+
+    // Mock shop items data
+    const allItems = [
+      {
+        id: 1,
+        name: "Study Hat",
+        description: "A magical hat that boosts focus during study sessions",
+        price: 100,
+        currency: "eduCoins",
+        category: "avatar",
+        itemData: { type: "hat", duration: 2 }
+      },
+      {
+        id: 2,
+        name: "XP Multiplier",
+        description: "Double your XP gains for the next hour",
+        price: 150,
+        currency: "eduCoins",
+        category: "booster",
+        itemData: { type: "xp_multiplier", multiplier: 2, duration: 1 }
+      },
+      {
+        id: 3,
+        name: "Heart Refill",
+        description: "Instantly restore all your hearts",
+        price: 5,
+        currency: "gems",
+        category: "booster",
+        itemData: { type: "heart_refill", uses: 1 }
+      },
+      {
+        id: 4,
+        name: "Ocean Theme",
+        description: "Transform your study environment with calming ocean sounds",
+        price: 200,
+        currency: "eduCoins",
+        category: "theme",
+        itemData: { type: "background" }
+      },
+      {
+        id: 5,
+        name: "Mindfulness Badge",
+        description: "Show off your commitment to wellness",
+        price: 50,
+        currency: "eduCoins",
+        category: "wellness",
+        itemData: { type: "badge" }
+      },
+      {
+        id: 6,
+        name: "Study Cape",
+        description: "A cape that shows your dedication to learning",
+        price: 10,
+        currency: "gems",
+        category: "avatar",
+        itemData: { type: "cape" }
+      }
+    ];
+
+    const filteredItems = category ? allItems.filter(item => item.category === category) : allItems;
+    res.json(filteredItems);
+  });
+
+  // User inventory endpoint
+  app.get("/api/users/inventory", (req, res) => {
+    // Mock inventory data - items the user already owns
+    res.json([
+      { shopItemId: 1, purchaseDate: new Date().toISOString() }
+    ]);
+  });
+
+  // Shop purchase endpoint
+  app.post("/api/shop/purchase", (req, res) => {
+    const { itemId } = req.body;
+
+    if (!itemId) {
+      return res.status(400).json({ error: "Item ID is required" });
+    }
+
+    // Mock successful purchase
+    res.json({ 
+      success: true, 
+      message: "Item purchased successfully",
+      itemId 
+    });
   });
 
   const httpServer = createServer(app);

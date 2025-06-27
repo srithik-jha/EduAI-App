@@ -525,18 +525,36 @@ export default function WellnessSection() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  <div className="p-3 border rounded-lg">
-                    <h5 className="font-medium text-slate-800">Sleep Hygiene Guide</h5>
-                    <p className="text-sm text-slate-600">Tips for better sleep and academic performance</p>
-                  </div>
-                  <div className="p-3 border rounded-lg">
-                    <h5 className="font-medium text-slate-800">Study Break Ideas</h5>
-                    <p className="text-sm text-slate-600">Effective ways to recharge during study sessions</p>
-                  </div>
-                  <div className="p-3 border rounded-lg">
-                    <h5 className="font-medium text-slate-800">Mindfulness for Students</h5>
-                    <p className="text-sm text-slate-600">Introduction to mindfulness practices</p>
-                  </div>
+                  <Button
+                    variant="ghost"
+                    className="w-full p-3 border rounded-lg hover:bg-slate-50 justify-start h-auto"
+                    onClick={() => setArticleDialog({isOpen: true, topic: "Sleep Hygiene and Recovery for Academic Success"})}
+                  >
+                    <div className="text-left">
+                      <h5 className="font-medium text-slate-800">Sleep Hygiene Guide</h5>
+                      <p className="text-sm text-slate-600">Tips for better sleep and academic performance</p>
+                    </div>
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="w-full p-3 border rounded-lg hover:bg-slate-50 justify-start h-auto"
+                    onClick={() => setArticleDialog({isOpen: true, topic: "Effective Study Break Strategies for Better Learning"})}
+                  >
+                    <div className="text-left">
+                      <h5 className="font-medium text-slate-800">Study Break Ideas</h5>
+                      <p className="text-sm text-slate-600">Effective ways to recharge during study sessions</p>
+                    </div>
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="w-full p-3 border rounded-lg hover:bg-slate-50 justify-start h-auto"
+                    onClick={() => setArticleDialog({isOpen: true, topic: "Mindfulness and Meditation Practices for Students"})}
+                  >
+                    <div className="text-left">
+                      <h5 className="font-medium text-slate-800">Mindfulness for Students</h5>
+                      <p className="text-sm text-slate-600">Introduction to mindfulness practices</p>
+                    </div>
+                  </Button>
                 </div>
               </CardContent>
             </Card>

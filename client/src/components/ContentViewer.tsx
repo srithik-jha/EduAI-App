@@ -139,6 +139,12 @@ export default function ContentViewer({ content, isOpen, onClose }: ContentViewe
     setShowResults(true);
   };
 
+  const handlePrevious = () => {
+    if (currentStep > 0) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
   const calculateScore = () => {
     if (content.type !== 'quiz' || !questions) return;
 

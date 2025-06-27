@@ -28,64 +28,64 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   getUsersByRole(role: string): Promise<User[]>;
   updateLastLogin(id: number): Promise<void>;
-  
+
   // Learning Paths
   getLearningPathsByStudent(studentId: number): Promise<LearningPath[]>;
   createLearningPath(path: InsertLearningPath): Promise<LearningPath>;
   updateLearningPathProgress(id: number, progress: number): Promise<LearningPath>;
-  
+
   // Assignments
   getAssignmentsByStudent(studentId: number): Promise<Assignment[]>;
   getAssignmentsByTeacher(teacherId: number): Promise<Assignment[]>;
   getAssignmentsByClass(classId: number): Promise<Assignment[]>;
   createAssignment(assignment: InsertAssignment): Promise<Assignment>;
   updateAssignmentGrade(id: number, grade: number, feedback?: string): Promise<Assignment>;
-  
+
   // Achievements
   getAchievementsByStudent(studentId: number): Promise<Achievement[]>;
   createAchievement(achievement: InsertAchievement): Promise<Achievement>;
-  
+
   // Wellness
   getWellnessCheckinsByStudent(studentId: number): Promise<WellnessCheckin[]>;
   createWellnessCheckin(checkin: InsertWellnessCheckin): Promise<WellnessCheckin>;
   getLatestWellnessCheckin(studentId: number): Promise<WellnessCheckin | undefined>;
-  
+
   // Classes
   getClassesByTeacher(teacherId: number): Promise<Class[]>;
   getClassesByStudent(studentId: number): Promise<Class[]>;
   createClass(classData: InsertClass): Promise<Class>;
   addStudentToClass(classId: number, studentId: number): Promise<Class>;
-  
+
   // Activities
   getActivitiesByStudent(studentId: number, limit?: number): Promise<Activity[]>;
   createActivity(activity: InsertActivity): Promise<Activity>;
-  
+
   // Messages
   getMessagesByUser(userId: number): Promise<Message[]>;
   getMessagesByClass(classId: number): Promise<Message[]>;
   createMessage(message: InsertMessage): Promise<Message>;
   createAnnouncement(classId: number, senderId: number, content: string): Promise<Message>;
   markMessageAsRead(messageId: number): Promise<Message>;
-  
+
   // AI Interactions
   getAiInteractionsByStudent(studentId: number): Promise<AiInteraction[]>;
   createAiInteraction(interaction: InsertAiInteraction): Promise<AiInteraction>;
-  
+
   // Generated Content
   getGeneratedContentByTeacher(teacherId: number): Promise<GeneratedContent[]>;
   createGeneratedContent(content: InsertGeneratedContent): Promise<GeneratedContent>;
-  
+
   // Class Enrollments
   enrollStudentInClass(classId: number, studentId: number): Promise<ClassEnrollment>;
   getStudentsByClass(classId: number): Promise<User[]>;
   getClassByCode(classCode: string): Promise<Class | undefined>;
-  
+
   // Gamification
   getUserCurrency(userId: number): Promise<UserCurrency | undefined>;
   updateUserCurrency(userId: number, updates: Partial<UserCurrency>): Promise<UserCurrency>;
   awardEduCoins(userId: number, amount: number, source: string): Promise<UserCurrency>;
   spendCurrency(userId: number, amount: number, currency: 'eduCoins' | 'gems'): Promise<UserCurrency>;
-  
+
   // Shop & Inventory
   getShopItems(category?: string): Promise<ShopItem[]>;
   getShopItemById(itemId: number): Promise<ShopItem | undefined>;
@@ -93,12 +93,12 @@ export interface IStorage {
   purchaseItem(userId: number, shopItemId: number, currency: string, price: number): Promise<UserInventory>;
   getUserAvatar(userId: number): Promise<UserAvatar | undefined>;
   updateUserAvatar(userId: number, avatarData: any): Promise<UserAvatar>;
-  
+
   // Enhanced Lessons
   getLessonContent(pathId: number, topic: string): Promise<LessonContent | undefined>;
   createLessonContent(content: InsertLessonContent): Promise<LessonContent>;
   getTopicSpecificLessons(subject: string, topic: string): Promise<LessonContent[]>;
-  
+
 
 }
 
@@ -458,7 +458,7 @@ export class MemStorage implements IStorage {
         isActive: true,
         createdAt: new Date()
       },
-      
+
       // Learning Boosters
       {
         id: this.currentShopItemId++,
@@ -493,7 +493,7 @@ export class MemStorage implements IStorage {
         isActive: true,
         createdAt: new Date()
       },
-      
+
       // Themed Study Packs
       {
         id: this.currentShopItemId++,
@@ -528,7 +528,7 @@ export class MemStorage implements IStorage {
         isActive: true,
         createdAt: new Date()
       },
-      
+
       // Wellness Enhancements
       {
         id: this.currentShopItemId++,
@@ -563,7 +563,7 @@ export class MemStorage implements IStorage {
         isActive: true,
         createdAt: new Date()
       },
-      
+
       // Achievement Badges
       {
         id: this.currentShopItemId++,
@@ -598,7 +598,7 @@ export class MemStorage implements IStorage {
         isActive: true,
         createdAt: new Date()
       },
-      
+
       // Social Celebration Tokens
       {
         id: this.currentShopItemId++,
@@ -840,7 +840,7 @@ export class MemStorage implements IStorage {
   async updateLearningPathProgress(id: number, progress: number): Promise<LearningPath> {
     const path = this.learningPaths.get(id);
     if (!path) throw new Error("Learning path not found");
-    
+
     const updatedPath = { ...path, progress };
     this.learningPaths.set(id, updatedPath);
     return updatedPath;
@@ -879,7 +879,7 @@ export class MemStorage implements IStorage {
   async updateAssignmentGrade(id: number, grade: number, feedback?: string): Promise<Assignment> {
     const assignment = this.assignments.get(id);
     if (!assignment) throw new Error("Assignment not found");
-    
+
     const updatedAssignment = { ...assignment, grade, feedback: feedback || null, status: "graded" };
     this.assignments.set(id, updatedAssignment);
     return updatedAssignment;
@@ -960,7 +960,7 @@ export class MemStorage implements IStorage {
   async addStudentToClass(classId: number, studentId: number): Promise<Class> {
     const classData = this.classes.get(classId);
     if (!classData) throw new Error("Class not found");
-    
+
     const updatedClass = { 
       ...classData, 
       students: [...(classData.students || []), studentId]
@@ -978,7 +978,7 @@ export class MemStorage implements IStorage {
         const bDate = b.completedAt || new Date(0);
         return bDate.getTime() - aDate.getTime();
       });
-    
+
     return limit ? activities.slice(0, limit) : activities;
   }
 
@@ -1026,7 +1026,7 @@ export class MemStorage implements IStorage {
   async markMessageAsRead(messageId: number): Promise<Message> {
     const message = this.messages.get(messageId);
     if (!message) throw new Error("Message not found");
-    
+
     const updatedMessage = { ...message, isRead: true };
     this.messages.set(messageId, updatedMessage);
     return updatedMessage;
@@ -1112,7 +1112,7 @@ export class MemStorage implements IStorage {
       enrolledAt: new Date()
     };
     this.classEnrollments.set(id, enrollment);
-    
+
     // Also update the class's students array
     const classData = this.classes.get(classId);
     if (classData) {
@@ -1122,14 +1122,14 @@ export class MemStorage implements IStorage {
       };
       this.classes.set(classId, updatedClass);
     }
-    
+
     return enrollment;
   }
 
   async getStudentsByClass(classId: number): Promise<User[]> {
     const enrollments = Array.from(this.classEnrollments.values())
       .filter(enrollment => enrollment.classId === classId);
-    
+
     return enrollments.map(enrollment => this.users.get(enrollment.studentId))
       .filter((user): user is User => user !== undefined);
   }
@@ -1424,7 +1424,7 @@ export class DatabaseStorage implements IStorage {
   async addStudentToClass(classId: number, studentId: number): Promise<Class> {
     const classData = await db.select().from(classes).where(eq(classes.id, classId));
     if (!classData[0]) throw new Error("Class not found");
-    
+
     const currentStudents = classData[0].students || [];
     const [updatedClass] = await db
       .update(classes)
@@ -1548,7 +1548,7 @@ export class DatabaseStorage implements IStorage {
       .from(classEnrollments)
       .innerJoin(users, eq(classEnrollments.studentId, users.id))
       .where(eq(classEnrollments.classId, classId));
-    
+
     return enrollments.map(e => e.user);
   }
 

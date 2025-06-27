@@ -214,12 +214,12 @@ export default function EnhancedItemShop() {
   });
 
   const categories = [
-    { id: 'avatar', name: 'Customizable Avatars', icon: Palette, description: 'Personalize your profile' },
-    { id: 'booster', name: 'Learning Boosters', icon: Zap, description: 'Enhance your learning' },
-    { id: 'theme', name: 'Themed Study Packs', icon: Sparkles, description: 'Immersive content' },
-    { id: 'wellness', name: 'Wellness Rewards', icon: Flower2, description: 'Mental well-being' },
-    { id: 'badge', name: 'Achievement Badges', icon: Trophy, description: 'Show your progress' },
-    { id: 'social', name: 'Social Sharing', icon: Users, description: 'Celebrate with others' }
+    { id: 'avatar', name: 'Avatar', icon: Palette, description: 'Accessories like hats, outfits, or themed props for students to personalize their app avatar' },
+    { id: 'booster', name: 'Booster', icon: Zap, description: 'Temporary perks like Quiz Hint Token or Extra Study Time that aid learning without giving direct answers' },
+    { id: 'theme', name: 'Theme', icon: Sparkles, description: 'Curriculum-aligned packs with unique quiz designs, game backgrounds, or AI tutor voices' },
+    { id: 'wellness', name: 'Wellness', icon: Flower2, description: 'Exclusive mindfulness exercises, calming dashboard backgrounds, or motivational quotes' },
+    { id: 'badge', name: 'Badge', icon: Trophy, description: 'Special badges displayed on profiles for academic or wellness milestones' },
+    { id: 'social', name: 'Social', icon: Users, description: 'Tokens for sending anonymous shout-outs or animations in the peer support forum' }
   ];
 
   const ownedItemIds = new Set(userInventory?.map((item: any) => item.shopItemId) || []);
@@ -274,13 +274,31 @@ export default function EnhancedItemShop() {
       {/* Category Navigation */}
       <Tabs value={selectedCategory || 'all'} onValueChange={(value) => setSelectedCategory(value === 'all' ? undefined : value)}>
         <TabsList className="grid w-full grid-cols-7">
-          <TabsTrigger value="all">All Items</TabsTrigger>
-          {categories.map((category) => (
-            <TabsTrigger key={category.id} value={category.id}>
-              <category.icon className="w-4 h-4 mr-1" />
-              {category.name.split(' ')[0]}
-            </TabsTrigger>
-          ))}
+          <TabsTrigger value="all">All</TabsTrigger>
+          <TabsTrigger value="avatar">
+            <Palette className="w-4 h-4 mr-1" />
+            Avatar
+          </TabsTrigger>
+          <TabsTrigger value="booster">
+            <Zap className="w-4 h-4 mr-1" />
+            Booster
+          </TabsTrigger>
+          <TabsTrigger value="theme">
+            <Sparkles className="w-4 h-4 mr-1" />
+            Theme
+          </TabsTrigger>
+          <TabsTrigger value="wellness">
+            <Flower2 className="w-4 h-4 mr-1" />
+            Wellness
+          </TabsTrigger>
+          <TabsTrigger value="badge">
+            <Trophy className="w-4 h-4 mr-1" />
+            Badge
+          </TabsTrigger>
+          <TabsTrigger value="social">
+            <Users className="w-4 h-4 mr-1" />
+            Social
+          </TabsTrigger>
         </TabsList>
 
         {/* Category Descriptions */}

@@ -1198,10 +1198,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "You already own this item" });
       }
 
-      // Get user's current currency
-      const userCurrency = await storage.getUserCurrency(userId);
+      // Get user's current currency (or create if doesn't exist)
+      let userCurrency = await storage.getUserCurrency(userId);
       if (!userCurrency) {
-        return res.status(400).json({ error: "User currency not found" });
+        userCurrency = await storage.updateUserCurrency(userId, {
+          eduCoins: 250,
+          gems: 15,
+          hearts: 5,
+          level: 1,
+          streak: 0,
+          xp: 0,
+          totalXp: 0
+        });
       }
 
       const currentAmount = item.currency === 'eduCoins' ? (userCurrency.eduCoins || 0) : (userCurrency.gems || 0);

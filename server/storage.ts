@@ -224,6 +224,36 @@ export class MemStorage implements IStorage {
     this.users.set(teacher.id, teacher);
     this.users.set(parent.id, parent);
 
+    // Initialize user currency for students
+    const studentCurrency: UserCurrency = {
+      id: this.currentUserCurrencyId++,
+      userId: student.id,
+      eduCoins: 250,
+      gems: 15,
+      hearts: 5,
+      level: 1,
+      streak: 0,
+      xp: 0,
+      totalXp: 0,
+      updatedAt: new Date()
+    };
+
+    const student2Currency: UserCurrency = {
+      id: this.currentUserCurrencyId++,
+      userId: student2.id,
+      eduCoins: 180,
+      gems: 8,
+      hearts: 3,
+      level: 2,
+      streak: 5,
+      xp: 150,
+      totalXp: 300,
+      updatedAt: new Date()
+    };
+
+    this.userCurrencies.set(studentCurrency.id, studentCurrency);
+    this.userCurrencies.set(student2Currency.id, student2Currency);
+
     // Create sample learning paths
     const mathPath: LearningPath = {
       id: this.currentLearningPathId++,

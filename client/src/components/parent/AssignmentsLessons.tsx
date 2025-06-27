@@ -30,6 +30,9 @@ interface Assignment {
   feedback?: string;
   description: string;
   estimatedTime: string;
+  instructions?: string;
+  totalPoints?: number;
+  questions?: any[];
 }
 
 interface Lesson {
@@ -42,9 +45,22 @@ interface Lesson {
   type: 'video' | 'interactive' | 'reading' | 'practice';
   difficulty: 'beginner' | 'intermediate' | 'advanced';
   description: string;
+  gradeLevel?: string;
+  outline?: string;
 }
 
-export default function AssignmentsLessons() {
+interface Quiz {
+  id: number;
+  title: string;
+  subject: string;
+  description: string;
+  estimatedTime: string;
+  totalPoints: number;
+  questions: any[];
+}
+
+
+export default function AssignmentsLessons({ onViewContent }: { onViewContent?: (content: any) => void }) {
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
   const [isLessonViewerOpen, setIsLessonViewerOpen] = useState(false);
 
@@ -57,7 +73,10 @@ export default function AssignmentsLessons() {
       dueDate: "2025-06-25",
       status: "in-progress",
       description: "Solve 15 linear equation problems with step-by-step solutions",
-      estimatedTime: "45 minutes"
+      estimatedTime: "45 minutes",
+      instructions: "Complete all questions to the best of your ability.",
+      totalPoints: 100,
+      questions: []
     },
     {
       id: 2,
@@ -66,7 +85,10 @@ export default function AssignmentsLessons() {
       dueDate: "2025-06-27",
       status: "not-started",
       description: "Write a 500-word report on plant and animal cell differences",
-      estimatedTime: "2 hours"
+      estimatedTime: "2 hours",
+      instructions: "Write a detailed report.",
+      totalPoints: 50,
+      questions: []
     },
     {
       id: 3,
@@ -77,7 +99,10 @@ export default function AssignmentsLessons() {
       grade: 92,
       feedback: "Excellent analysis of character development. Great use of textual evidence.",
       description: "Analyze character development in Romeo and Juliet",
-      estimatedTime: "1.5 hours"
+      estimatedTime: "1.5 hours",
+      instructions: "Analyze character development in Romeo and Juliet",
+      totalPoints: 75,
+      questions: []
     },
     {
       id: 4,
@@ -86,7 +111,10 @@ export default function AssignmentsLessons() {
       dueDate: "2025-06-23",
       status: "overdue",
       description: "Create a timeline of major events in World War II",
-      estimatedTime: "1 hour"
+      estimatedTime: "1 hour",
+      instructions: "Create a timeline of major events in World War II",
+      totalPoints: 60,
+      questions: []
     }
   ];
 
@@ -101,7 +129,9 @@ export default function AssignmentsLessons() {
       progress: 100,
       type: "interactive",
       difficulty: "intermediate",
-      description: "Learn the basics of quadratic functions with interactive graphing"
+      description: "Learn the basics of quadratic functions with interactive graphing",
+      gradeLevel: "High School",
+      outline: "1. Definition of Quadratic Functions, 2. Graphing Quadratic Functions, 3. Solving Quadratic Equations"
     },
     {
       id: 2,
@@ -111,7 +141,9 @@ export default function AssignmentsLessons() {
       progress: 75,
       type: "video",
       difficulty: "beginner",
-      description: "Understanding how plants convert sunlight into energy"
+      description: "Understanding how plants convert sunlight into energy",
+      gradeLevel: "Middle School",
+      outline: "1. Introduction to Photosynthesis, 2. Light-Dependent Reactions, 3. Light-Independent Reactions"
     },
     {
       id: 3,
@@ -122,7 +154,9 @@ export default function AssignmentsLessons() {
       progress: 100,
       type: "reading",
       difficulty: "advanced",
-      description: "Methods for analyzing poetic devices and themes"
+      description: "Methods for analyzing poetic devices and themes",
+      gradeLevel: "College",
+      outline: "1. Identifying Poetic Devices, 2. Analyzing Themes, 3. Interpreting Meaning"
     },
     {
       id: 4,
@@ -132,9 +166,33 @@ export default function AssignmentsLessons() {
       progress: 40,
       type: "interactive",
       difficulty: "intermediate",
-      description: "Explore the political system of ancient Roman civilization"
+      description: "Explore the political system of ancient Roman civilization",
+      gradeLevel: "High School",
+      outline: "1. Roman Republic, 2. Roman Empire, 3. Political Institutions"
     }
   ];
+
+    // Mock data for quizzes
+    const quizzes: Quiz[] = [
+      {
+        id: 1,
+        title: "Math Quiz",
+        subject: "Mathematics",
+        description: "A quiz on basic math concepts",
+        estimatedTime: "30 minutes",
+        totalPoints: 50,
+        questions: []
+      },
+      {
+        id: 2,
+        title: "Science Quiz",
+        subject: "Science",
+        description: "A quiz on basic science concepts",
+        estimatedTime: "30 minutes",
+        totalPoints: 50,
+        questions: []
+      }
+    ];
 
   const getStatusIcon = (status: string) => {
     switch (status) {
@@ -228,7 +286,7 @@ export default function AssignmentsLessons() {
               const StatusIcon = getStatusIcon(assignment.status);
               const statusColor = getStatusColor(assignment.status);
               const daysUntilDue = getDaysUntilDue(assignment.dueDate);
-              
+
               return (
                 <Card key={assignment.id} className={`border-l-4 border-l-${statusColor}-500`}>
                   <CardContent className="p-6">
@@ -291,7 +349,7 @@ export default function AssignmentsLessons() {
               );
             })}
           </div>
-          
+
           {/* Assignment Summary */}
           <Card className="bg-slate-50">
             <CardContent className="p-6">
@@ -332,7 +390,7 @@ export default function AssignmentsLessons() {
             {lessons.map((lesson) => {
               const TypeIcon = getTypeIcon(lesson.type);
               const difficultyColor = getDifficultyColor(lesson.difficulty);
-              
+
               return (
                 <Card key={lesson.id} className="hover:shadow-md transition-shadow">
                   <CardContent className="p-6">
@@ -373,14 +431,23 @@ export default function AssignmentsLessons() {
                           </div>
                         </div>
                       </div>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleViewLesson(lesson)}
-                        className="flex items-center gap-2"
-                      >
-                        <Eye className="w-4 h-4" />
-                        View
+                      <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => onViewContent && onViewContent({
+                        title: lesson.title,
+                        subject: lesson.subject,
+                        gradeLevel: lesson.gradeLevel,
+                        type: 'lesson',
+                        content: {
+                          title: lesson.title,
+                          description: lesson.description,
+                          outline: lesson.outline
+                        }
+                      })}
+                    >
+                      <Eye className="w-4 h-4" />
+                      View
                       </Button>
                     </div>
                   </CardContent>
@@ -444,11 +511,11 @@ export default function AssignmentsLessons() {
                   {selectedLesson.difficulty}
                 </Badge>
               </div>
-              
+
               <div className="bg-slate-50 rounded-lg p-4">
                 <h4 className="font-medium mb-2">Lesson Overview</h4>
                 <p className="text-sm text-slate-700 mb-4">{selectedLesson.description}</p>
-                
+
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div>
                     <span className="font-medium text-slate-600">Duration:</span> {selectedLesson.duration}

@@ -28,6 +28,7 @@ import {
   LogOut,
   MessageSquare
 } from "lucide-react";
+import ContentViewer from "@/components/ContentViewer";
 
 export default function ParentPortal() {
   const [isMessageDialogOpen, setIsMessageDialogOpen] = useState(false);
@@ -43,6 +44,13 @@ export default function ParentPortal() {
   const { user, logout } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [contentViewerOpen, setContentViewerOpen] = useState(false);
+  const [selectedContent, setSelectedContent] = useState<any>(null);
+
+  const handleViewContent = (contentData: any) => {
+    setSelectedContent(contentData);
+    setContentViewerOpen(true);
+  };
 
   const { data: dashboard, isLoading } = useQuery({
     queryKey: ["/api/parent/3/dashboard"],
@@ -212,7 +220,7 @@ export default function ParentPortal() {
           </div>
         );
       case "assignments-lessons":
-        return <AssignmentsLessons />;
+        return <AssignmentsLessons onViewContent={handleViewContent} />;
       case "ai-interactions":
         return <AIInteractionTracker />;
       case "alerts":
@@ -223,7 +231,7 @@ export default function ParentPortal() {
               {alerts.map((alert, index) => {
                 const IconComponent = getAlertIcon(alert.type);
                 const color = getAlertColor(alert.severity);
-                
+
                 return (
                   <Card key={index} className={`bg-${color}-50 border-${color}-200`}>
                     <CardContent className="p-6">
@@ -548,7 +556,7 @@ export default function ParentPortal() {
   return (
     <div className="min-h-screen bg-slate-50 flex">
       <ParentSidebar onSectionClick={setActiveSection} activeSection={activeSection} />
-      
+
       <div className="flex-1 overflow-y-auto">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="edu-gradient-purple rounded-2xl text-white p-8 mb-8">
@@ -583,7 +591,7 @@ export default function ParentPortal() {
               {alerts.map((alert, index) => {
                 const IconComponent = getAlertIcon(alert.type);
                 const color = getAlertColor(alert.severity);
-                
+
                 return (
                   <Card key={index} className={`bg-${color}-50 border-${color}-200 p-6`}>
                     <CardContent className="p-0">
@@ -615,7 +623,7 @@ export default function ParentPortal() {
 
           <div className="space-y-8">
             {renderMainContent()}
-            
+
             {activeSection === "overview" && (
               <div className="grid lg:grid-cols-2 gap-8">
                 <Card className="edu-card p-6">
@@ -793,7 +801,7 @@ export default function ParentPortal() {
                 <Label className="text-sm font-medium">Message</Label>
                 <p className="text-sm text-slate-600 mt-1">{alertDetailDialog.alert?.message}</p>
               </div>
-              
+
               {alertDetailDialog.alert?.type === "achievement" && (
                 <div className="space-y-2">
                   <Label className="text-sm font-medium">Achievement Details</Label>
@@ -850,6 +858,8 @@ export default function ParentPortal() {
             >
               Close
             </Button>
+            The code is modified to integrate a ContentViewer component, allowing users to view lessons, assignments, and quizzes in a full viewer when they click "View Details," and updating state management and component rendering accordingly.```text
+
             {alertDetailDialog.alert?.type === "assignment" && (
               <Button 
                 onClick={() => {
@@ -863,6 +873,12 @@ export default function ParentPortal() {
           </div>
         </DialogContent>
       </Dialog>
+
+      <ContentViewer 
+        isOpen={contentViewerOpen}
+        onClose={() => setContentViewerOpen(false)}
+        contentData={selectedContent}
+      />
     </div>
   );
 }

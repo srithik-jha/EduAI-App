@@ -1,0 +1,30 @@
+Avatar Customization Items
+What: Accessories like hats, outfits, or themed props (e.g., “Math Wizard Glasses”) for students to personalize their app avatar.
+Why: Boosts self-expression and engagement, especially for younger users, aligning with gamified elements like badges.
+Details: Use React Native for sprite-based avatar rendering, with assets in Firebase. Ensure high-contrast designs and screen-reader descriptions for accessibility.
+Example: “Science Star Cape” for 50 EduCoins.
+Learning Boosters
+What: Temporary perks like “Quiz Hint Token” or “Extra Study Time” that aid learning without giving direct answers.
+Why: Motivates strategic use of resources, enhancing adaptive learning paths.
+Details: Implement as timed Firebase modifiers, integrated with quiz logic. Cache locally for offline use.
+Example: A “Double XP” booster for 30 EduCoins doubles progress points for a day.
+Themed Study Packs
+What: Curriculum-aligned packs (e.g., “Space Explorer Math”) with unique quiz designs, game backgrounds, or AI tutor voices.
+Why: Enhances immersion, tying into your app’s WebGL simulations and interactive learning focus.
+Details: Store assets in Firebase, use React Native for dynamic theming. Support multilingual options for inclusivity.
+Example: “History Quest” pack with Roman-themed quizzes for 100 EduCoins.
+Wellness Enhancements
+What: Exclusive mindfulness exercises, calming dashboard backgrounds, or motivational quotes unlockable with EduCoins.
+Why: Reinforces your wellness section, promoting emotional well-being in a fun way.
+Details: Integrate with the wellness chatbot and resource hub via Firebase. Include text-to-speech for accessibility.
+Example: “Zen Forest” meditation background for 25 EduCoins.
+Achievement Badges
+What: Special badges (e.g., “Algebra Ace” or “Wellness Warrior”) displayed on profiles for academic or wellness milestones.
+Why: Builds motivation, extending your progress tracker’s badge system.
+Details: Store in Firebase, render on dashboard with React Native. Ensure screen-reader compatibility.
+Example: “Study Streak” badge for 60 EduCoins after a 5-day streak.
+Social Celebration Tokens
+What: Tokens for sending anonymous “shout-outs” or animations (e.g., “Great Job!” confetti) in the peer support forum.
+Why: Fosters positive social interactions, aligning with your anti-bullying and community focus.
+Details: Use Firebase for token management, React Native for animations. AI moderates for safety.
+Example: “High-Five” animation for 15 EduCoins to celebrate a peer’s quiz success.

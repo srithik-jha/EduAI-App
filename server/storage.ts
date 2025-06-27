@@ -9,11 +9,16 @@ import {
   Message, InsertMessage,
   AiInteraction, InsertAiInteraction,
   GeneratedContent, InsertGeneratedContent,
-  ClassEnrollment, InsertClassEnrollment
+  ClassEnrollment, InsertClassEnrollment,
+  UserCurrency, InsertUserCurrency,
+  ShopItem, InsertShopItem,
+  UserInventory, InsertUserInventory,
+  UserAvatar, InsertUserAvatar,
+  LessonContent, InsertLessonContent
 } from "../shared/schema";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
-import { users, learningPaths, assignments, achievements, wellnessCheckins, classes, activities, messages, aiInteractions, generatedContent, classEnrollments } from "../shared/schema";
+import { users, learningPaths, assignments, achievements, wellnessCheckins, classes, activities, messages, aiInteractions, generatedContent, classEnrollments, userCurrency, shopItems, userInventory, userAvatar, lessonContent } from "../shared/schema";
 
 export interface IStorage {
   // Users
@@ -370,163 +375,223 @@ export class MemStorage implements IStorage {
 
   private initializeShopItems() {
     const shopItems: ShopItem[] = [
-      // Avatar Items
+      // Avatar Customization Items
       {
         id: this.currentShopItemId++,
-        name: "Math Wizard Hat",
-        description: "Show your mathematical prowess with this magical hat",
+        name: "Math Wizard Glasses",
+        description: "Accessories like hats, outfits, or themed props for students to personalize their app avatar",
         category: "avatar",
         price: 50,
         currency: "eduCoins",
-        itemData: { type: "hat", style: "wizard", color: "blue" },
+        itemData: { type: "glasses", style: "wizard", color: "gold", theme: "math" },
         isActive: true,
         createdAt: new Date()
       },
       {
         id: this.currentShopItemId++,
         name: "Science Star Cape",
-        description: "Soar through scientific discoveries with this stellar cape",
+        description: "A stellar cape for scientific discoveries with high-contrast design",
         category: "avatar",
-        price: 100,
+        price: 50,
         currency: "eduCoins",
-        itemData: { type: "cape", style: "star", color: "purple" },
+        itemData: { type: "cape", style: "star", color: "purple", theme: "science" },
         isActive: true,
         createdAt: new Date()
       },
       {
         id: this.currentShopItemId++,
-        name: "Explorer Backpack",
-        description: "Carry all your learning tools in this adventure-ready pack",
+        name: "History Explorer Hat",
+        description: "Adventure-ready hat for historical learning journeys",
         category: "avatar",
-        price: 75,
-        currency: "eduCoins",
-        itemData: { type: "backpack", style: "explorer", color: "green" },
-        isActive: true,
-        createdAt: new Date()
-      },
-      // Boosters
-      {
-        id: this.currentShopItemId++,
-        name: "Hint Token",
-        description: "Get an extra hint during any quiz or lesson",
-        category: "booster",
-        price: 20,
-        currency: "eduCoins",
-        itemData: { type: "hint", uses: 1, duration: null },
-        isActive: true,
-        createdAt: new Date()
-      },
-      {
-        id: this.currentShopItemId++,
-        name: "Double XP Boost",
-        description: "Earn double experience points for 24 hours",
-        category: "booster",
         price: 40,
         currency: "eduCoins",
-        itemData: { type: "xp_multiplier", multiplier: 2, duration: 24 },
+        itemData: { type: "hat", style: "explorer", color: "brown", theme: "history" },
         isActive: true,
         createdAt: new Date()
       },
       {
         id: this.currentShopItemId++,
-        name: "Heart Refill",
-        description: "Restore all your hearts instantly",
+        name: "Literature Bookworm Outfit",
+        description: "Cozy reading outfit for literature enthusiasts",
+        category: "avatar",
+        price: 60,
+        currency: "eduCoins",
+        itemData: { type: "outfit", style: "bookworm", color: "navy", theme: "literature" },
+        isActive: true,
+        createdAt: new Date()
+      },
+      
+      // Learning Boosters
+      {
+        id: this.currentShopItemId++,
+        name: "Quiz Hint Token",
+        description: "Temporary perks that aid learning without giving direct answers",
         category: "booster",
-        price: 15,
-        currency: "gems",
-        itemData: { type: "heart_refill", amount: 5, duration: null },
-        isActive: true,
-        createdAt: new Date()
-      },
-      // Themed Packs
-      {
-        id: this.currentShopItemId++,
-        name: "Space Explorer Pack",
-        description: "Embark on cosmic adventures with space-themed lessons",
-        category: "theme",
-        price: 150,
-        currency: "eduCoins",
-        itemData: { theme: "space", subjects: ["math", "science"], duration: null },
-        isActive: true,
-        createdAt: new Date()
-      },
-      {
-        id: this.currentShopItemId++,
-        name: "Dino Adventure Pack",
-        description: "Learn with dinosaur-themed games and activities",
-        category: "theme",
-        price: 120,
-        currency: "eduCoins",
-        itemData: { theme: "dinosaur", subjects: ["math", "history"], duration: null },
-        isActive: true,
-        createdAt: new Date()
-      },
-      // Wellness Items
-      {
-        id: this.currentShopItemId++,
-        name: "Zen Garden Background",
-        description: "A peaceful meditation background for your wellness activities",
-        category: "wellness",
         price: 30,
         currency: "eduCoins",
-        itemData: { type: "background", theme: "zen", meditation: true },
+        itemData: { type: "hint", uses: 3, duration: null, boostType: "quiz_help" },
         isActive: true,
         createdAt: new Date()
       },
       {
         id: this.currentShopItemId++,
-        name: "Mindfulness Quotes Pack",
-        description: "Daily inspirational quotes for emotional well-being",
+        name: "Extra Study Time",
+        description: "Extend your learning session with bonus time",
+        category: "booster",
+        price: 25,
+        currency: "eduCoins",
+        itemData: { type: "time_extension", duration: 30, boostType: "study_time" },
+        isActive: true,
+        createdAt: new Date()
+      },
+      {
+        id: this.currentShopItemId++,
+        name: "Double XP Booster",
+        description: "Doubles progress points for a day - strategic resource use",
+        category: "booster",
+        price: 30,
+        currency: "eduCoins",
+        itemData: { type: "xp_multiplier", multiplier: 2, duration: 24, boostType: "progress" },
+        isActive: true,
+        createdAt: new Date()
+      },
+      
+      // Themed Study Packs
+      {
+        id: this.currentShopItemId++,
+        name: "Space Explorer Math",
+        description: "Curriculum-aligned pack with unique quiz designs and cosmic backgrounds",
+        category: "theme",
+        price: 100,
+        currency: "eduCoins",
+        itemData: { theme: "space", subjects: ["math"], includes: ["quiz_designs", "backgrounds", "ai_voice"], duration: null },
+        isActive: true,
+        createdAt: new Date()
+      },
+      {
+        id: this.currentShopItemId++,
+        name: "History Quest Pack",
+        description: "Roman-themed quizzes with immersive historical content",
+        category: "theme",
+        price: 100,
+        currency: "eduCoins",
+        itemData: { theme: "roman", subjects: ["history"], includes: ["themed_quizzes", "backgrounds"], duration: null },
+        isActive: true,
+        createdAt: new Date()
+      },
+      {
+        id: this.currentShopItemId++,
+        name: "Ocean Adventure Science",
+        description: "Dive deep into marine biology with underwater-themed learning",
+        category: "theme",
+        price: 100,
+        currency: "eduCoins",
+        itemData: { theme: "ocean", subjects: ["science"], includes: ["interactive_simulations", "backgrounds"], duration: null },
+        isActive: true,
+        createdAt: new Date()
+      },
+      
+      // Wellness Enhancements
+      {
+        id: this.currentShopItemId++,
+        name: "Zen Forest Background",
+        description: "Calming meditation background for emotional well-being",
         category: "wellness",
         price: 25,
         currency: "eduCoins",
-        itemData: { type: "quotes", count: 30, category: "mindfulness" },
+        itemData: { type: "background", theme: "zen_forest", includes_audio: true, meditation: true },
         isActive: true,
         createdAt: new Date()
       },
+      {
+        id: this.currentShopItemId++,
+        name: "Mindfulness Exercises Pack",
+        description: "Exclusive mindfulness exercises with text-to-speech support",
+        category: "wellness",
+        price: 35,
+        currency: "eduCoins",
+        itemData: { type: "exercises", count: 10, includes_tts: true, meditation: true },
+        isActive: true,
+        createdAt: new Date()
+      },
+      {
+        id: this.currentShopItemId++,
+        name: "Motivational Quotes Collection",
+        description: "Inspirational quotes for daily motivation and wellness",
+        category: "wellness",
+        price: 20,
+        currency: "eduCoins",
+        itemData: { type: "quotes", count: 50, category: "motivation", daily_delivery: true },
+        isActive: true,
+        createdAt: new Date()
+      },
+      
       // Achievement Badges
       {
         id: this.currentShopItemId++,
-        name: "Master of Fractions Badge",
-        description: "Display your mastery of fractions on your profile",
-        category: "badge",
-        price: 75,
-        currency: "eduCoins",
-        itemData: { type: "badge", subject: "math", skill: "fractions" },
-        isActive: true,
-        createdAt: new Date()
-      },
-      {
-        id: this.currentShopItemId++,
-        name: "Kindness Champion Badge",
-        description: "Show others your commitment to kindness and empathy",
+        name: "Algebra Ace Badge",
+        description: "Special badge for academic milestones displayed on profiles",
         category: "badge",
         price: 60,
         currency: "eduCoins",
-        itemData: { type: "badge", category: "social", skill: "kindness" },
+        itemData: { type: "badge", subject: "math", skill: "algebra", milestone: "mastery" },
         isActive: true,
         createdAt: new Date()
       },
-      // Social Items
+      {
+        id: this.currentShopItemId++,
+        name: "Wellness Warrior Badge",
+        description: "Badge for completing wellness challenges and maintaining streaks",
+        category: "badge",
+        price: 60,
+        currency: "eduCoins",
+        itemData: { type: "badge", subject: "wellness", skill: "mindfulness", milestone: "streak" },
+        isActive: true,
+        createdAt: new Date()
+      },
+      {
+        id: this.currentShopItemId++,
+        name: "Study Streak Badge",
+        description: "Earned after maintaining a 5-day learning streak",
+        category: "badge",
+        price: 60,
+        currency: "eduCoins",
+        itemData: { type: "badge", subject: "general", skill: "consistency", milestone: "5_day_streak" },
+        isActive: true,
+        createdAt: new Date()
+      },
+      
+      // Social Celebration Tokens
       {
         id: this.currentShopItemId++,
         name: "High-Five Animation",
-        description: "Celebrate your peers' achievements with this cheerful animation",
+        description: "Send anonymous 'Great Job!' animations in the peer support forum",
         category: "social",
         price: 15,
         currency: "eduCoins",
-        itemData: { type: "animation", style: "high_five", uses: 5 },
+        itemData: { type: "animation", style: "high_five", duration: 3, uses: 5 },
         isActive: true,
         createdAt: new Date()
       },
       {
         id: this.currentShopItemId++,
-        name: "Great Job Shout-out",
-        description: "Send encouraging messages to classmates",
+        name: "Celebration Confetti",
+        description: "Colorful confetti animation to celebrate peer achievements",
         category: "social",
-        price: 10,
+        price: 15,
         currency: "eduCoins",
-        itemData: { type: "shout_out", message: "Great Job!", uses: 3 },
+        itemData: { type: "animation", style: "confetti", duration: 5, uses: 3 },
+        isActive: true,
+        createdAt: new Date()
+      },
+      {
+        id: this.currentShopItemId++,
+        name: "Shout-Out Token",
+        description: "Send positive messages to celebrate quiz success and achievements",
+        category: "social",
+        price: 15,
+        currency: "eduCoins",
+        itemData: { type: "message_token", style: "shout_out", uses: 10, ai_moderated: true },
         isActive: true,
         createdAt: new Date()
       }
@@ -1449,6 +1514,160 @@ export class DatabaseStorage implements IStorage {
   async getClassByCode(classCode: string): Promise<Class | undefined> {
     const [classData] = await db.select().from(classes).where(eq(classes.classCode, classCode));
     return classData || undefined;
+  }
+
+  // Gamification methods
+  async getUserCurrency(userId: number): Promise<UserCurrency | undefined> {
+    const [currency] = await db.select().from(userCurrency).where(eq(userCurrency.userId, userId));
+    return currency || undefined;
+  }
+
+  async updateUserCurrency(userId: number, updates: Partial<UserCurrency>): Promise<UserCurrency> {
+    const [currency] = await db
+      .update(userCurrency)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(userCurrency.userId, userId))
+      .returning();
+    return currency;
+  }
+
+  async awardEduCoins(userId: number, amount: number, source: string): Promise<UserCurrency> {
+    // Get current currency or create if doesn't exist
+    let current = await this.getUserCurrency(userId);
+    if (!current) {
+      const [newCurrency] = await db
+        .insert(userCurrency)
+        .values({
+          userId,
+          eduCoins: amount,
+          gems: 0,
+          hearts: 5,
+          level: 1,
+          streak: 0,
+          totalEarned: amount,
+          source,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        })
+        .returning();
+      return newCurrency;
+    }
+
+    const [updated] = await db
+      .update(userCurrency)
+      .set({
+        eduCoins: (current.eduCoins || 0) + amount,
+        totalEarned: (current.totalEarned || 0) + amount,
+        updatedAt: new Date()
+      })
+      .where(eq(userCurrency.userId, userId))
+      .returning();
+    return updated;
+  }
+
+  async spendCurrency(userId: number, amount: number, currency: 'eduCoins' | 'gems'): Promise<UserCurrency> {
+    const current = await this.getUserCurrency(userId);
+    if (!current) {
+      throw new Error('User currency not found');
+    }
+
+    const currentAmount = currency === 'eduCoins' ? (current.eduCoins ?? 0) : (current.gems ?? 0);
+    if (currentAmount < amount) {
+      throw new Error('Insufficient currency');
+    }
+
+    const updateData = currency === 'eduCoins' 
+      ? { eduCoins: currentAmount - amount }
+      : { gems: currentAmount - amount };
+
+    const [updated] = await db
+      .update(userCurrency)
+      .set({ ...updateData, updatedAt: new Date() })
+      .where(eq(userCurrency.userId, userId))
+      .returning();
+    return updated;
+  }
+
+  // Shop & Inventory methods
+  async getShopItems(category?: string): Promise<ShopItem[]> {
+    if (category) {
+      return await db.select().from(shopItems).where(eq(shopItems.category, category));
+    }
+    return await db.select().from(shopItems);
+  }
+
+  async getUserInventory(userId: number): Promise<UserInventory[]> {
+    return await db.select().from(userInventory).where(eq(userInventory.userId, userId));
+  }
+
+  async purchaseItem(userId: number, shopItemId: number): Promise<UserInventory> {
+    const [inventory] = await db
+      .insert(userInventory)
+      .values({
+        userId,
+        shopItemId,
+        purchasedAt: new Date(),
+        isActive: true
+      })
+      .returning();
+    return inventory;
+  }
+
+  async getUserAvatar(userId: number): Promise<UserAvatar | undefined> {
+    const [avatar] = await db.select().from(userAvatar).where(eq(userAvatar.userId, userId));
+    return avatar || undefined;
+  }
+
+  async updateUserAvatar(userId: number, avatarData: any): Promise<UserAvatar> {
+    const existing = await this.getUserAvatar(userId);
+    if (existing) {
+      const [updated] = await db
+        .update(userAvatar)
+        .set({ avatarData, updatedAt: new Date() })
+        .where(eq(userAvatar.userId, userId))
+        .returning();
+      return updated;
+    } else {
+      const [created] = await db
+        .insert(userAvatar)
+        .values({
+          userId,
+          avatarData,
+          updatedAt: new Date()
+        })
+        .returning();
+      return created;
+    }
+  }
+
+  // Enhanced Lessons methods
+  async getLessonContent(pathId: number, topic: string): Promise<LessonContent | undefined> {
+    const [content] = await db
+      .select()
+      .from(lessonContent)
+      .where(eq(lessonContent.pathId, pathId) && eq(lessonContent.topic, topic));
+    return content || undefined;
+  }
+
+  async createLessonContent(insertContent: InsertLessonContent): Promise<LessonContent> {
+    const [content] = await db
+      .insert(lessonContent)
+      .values({
+        ...insertContent,
+        difficulty: insertContent.difficulty ?? 1,
+        estimatedDuration: insertContent.estimatedDuration ?? 15,
+        requiredLevel: insertContent.requiredLevel ?? 1,
+        createdAt: new Date()
+      })
+      .returning();
+    return content;
+  }
+
+  async getTopicSpecificLessons(subject: string, topic: string): Promise<LessonContent[]> {
+    return await db
+      .select()
+      .from(lessonContent)
+      .where(eq(lessonContent.subject, subject));
   }
 }
 

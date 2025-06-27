@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import LessonViewer from "./LessonViewer";
+import ContentViewer from "../ContentViewer";
 import { 
   BookOpen, 
   PenTool, 
@@ -55,8 +55,8 @@ export default function ContentLibrary() {
   const [selectedSubject, setSelectedSubject] = useState("all");
   const [selectedType, setSelectedType] = useState("all");
   const [selectedGrade, setSelectedGrade] = useState("all");
-  const [selectedLesson, setSelectedLesson] = useState<ContentItem | null>(null);
-  const [isLessonViewerOpen, setIsLessonViewerOpen] = useState(false);
+  const [selectedContent, setSelectedContent] = useState<ContentItem | null>(null);
+  const [isContentViewerOpen, setIsContentViewerOpen] = useState(false);
 
   const { data: contentLibrary, isLoading } = useQuery({
     queryKey: ["/api/teacher/2/generated-content"],
@@ -334,9 +334,9 @@ export default function ContentLibrary() {
     }
   };
 
-  const handleViewLesson = (lesson: ContentItem) => {
-    setSelectedLesson(lesson);
-    setIsLessonViewerOpen(true);
+  const handleViewContent = (item: ContentItem) => {
+    setSelectedContent(item);
+    setIsContentViewerOpen(true);
   };
 
   return (
@@ -465,10 +465,10 @@ export default function ContentLibrary() {
 
                 <Button 
                   className="w-full group-hover:bg-blue-600"
-                  onClick={() => handleViewLesson(item)}
+                  onClick={() => handleViewContent(item)}
                 >
                   <Play className="w-4 h-4 mr-2" />
-                  View Content
+                  Start Simulation
                 </Button>
               </CardContent>
             </Card>
@@ -486,12 +486,60 @@ export default function ContentLibrary() {
         </Card>
       )}
 
-      {/* Lesson Viewer Modal */}
-      <LessonViewer
-        isOpen={isLessonViewerOpen}
-        onClose={() => setIsLessonViewerOpen(false)}
-        lesson={selectedLesson}
-      />
+      {/* Content Viewer Modal */}
+      {selectedContent && (
+        <ContentViewer
+          content={{
+            title: selectedContent.title,
+            subject: selectedContent.subject,
+            gradeLevel: selectedContent.gradeLevel,
+            type: selectedContent.type,
+            content: {
+              title: selectedContent.content.title,
+              outline: selectedContent.content.outline,
+              questions: selectedContent.type === 'quiz' ? [
+                {
+                  id: '1',
+                  question: `What is the main concept of ${selectedContent.title}?`,
+                  type: 'multiple-choice',
+                  options: [
+                    "Understanding fundamental principles",
+                    "Memorizing facts only", 
+                    "Completing worksheets",
+                    "Taking tests"
+                  ],
+                  correctAnswer: 0,
+                  points: 10,
+                  explanation: "Understanding fundamental principles is key to mastering any subject."
+                },
+                {
+                  id: '2', 
+                  question: `True or False: ${selectedContent.title} requires critical thinking skills.`,
+                  type: 'true-false',
+                  correctAnswer: true,
+                  points: 5,
+                  explanation: "Critical thinking is essential for deep understanding."
+                },
+                {
+                  id: '3',
+                  question: `Explain how you would apply the concepts from ${selectedContent.title} in a real-world scenario.`,
+                  type: 'essay',
+                  points: 15,
+                  explanation: "Real-world application demonstrates true understanding."
+                }
+              ] : undefined,
+              description: selectedContent.content.outline?.[0]?.description,
+              instructions: selectedContent.type === 'assignment' ? 
+                `Complete the following ${selectedContent.title} assignment. Follow the outline provided and demonstrate your understanding of the key concepts.` : 
+                undefined,
+              totalPoints: selectedContent.type === 'quiz' ? 30 : selectedContent.type === 'assignment' ? 100 : undefined,
+              estimatedTime: selectedContent.duration
+            }
+          }}
+          isOpen={isContentViewerOpen}
+          onClose={() => setIsContentViewerOpen(false)}
+        />
+      )}
     </div>
   );
 }

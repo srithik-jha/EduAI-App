@@ -1133,15 +1133,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // User currency endpoint
-  app.get("/api/users/currency", (req, res) => {
-    // Mock currency data for demo
-    res.json({
-      eduCoins: 250,
-      gems: 15,
-      hearts: 5,
-      level: 7,
-      streak: 12
-    });
+  app.get("/api/users/currency", async (req, res) => {
+    try {
+      const userId = 1; // Using default user for demo
+      let userCurrency = await storage.getUserCurrency(userId);
+      
+      if (!userCurrency) {
+        // Initialize currency if it doesn't exist
+        userCurrency = await storage.updateUserCurrency(userId, {
+          eduCoins: 250,
+          gems: 15,
+          hearts: 5,
+          level: 1,
+          streak: 0,
+          xp: 0,
+          totalXp: 0
+        });
+      }
+      
+      res.json({
+        eduCoins: userCurrency.eduCoins,
+        gems: userCurrency.gems,
+        hearts: userCurrency.hearts,
+        level: userCurrency.level,
+        streak: userCurrency.streak
+      });
+    } catch (error) {
+      console.error("Currency fetch error:", error);
+      res.status(500).json({ error: "Failed to fetch currency" });
+    }
   });
 
   // Shop items endpoint

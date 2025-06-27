@@ -99,16 +99,7 @@ export interface IStorage {
   createLessonContent(content: InsertLessonContent): Promise<LessonContent>;
   getTopicSpecificLessons(subject: string, topic: string): Promise<LessonContent[]>;
   
-  // Achievement System
-  getAchievementsByUser(userId: number): Promise<Achievement[]>;
-  createAchievement(achievement: InsertAchievement): Promise<Achievement>;
-  unlockAchievement(userId: number, achievementId: number): Promise<Achievement>;
-  updateAchievementProgress(userId: number, achievementId: number, progress: number): Promise<Achievement>;
-  
-  // Collaborative Rewards
-  getCollaborativeRewards(): Promise<any[]>;
-  joinCollaborativeReward(userId: number, rewardId: number): Promise<any>;
-  createCollaborativeReward(reward: any): Promise<any>;
+
 }
 
 export class MemStorage implements IStorage {
@@ -1262,6 +1253,8 @@ export class MemStorage implements IStorage {
       content => content.subject === subject && content.topic.toLowerCase().includes(topic.toLowerCase())
     );
   }
+
+
 }
 
 export class DatabaseStorage implements IStorage {

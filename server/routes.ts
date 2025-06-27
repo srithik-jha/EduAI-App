@@ -1252,6 +1252,103 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Achievement System endpoints
+  app.get("/api/achievements", (req, res) => {
+    const achievements = [
+      {
+        id: 1,
+        title: "Math Master",
+        description: "Complete 10 math lessons with perfect scores",
+        category: "academic",
+        icon: "trophy",
+        rarity: "rare",
+        points: 100,
+        progress: 8,
+        maxProgress: 10,
+        unlockedAt: null
+      },
+      {
+        id: 2,
+        title: "Study Streak Champion",
+        description: "Maintain a 7-day learning streak",
+        category: "consistency",
+        icon: "flame",
+        rarity: "epic",
+        points: 150,
+        unlockedAt: new Date().toISOString()
+      },
+      {
+        id: 3,
+        title: "Team Player",
+        description: "Complete 3 collaborative challenges",
+        category: "collaboration",
+        icon: "users",
+        rarity: "legendary",
+        points: 200,
+        progress: 2,
+        maxProgress: 3,
+        isCollaborative: true,
+        collaborators: ["Alice", "Bob"],
+        unlockedAt: null
+      },
+      {
+        id: 4,
+        title: "Quiz Expert",
+        description: "Score 100% on 5 different quizzes",
+        category: "academic",
+        icon: "star",
+        rarity: "common",
+        points: 75,
+        unlockedAt: new Date().toISOString()
+      }
+    ];
+    res.json(achievements);
+  });
+
+  // Collaborative Rewards endpoints
+  app.get("/api/collaborative-rewards", (req, res) => {
+    const rewards = [
+      {
+        id: 1,
+        title: "Class Math Challenge",
+        description: "Help your class reach 1000 total math points this week",
+        requiredParticipants: 15,
+        currentParticipants: 12,
+        participants: ["Alice", "Bob", "Charlie", "Diana", "Eve", "Frank", "Grace", "Henry", "Iris", "Jack", "Kelly", "Liam"],
+        reward: {
+          type: "currency",
+          amount: 100
+        },
+        expiresAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
+        isActive: true
+      },
+      {
+        id: 2,
+        title: "Science Discovery Team",
+        description: "Complete the group science project together",
+        requiredParticipants: 8,
+        currentParticipants: 6,
+        participants: ["Alice", "Bob", "Charlie", "Diana", "Eve", "Frank"],
+        reward: {
+          type: "badge",
+          badgeId: 15
+        },
+        expiresAt: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString(),
+        isActive: true
+      }
+    ];
+    res.json(rewards);
+  });
+
+  app.post("/api/collaborative-rewards/:id/join", (req, res) => {
+    const rewardId = parseInt(req.params.id);
+    res.json({ 
+      success: true, 
+      message: "Successfully joined collaborative reward",
+      rewardId 
+    });
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

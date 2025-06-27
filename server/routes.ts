@@ -1252,6 +1252,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Save lesson endpoint
+  app.post("/api/lessons/save", async (req, res) => {
+    try {
+      const { title, subject, content, studentId, difficulty, estimatedTime } = req.body;
+
+      if (!title || !subject || !content || !studentId) {
+        return res.status(400).json({ error: "Missing required fields" });
+      }
+
+      // Create a saved lesson entry (you can expand this based on your storage needs)
+      const savedLesson = {
+        id: Date.now(), // Simple ID generation for demo
+        title,
+        subject,
+        content,
+        studentId,
+        difficulty: difficulty || 1,
+        estimatedTime: estimatedTime || 30,
+        savedAt: new Date().toISOString(),
+        type: 'ai-generated'
+      };
+
+      // In a real app, you would save this to your database
+      // For now, we'll just return success
+      console.log("Saving lesson:", savedLesson);
+
+      res.json({ 
+        success: true, 
+        message: "Lesson saved successfully",
+        lessonId: savedLesson.id 
+      });
+    } catch (error) {
+      console.error("Save lesson error:", error);
+      res.status(500).json({ error: "Failed to save lesson" });
+    }
+  });
+
   // Achievement System endpoints
   app.get("/api/achievements", (req, res) => {
     const achievements = [

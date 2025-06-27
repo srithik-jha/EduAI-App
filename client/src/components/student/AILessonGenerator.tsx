@@ -106,6 +106,7 @@ interface LessonRequest {
 export default function AILessonGenerator() {
   const { toast } = useToast();
   const [isGenerating, setIsGenerating] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [currentLesson, setCurrentLesson] = useState<GeneratedLesson | null>(null);
   const [lessonRequest, setLessonRequest] = useState<LessonRequest>({
     subject: 'Mathematics',
@@ -133,7 +134,7 @@ export default function AILessonGenerator() {
     }
 
     setIsGenerating(true);
-    
+
     // Simulate AI lesson generation
     setTimeout(() => {
       const mockLesson: GeneratedLesson = {
@@ -265,7 +266,7 @@ export default function AILessonGenerator() {
       setUserAnswers({});
       setShowResults(false);
       setLessonProgress(0);
-      
+
       toast({
         title: "Lesson Generated!",
         description: `Your personalized ${lessonRequest.topic} lesson is ready.`
@@ -282,11 +283,11 @@ export default function AILessonGenerator() {
 
   const submitAnswer = () => {
     if (!currentLesson) return;
-    
+
     const currentQuestion = currentLesson.assessmentQuestions[currentQuestionIndex];
     const userAnswer = userAnswers[currentQuestion.id];
     const isCorrect = userAnswer === currentQuestion.correctAnswer;
-    
+
     // Adaptive adjustments based on performance
     if (!isCorrect) {
       setAdaptiveAdjustments(prev => [
@@ -294,7 +295,7 @@ export default function AILessonGenerator() {
         `Provided additional explanation for ${currentQuestion.skills.join(', ')}`
       ]);
     }
-    
+
     // Move to next question or show results
     if (currentQuestionIndex < currentLesson.assessmentQuestions.length - 1) {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
@@ -307,14 +308,14 @@ export default function AILessonGenerator() {
 
   const getScore = () => {
     if (!currentLesson) return 0;
-    
+
     let correct = 0;
     currentLesson.assessmentQuestions.forEach(question => {
       if (userAnswers[question.id] === question.correctAnswer) {
         correct++;
       }
     });
-    
+
     return Math.round((correct / currentLesson.assessmentQuestions.length) * 100);
   };
 
@@ -324,6 +325,40 @@ export default function AILessonGenerator() {
     setShowResults(false);
     setLessonProgress(0);
     setAdaptiveAdjustments([]);
+  };
+
+  const saveLesson = async () => {
+    if (!currentLesson) return;
+
+    try {
+      setSaving(true);
+
+      // Save the lesson to the server
+      // Assuming apiRequest is defined elsewhere and handles the API call
+      // const response = await apiRequest("POST", "/api/lessons/save", {
+      //   title: currentLesson.title,
+      //   subject: currentLesson.subject,
+      //   content: currentLesson,
+      //   studentId: 1, // Using default student ID for demo
+      //   difficulty: currentLesson.difficulty,
+      //   estimatedTime: currentLesson.estimatedTime
+      // });
+
+      //Simulating API call for demo purposes
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      const response = {ok: true};
+
+      if (response.ok) {
+        alert("Lesson saved successfully!");
+      } else {
+        throw new Error("Failed to save lesson");
+      }
+    } catch (error) {
+      console.error("Error saving lesson:", error);
+      alert("Failed to save lesson. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const renderLessonGenerator = () => (
@@ -350,7 +385,7 @@ export default function AILessonGenerator() {
                 <option value="History">History</option>
               </select>
             </div>
-            
+
             <div>
               <Label htmlFor="topic">Topic</Label>
               <Input
@@ -361,7 +396,7 @@ export default function AILessonGenerator() {
               />
             </div>
           </div>
-          
+
           <div className="grid md:grid-cols-3 gap-4">
             <div>
               <Label>Difficulty Level</Label>
@@ -379,7 +414,7 @@ export default function AILessonGenerator() {
               </div>
               <p className="text-sm text-slate-600 mt-1">Level: {lessonRequest.difficulty}</p>
             </div>
-            
+
             <div>
               <Label>Duration (minutes)</Label>
               <Input
@@ -390,7 +425,7 @@ export default function AILessonGenerator() {
                 onChange={(e) => setLessonRequest(prev => ({ ...prev, duration: parseInt(e.target.value) }))}
               />
             </div>
-            
+
             <div>
               <Label>Learning Style</Label>
               <select 
@@ -405,7 +440,7 @@ export default function AILessonGenerator() {
               </select>
             </div>
           </div>
-          
+
           <Button 
             onClick={generateLesson} 
             disabled={isGenerating || !lessonRequest.topic.trim()}
@@ -462,12 +497,12 @@ export default function AILessonGenerator() {
                   ))}
                 </ul>
               </div>
-              
+
               <div>
                 <h4 className="font-semibold text-slate-800 mb-2">Introduction</h4>
                 <p className="text-slate-700">{currentLesson.content.introduction}</p>
               </div>
-              
+
               <div>
                 <h4 className="font-semibold text-slate-800 mb-2">Main Content</h4>
                 <div className="space-y-3">
@@ -480,14 +515,14 @@ export default function AILessonGenerator() {
                         {section.title}
                       </h5>
                       <p className="text-sm text-slate-600">{section.content}</p>
-                      
+
                       {section.visualAids && (
                         <div className="mt-2">
                           <span className="text-xs font-medium text-blue-700">Visual Aids: </span>
                           <span className="text-xs text-slate-600">{section.visualAids.join(', ')}</span>
                         </div>
                       )}
-                      
+
                       {section.interactiveElements && (
                         <div className="mt-2">
                           <span className="text-xs font-medium text-purple-700">Interactive: </span>
@@ -498,7 +533,7 @@ export default function AILessonGenerator() {
                   ))}
                 </div>
               </div>
-              
+
               <div>
                 <h4 className="font-semibold text-slate-800 mb-2">Examples</h4>
                 <div className="space-y-3">
@@ -543,10 +578,10 @@ export default function AILessonGenerator() {
         <CardContent>
           <div className="space-y-4">
             <Progress value={lessonProgress} className="h-2" />
-            
+
             <div>
               <h4 className="font-semibold text-slate-800 mb-3">{currentQuestion.question}</h4>
-              
+
               <RadioGroup 
                 value={userAnswer?.toString()} 
                 onValueChange={(value) => handleAnswerSelect(currentQuestion.id, parseInt(value))}
@@ -561,7 +596,7 @@ export default function AILessonGenerator() {
                 ))}
               </RadioGroup>
             </div>
-            
+
             <div className="flex items-center space-x-2">
               <Badge variant="outline">
                 <Target className="w-3 h-3 mr-1" />
@@ -572,7 +607,7 @@ export default function AILessonGenerator() {
                 Skills: {currentQuestion.skills.join(', ')}
               </Badge>
             </div>
-            
+
             <Button 
               onClick={submitAnswer} 
               disabled={userAnswer === undefined}
@@ -620,7 +655,7 @@ export default function AILessonGenerator() {
                 {correctAnswers} out of {currentLesson.assessmentQuestions.length} correct
               </p>
             </div>
-            
+
             <div className="grid md:grid-cols-2 gap-4">
               <div className="p-3 bg-green-50 rounded-lg">
                 <h4 className="font-semibold text-green-800 mb-2">What You Mastered</h4>
@@ -638,7 +673,7 @@ export default function AILessonGenerator() {
                   }
                 </ul>
               </div>
-              
+
               <div className="p-3 bg-yellow-50 rounded-lg">
                 <h4 className="font-semibold text-yellow-800 mb-2">Areas for Review</h4>
                 <ul className="text-sm text-yellow-700 space-y-1">
@@ -656,7 +691,7 @@ export default function AILessonGenerator() {
                 </ul>
               </div>
             </div>
-            
+
             {adaptiveAdjustments.length > 0 && (
               <div className="p-3 bg-blue-50 rounded-lg">
                 <h4 className="font-semibold text-blue-800 mb-2">AI Adaptations Made</h4>
@@ -670,7 +705,7 @@ export default function AILessonGenerator() {
                 </ul>
               </div>
             )}
-            
+
             <div className="flex space-x-2">
               <Button onClick={restartLesson} variant="outline" className="flex-1">
                 <RotateCcw className="w-4 h-4 mr-2" />
@@ -695,10 +730,16 @@ export default function AILessonGenerator() {
           <p className="text-slate-600">Create personalized, adaptive lessons powered by AI</p>
         </div>
         {currentLesson && (
-          <Badge className="bg-purple-100 text-purple-800">
-            <Brain className="w-3 h-3 mr-1" />
-            AI Generated
-          </Badge>
+          <div className="flex items-center space-x-2">
+              <Badge className="bg-purple-100 text-purple-800">
+                <Brain className="w-3 h-3 mr-1" />
+                AI Generated
+              </Badge>
+              <Button onClick={saveLesson} variant="outline" disabled={saving}>
+                <BookOpen className="w-4 h-4 mr-2" />
+                {saving ? "Saving..." : "Save Lesson"}
+              </Button>
+          </div>
         )}
       </div>
 

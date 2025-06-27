@@ -136,6 +136,8 @@ export class MemStorage implements IStorage {
 
   constructor() {
     this.initializeData();
+    this.initializeShopItems();
+    this.initializeLessonContent();
   }
 
   private initializeData() {

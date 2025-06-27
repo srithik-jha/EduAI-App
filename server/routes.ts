@@ -1157,27 +1157,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // User inventory endpoint
-  app.get("/api/users/inventory", (req, res) => {
-    // Mock inventory data - items the user already owns
-    res.json([
-      { shopItemId: 1, purchaseDate: new Date().toISOString() }
-    ]);
+  app.get("/api/users/inventory", async (req, res) => {
+    try {
+      const userId = 1; // Using default user for demo
+      const inventory = await storage.getUserInventory(userId);
+      
+      // Transform to match expected format
+      const formattedInventory = inventory.map(item => ({
+        shopItemId: item.shopItemId,
+        purchaseDate: item.purchasedAt?.toISOString() || new Date().toISOString()
+      }));
+      
+      res.json(formattedInventory);
+    } catch (error) {
+      console.error("Inventory fetch error:", error);
+      res.status(500).json({ error: "Failed to fetch inventory" });
+    }
   });
 
   // Shop purchase endpoint
-  app.post("/api/shop/purchase", (req, res) => {
-    const { itemId } = req.body;
+  app.post("/api/shop/purchase", async (req, res) => {
+    try {
+      const { itemId } = req.body;
+      const userId = 1; // Using default user for demo
 
-    if (!itemId) {
-      return res.status(400).json({ error: "Item ID is required" });
+      if (!itemId) {
+        return res.status(400).json({ error: "Item ID is required" });
+      }
+
+      // Get the item details
+      const item = await storage.getShopItemById(itemId);
+      if (!item) {
+        return res.status(404).json({ error: "Item not found" });
+      }
+
+      // Check if user already owns this item
+      const userInventory = await storage.getUserInventory(userId);
+      const alreadyOwned = userInventory.some(invItem => invItem.shopItemId === itemId);
+      if (alreadyOwned) {
+        return res.status(400).json({ error: "You already own this item" });
+      }
+
+      // Get user's current currency
+      const userCurrency = await storage.getUserCurrency(userId);
+      if (!userCurrency) {
+        return res.status(400).json({ error: "User currency not found" });
+      }
+
+      const currentAmount = item.currency === 'eduCoins' ? (userCurrency.eduCoins || 0) : (userCurrency.gems || 0);
+
+      if (currentAmount < item.price) {
+        return res.status(400).json({ error: `Insufficient ${item.currency}` });
+      }
+
+      // Deduct currency and add item to inventory
+      await storage.purchaseItem(userId, itemId, item.currency, item.price);
+
+      res.json({ 
+        success: true, 
+        message: "Item purchased successfully",
+        itemId 
+      });
+    } catch (error) {
+      console.error("Purchase error:", error);
+      res.status(500).json({ error: "Failed to purchase item" });
     }
-
-    // Mock successful purchase
-    res.json({ 
-      success: true, 
-      message: "Item purchased successfully",
-      itemId 
-    });
   });
 
   const httpServer = createServer(app);

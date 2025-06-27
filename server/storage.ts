@@ -88,8 +88,9 @@ export interface IStorage {
   
   // Shop & Inventory
   getShopItems(category?: string): Promise<ShopItem[]>;
+  getShopItemById(itemId: number): Promise<ShopItem | undefined>;
   getUserInventory(userId: number): Promise<UserInventory[]>;
-  purchaseItem(userId: number, shopItemId: number): Promise<UserInventory>;
+  purchaseItem(userId: number, shopItemId: number, currency: string, price: number): Promise<UserInventory>;
   getUserAvatar(userId: number): Promise<UserAvatar | undefined>;
   updateUserAvatar(userId: number, avatarData: any): Promise<UserAvatar>;
   
@@ -1140,7 +1141,7 @@ export class MemStorage implements IStorage {
     const userCurrency = await this.getUserCurrency(userId);
     if (!userCurrency) throw new Error("User currency not found");
 
-    const currentAmount = userCurrency[currency];
+    const currentAmount = userCurrency[currency] || 0;
     if (currentAmount < amount) throw new Error("Insufficient funds");
 
     return this.updateUserCurrency(userId, { [currency]: currentAmount - amount });
@@ -1151,15 +1152,16 @@ export class MemStorage implements IStorage {
     return category ? items.filter(item => item.category === category) : items;
   }
 
+  async getShopItemById(itemId: number): Promise<ShopItem | undefined> {
+    return this.shopItems.get(itemId);
+  }
+
   async getUserInventory(userId: number): Promise<UserInventory[]> {
     return Array.from(this.userInventories.values()).filter(item => item.userId === userId);
   }
 
-  async purchaseItem(userId: number, shopItemId: number): Promise<UserInventory> {
-    const item = this.shopItems.get(shopItemId);
-    if (!item) throw new Error("Item not found");
-
-    await this.spendCurrency(userId, item.price, item.currency as 'eduCoins' | 'gems');
+  async purchaseItem(userId: number, shopItemId: number, currency: string, price: number): Promise<UserInventory> {
+    await this.spendCurrency(userId, price, currency as 'eduCoins' | 'gems');
 
     const inventory: UserInventory = {
       id: this.currentUserInventoryId++,

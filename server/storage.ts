@@ -1538,16 +1538,14 @@ export class DatabaseStorage implements IStorage {
       const [newCurrency] = await db
         .insert(userCurrency)
         .values({
-          userId,
+          userId: userId,
           eduCoins: amount,
           gems: 0,
           hearts: 5,
           level: 1,
           streak: 0,
-          totalEarned: amount,
-          source,
-          createdAt: new Date(),
-          updatedAt: new Date()
+          xp: 0,
+          totalXp: 0
         })
         .returning();
       return newCurrency;
@@ -1557,7 +1555,6 @@ export class DatabaseStorage implements IStorage {
       .update(userCurrency)
       .set({
         eduCoins: (current.eduCoins || 0) + amount,
-        totalEarned: (current.totalEarned || 0) + amount,
         updatedAt: new Date()
       })
       .where(eq(userCurrency.userId, userId))

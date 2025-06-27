@@ -41,7 +41,7 @@ export default function AICreator({ type, children }: AICreatorProps) {
         setGeneratedContent(content);
         toast({
           title: "Content generated successfully!",
-          description: `Your ${type} has been created with AI assistance and saved to your library.`
+          description: `Your ${type} has been created with AI assistance.`
         });
       });
     },
@@ -54,6 +54,40 @@ export default function AICreator({ type, children }: AICreatorProps) {
     }
   });
 
+  const saveContentMutation = useMutation({
+    mutationFn: () => apiRequest("POST", "/api/teacher/2/save-content", {
+      type,
+      title: generatedContent.title,
+      subject: formData.subject,
+      gradeLevel: formData.gradeLevel,
+      content: generatedContent
+    }),
+    onSuccess: () => {
+      toast({
+        title: "Content saved successfully!",
+        description: `Your ${type} has been saved to your content library.`
+      });
+      setOpen(false);
+      setGeneratedContent(null);
+      setFormData({
+        subject: "",
+        gradeLevel: "",
+        topic: "",
+        objectives: "",
+        duration: "",
+        state: "",
+        standards: []
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Save failed",
+        description: "There was an error saving the content. Please try again.",
+        variant: "destructive"
+      });
+    }
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     generateContentMutation.mutate(formData);
@@ -61,6 +95,12 @@ export default function AICreator({ type, children }: AICreatorProps) {
 
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleSaveContent = () => {
+    if (generatedContent) {
+      saveContentMutation.mutate();
+    }
   };
 
   const getTitle = () => {
@@ -327,7 +367,12 @@ export default function AICreator({ type, children }: AICreatorProps) {
             
             {generatedContent && (
               <div className="mt-4 flex gap-2">
-                <Button className="flex-1 bg-edu-blue hover:bg-edu-blue/90 text-white">
+                <Button 
+                  className="flex-1 bg-edu-blue hover:bg-edu-blue/90 text-white"
+                  onClick={handleSaveContent}
+                  disabled={saveContentMutation.isPending}
+                >
+                  {saveContentMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                   Save {type.charAt(0).toUpperCase() + type.slice(1)}
                 </Button>
                 <Button variant="outline" onClick={() => setGeneratedContent(null)}>

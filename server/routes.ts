@@ -846,6 +846,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/teacher/:teacherId/save-content", async (req, res) => {
+    try {
+      const teacherId = parseInt(req.params.teacherId);
+      const { type, title, subject, gradeLevel, content } = req.body;
+
+      const savedContent = await storage.createGeneratedContent({
+        teacherId,
+        type,
+        title,
+        subject,
+        gradeLevel,
+        content
+      });
+
+      res.json(savedContent);
+    } catch (error) {
+      console.error("Save content error:", error);
+      res.status(500).json({ error: "Failed to save content" });
+    }
+  });
+
   // AI Interactions tracking
   app.get("/api/teacher/:teacherId/ai-interactions", async (req, res) => {
     try {

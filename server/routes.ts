@@ -810,7 +810,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Announcements and notifications
   app.post("/api/announcements", async (req, res) => {
     try {
-```text
       const { classId, senderId, content, title } = req.body;
 
       const announcement = await storage.createAnnouncement(

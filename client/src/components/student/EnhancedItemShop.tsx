@@ -171,6 +171,12 @@ export default function EnhancedItemShop() {
 
   const { data: shopItems, isLoading } = useQuery({
     queryKey: ["/api/shop/items", selectedCategory],
+    queryFn: () => {
+      const url = selectedCategory 
+        ? `/api/shop/items?category=${selectedCategory}`
+        : '/api/shop/items';
+      return fetch(url).then(res => res.json());
+    },
     enabled: true
   });
 

@@ -117,6 +117,12 @@ EduAI is a comprehensive educational platform designed to serve students, teache
 
 ## Changelog
 
+- June 27, 2025: Updated shop with comprehensive item categories and proper filtering
+  - Replaced old repeated shop items with comprehensive categories from user specifications
+  - Added 6 distinct categories: Avatar Customization, Learning Boosters, Themed Study Packs, Wellness Enhancements, Achievement Badges, Social Celebration Tokens
+  - Implemented proper category filtering so items are sorted into their respective sections
+  - Fixed API endpoints to use storage system instead of hardcoded items
+  - Updated shop interface with clean tab navigation for all categories
 - June 25, 2025: Enhanced gamification system with EduCoins, virtual item shop, and topic-specific lessons
   - Added comprehensive virtual currency system (EduCoins, Gems, Hearts, Streaks)
   - Implemented full-featured item shop with avatar customization, learning boosters, themed packs, wellness rewards, achievement badges, and social sharing items

@@ -350,7 +350,11 @@ export default function WellnessSection() {
                     <p className="text-sm text-blue-600 mb-3">
                       Get personalized strategies for managing academic stress and anxiety.
                     </p>
-                    <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
+                    <Button 
+                      size="sm" 
+                      className="bg-blue-600 hover:bg-blue-700"
+                      onClick={() => setArticleDialog({isOpen: true, topic: "Stress Management Techniques for Students"})}
+                    >
                       Start Session
                     </Button>
                   </Card>
@@ -360,7 +364,11 @@ export default function WellnessSection() {
                     <p className="text-sm text-green-600 mb-3">
                       Talk through your feelings and get emotional support when needed.
                     </p>
-                    <Button size="sm" className="bg-green-600 hover:bg-green-700">
+                    <Button 
+                      size="sm" 
+                      className="bg-green-600 hover:bg-green-700"
+                      onClick={() => setArticleDialog({isOpen: true, topic: "Emotional Support and Mood Management for Students"})}
+                    >
                       Start Session
                     </Button>
                   </Card>
@@ -370,7 +378,11 @@ export default function WellnessSection() {
                     <p className="text-sm text-purple-600 mb-3">
                       Learn how to balance academics with personal well-being.
                     </p>
-                    <Button size="sm" className="bg-purple-600 hover:bg-purple-700">
+                    <Button 
+                      size="sm" 
+                      className="bg-purple-600 hover:bg-purple-700"
+                      onClick={() => setArticleDialog({isOpen: true, topic: "Study-Life Balance Strategies for Academic Success"})}
+                    >
                       Start Session
                     </Button>
                   </Card>
@@ -380,7 +392,11 @@ export default function WellnessSection() {
                     <p className="text-sm text-orange-600 mb-3">
                       Set achievable wellness goals and track your progress.
                     </p>
-                    <Button size="sm" className="bg-orange-600 hover:bg-orange-700">
+                    <Button 
+                      size="sm" 
+                      className="bg-orange-600 hover:bg-orange-700"
+                      onClick={() => setArticleDialog({isOpen: true, topic: "Goal Setting and Achievement Strategies for Students"})}
+                    >
                       Start Session
                     </Button>
                   </Card>

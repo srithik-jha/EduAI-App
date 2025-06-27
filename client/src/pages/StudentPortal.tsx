@@ -22,6 +22,7 @@ import PersonalizedLearning from "@/components/student/PersonalizedLearning";
 import AILessonGenerator from "@/components/student/AILessonGenerator";
 import SmartStudyPlanner from "@/components/student/SmartStudyPlanner";
 import EnhancedItemShop from "@/components/student/EnhancedItemShop";
+import AnimatedAchievementShowcase from "@/components/student/AnimatedAchievementShowcase";
 import RewardsOnly from "@/components/student/RewardsOnly";
 import { useAuth } from "@/contexts/AuthContext";
 import { 
@@ -106,7 +107,24 @@ export default function StudentPortal() {
       id: "progress",
       label: "Progress & Achievements",
       icon: Trophy,
-      component: ProgressAchievements
+      component: () => (
+        <div className="space-y-6">
+          <div>
+            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+              <Trophy className="h-5 w-5" />
+              Achievement Showcase & Collaborative Rewards
+            </h3>
+            <AnimatedAchievementShowcase />
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+              <Star className="h-5 w-5" />
+              Personal Progress Overview
+            </h3>
+            <ProgressAchievements />
+          </div>
+        </div>
+      )
     },
     {
       id: "ai-tutor",

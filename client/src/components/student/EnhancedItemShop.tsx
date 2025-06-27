@@ -22,10 +22,84 @@ interface ShopItemDisplayProps {
   isPurchasing: boolean;
 }
 
+function InventoryItemDisplay({ item, purchaseDate }: { item: ShopItem, purchaseDate?: string }) {
+  const getCategoryIcon = (category: string) => {
+    switch (category) {
+      case 'avatar': return Palette;
+      case 'booster': return Zap;
+      case 'theme': return Sparkles;
+      case 'wellness': return Flower2;
+      case 'badge': return Trophy;
+      case 'social': return Users;
+      default: return Gift;
+    }
+  };
+
+  const getCategoryColor = (category: string) => {
+    switch (category) {
+      case 'avatar': return 'purple';
+      case 'booster': return 'yellow';
+      case 'theme': return 'blue';
+      case 'wellness': return 'green';
+      case 'badge': return 'orange';
+      case 'social': return 'pink';
+      default: return 'gray';
+    }
+  };
+
+  const IconComponent = getCategoryIcon(item.category);
+  const color = getCategoryColor(item.category);
+
+  return (
+    <Card className="h-full border-2 border-green-200 bg-green-50">
+      <CardHeader className="pb-2">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center">
+            <IconComponent className={`w-5 h-5 mr-2 text-${color}-600`} />
+            <Badge variant="outline" className={`bg-${color}-100 text-${color}-700 border-${color}-300`}>
+              {item.category}
+            </Badge>
+          </div>
+          <Badge className="bg-green-500 text-white">
+            Owned
+          </Badge>
+        </div>
+        <CardTitle className="text-lg">{item.name}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <p className="text-gray-600 text-sm mb-4">{item.description}</p>
+        
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-gray-500">Original Price:</span>
+            <div className="flex items-center">
+              {item.currency === 'eduCoins' ? (
+                <Coins className="w-4 h-4 text-orange-500 mr-1" />
+              ) : (
+                <Gem className="w-4 h-4 text-purple-500 mr-1" />
+              )}
+              <span className="font-semibold">{item.price}</span>
+            </div>
+          </div>
+          
+          {purchaseDate && (
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-gray-500">Purchased:</span>
+              <span className="text-gray-700">
+                {new Date(purchaseDate).toLocaleDateString()}
+              </span>
+            </div>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 function ShopItemDisplay({ item, userCurrency, onPurchase, isOwned, isPurchasing }: ShopItemDisplayProps) {
   const canAfford = item.currency === 'eduCoins' 
-    ? userCurrency.eduCoins >= item.price 
-    : userCurrency.gems >= item.price;
+    ? (userCurrency.eduCoins || 0) >= item.price 
+    : (userCurrency.gems || 0) >= item.price;
 
   const getCategoryIcon = (category: string) => {
     switch (category) {
@@ -172,16 +246,38 @@ export default function EnhancedItemShop() {
   const { data: shopItems, isLoading } = useQuery({
     queryKey: ["/api/shop/items", selectedCategory],
     queryFn: () => {
+      if (selectedCategory === 'inventory') return [];
       const url = selectedCategory 
         ? `/api/shop/items?category=${selectedCategory}`
         : '/api/shop/items';
       return fetch(url).then(res => res.json());
     },
-    enabled: true
+    enabled: selectedCategory !== 'inventory'
   });
 
   const { data: userInventory } = useQuery({
     queryKey: ["/api/users/inventory"]
+  });
+
+  // Query to get detailed info about owned items
+  const { data: ownedItems } = useQuery({
+    queryKey: ["/api/shop/owned-items"],
+    queryFn: async () => {
+      if (!userInventory || userInventory.length === 0) return [];
+      
+      const allItems = await fetch('/api/shop/items').then(res => res.json());
+      const ownedItemIds = new Set(userInventory.map((item: any) => item.shopItemId));
+      
+      return allItems.filter((item: ShopItem) => ownedItemIds.has(item.id))
+        .map((item: ShopItem) => {
+          const inventoryItem = userInventory.find((inv: any) => inv.shopItemId === item.id);
+          return {
+            ...item,
+            purchaseDate: inventoryItem?.purchaseDate || inventoryItem?.purchasedAt
+          };
+        });
+    },
+    enabled: !!userInventory && selectedCategory === 'inventory'
   });
 
   const purchaseItem = useMutation({
@@ -279,7 +375,7 @@ export default function EnhancedItemShop() {
 
       {/* Category Navigation */}
       <Tabs value={selectedCategory || 'all'} onValueChange={(value) => setSelectedCategory(value === 'all' ? undefined : value)}>
-        <TabsList className="grid w-full grid-cols-7">
+        <TabsList className="grid w-full grid-cols-8">
           <TabsTrigger value="all">All</TabsTrigger>
           <TabsTrigger value="avatar">
             <Palette className="w-4 h-4 mr-1" />
@@ -305,6 +401,10 @@ export default function EnhancedItemShop() {
             <Users className="w-4 h-4 mr-1" />
             Social
           </TabsTrigger>
+          <TabsTrigger value="inventory">
+            <ShoppingBag className="w-4 h-4 mr-1" />
+            Inventory
+          </TabsTrigger>
         </TabsList>
 
         {/* Category Descriptions */}
@@ -326,35 +426,59 @@ export default function EnhancedItemShop() {
         )}
 
         {/* Items Grid */}
-        <TabsContent value={selectedCategory || 'all'} className="mt-6">
-          {shopItems && shopItems.length > 0 ? (
+        {selectedCategory === 'inventory' ? (
+          <TabsContent value="inventory" className="mt-6">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {shopItems.map((item: ShopItem) => (
-                <ShopItemDisplay
-                  key={item.id}
-                  item={item}
-                  userCurrency={userCurrency}
-                  onPurchase={(itemId) => purchaseItem.mutate(itemId)}
-                  isOwned={ownedItemIds.has(item.id)}
-                  isPurchasing={purchasingItems.has(item.id)}
-                />
-              ))}
+              {!ownedItems || ownedItems.length === 0 ? (
+                <div className="col-span-full text-center py-12">
+                  <ShoppingBag className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">No items yet</h3>
+                  <p className="text-gray-500">
+                    Purchase items from other tabs to see them here in your inventory.
+                  </p>
+                </div>
+              ) : (
+                ownedItems.map((item: any) => (
+                  <InventoryItemDisplay
+                    key={item.id}
+                    item={item}
+                    purchaseDate={item.purchaseDate}
+                  />
+                ))
+              )}
             </div>
-          ) : (
-            <Card>
-              <CardContent className="p-6 text-center">
-                <Gift className="w-12 h-12 mx-auto mb-4 text-gray-400" />
-                <h3 className="text-lg font-semibold mb-2">No Items Available</h3>
-                <p className="text-gray-600">
-                  {selectedCategory 
-                    ? `No items in the ${selectedCategory} category right now.`
-                    : "The shop is currently being restocked."
-                  }
-                </p>
-              </CardContent>
-            </Card>
-          )}
-        </TabsContent>
+          </TabsContent>
+        ) : (
+          <TabsContent value={selectedCategory || 'all'} className="mt-6">
+            {shopItems && shopItems.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {shopItems.map((item: ShopItem) => (
+                  <ShopItemDisplay
+                    key={item.id}
+                    item={item}
+                    userCurrency={userCurrency}
+                    onPurchase={(itemId) => purchaseItem.mutate(itemId)}
+                    isOwned={ownedItemIds.has(item.id)}
+                    isPurchasing={purchasingItems.has(item.id)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <Card>
+                <CardContent className="p-6 text-center">
+                  <Gift className="w-12 h-12 mx-auto mb-4 text-gray-400" />
+                  <h3 className="text-lg font-semibold mb-2">No Items Available</h3>
+                  <p className="text-gray-600">
+                    {selectedCategory 
+                      ? `No items in the ${selectedCategory} category right now.`
+                      : "The shop is currently being restocked."
+                    }
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+          </TabsContent>
+        )}
       </Tabs>
 
       {/* Earning Tips */}

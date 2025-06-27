@@ -21,6 +21,8 @@ import EnhancedProgress from "@/components/student/EnhancedProgress";
 import PersonalizedLearning from "@/components/student/PersonalizedLearning";
 import AILessonGenerator from "@/components/student/AILessonGenerator";
 import SmartStudyPlanner from "@/components/student/SmartStudyPlanner";
+import EnhancedItemShop from "@/components/student/EnhancedItemShop";
+import RewardsOnly from "@/components/student/RewardsOnly";
 import { useAuth } from "@/contexts/AuthContext";
 import { 
   BookOpen, 
@@ -44,7 +46,8 @@ import {
   BookOpenText,
   TrendingUp,
   Wand2,
-  Calendar as CalendarSchedule
+  Calendar as CalendarSchedule,
+  ShoppingBag
 } from "lucide-react";
 import { mockLearningPaths, mockAssignments } from "@/lib/mockData";
 
@@ -140,17 +143,21 @@ export default function StudentPortal() {
                 <SmartStudyPlanner />
               </div>
             </div>
-            
-            <div>
-              <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                <Gem className="h-5 w-5" />
-                Rewards & Achievements
-              </h3>
-              <RewardsSystem />
-            </div>
           </div>
         </div>
       )
+    },
+    {
+      id: "rewards",
+      label: "Rewards & Achievements",
+      icon: Trophy,
+      component: () => <RewardsOnly />
+    },
+    {
+      id: "shop",
+      label: "EduShop",
+      icon: ShoppingBag,
+      component: () => <EnhancedItemShop />
     },
     {
       id: "social",

@@ -18,7 +18,6 @@ import RewardsSystem from "@/components/student/RewardsSystem";
 import SocialFeatures from "@/components/student/SocialFeatures";
 import StoryMode from "@/components/student/StoryMode";
 import EnhancedProgress from "@/components/student/EnhancedProgress";
-import PersonalizedLearning from "@/components/student/PersonalizedLearning";
 import AILessonGenerator from "@/components/student/AILessonGenerator";
 import SmartStudyPlanner from "@/components/student/SmartStudyPlanner";
 import EnhancedItemShop from "@/components/student/EnhancedItemShop";
@@ -69,18 +68,9 @@ export default function StudentPortal() {
       icon: BookOpen,
       component: () => (
         <div className="space-y-6">
-          <div className="grid gap-6 lg:grid-cols-2">
-            <div>
-              <h3 className="text-lg font-semibold mb-4">My Learning Paths</h3>
-              <LearningPaths paths={mockLearningPaths} />
-            </div>
-            <div>
-              <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                <Brain className="h-5 w-5" />
-                AI-Powered Learning
-              </h3>
-              <PersonalizedLearning />
-            </div>
+          <div>
+            <h3 className="text-lg font-semibold mb-4">My Learning Paths</h3>
+            <LearningPaths paths={mockLearningPaths} />
           </div>
         </div>
       )

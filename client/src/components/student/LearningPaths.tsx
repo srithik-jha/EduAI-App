@@ -10,8 +10,7 @@ import { type LearningPath } from "@shared/schema";
 import TailoredProblemGenerator from "./TailoredProblemGenerator";
 import DiverseLessonPaths from "./DiverseLessonPaths";
 import EnhancedLessonPlayer from "./EnhancedLessonPlayer";
-import EnhancedItemShop from "./EnhancedItemShop";
-import { BookOpen, Play, Brain, ExternalLink, Clock, Star, ShoppingBag, Coins } from "lucide-react";
+import { BookOpen, Play, Brain, ExternalLink, Clock, Star, Coins } from "lucide-react";
 import ArticleDialog from "@/components/ArticleDialog";
 import LessonTree from "./LessonTree";
 
@@ -56,15 +55,11 @@ export default function LearningPaths({ paths }: LearningPathsProps) {
         </CardHeader>
         <CardContent>
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-5">
+            <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger value="paths">Active Paths</TabsTrigger>
               <TabsTrigger value="diverse-paths">Diverse Learning</TabsTrigger>
               <TabsTrigger value="lesson-tree">Lesson Tree</TabsTrigger>
               <TabsTrigger value="ai-resources">AI Resources</TabsTrigger>
-              <TabsTrigger value="shop">
-                <ShoppingBag className="w-4 h-4 mr-1" />
-                Recommendations
-              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="paths" className="mt-6">

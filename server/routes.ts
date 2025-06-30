@@ -13,7 +13,7 @@ import {
   insertGeneratedContentSchema,
   insertClassSchema
 } from "@shared/schema";
-import { generateParentResource, generateLearningResources, generateWellnessContent, generateArticle, generateAssignment } from "./ai-service";
+import { generateParentResource, generateLearningResources, generateWellnessContent, generateArticle, generateAssignment, generateAIResponse } from "./ai-service";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication routes
@@ -439,8 +439,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { studentId, question } = req.body;
 
-      // Get intelligent AI response using OpenAI
-      const response = await generateIntelligentAIResponse(question);
+      // Get intelligent AI response using Google Gemini
+      const response = await generateAIResponse(question);
 
       const interactionData = {
         studentId,
@@ -469,98 +469,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return 'English';
     }
     return null;
-  }
-
-  async function generateIntelligentAIResponse(question: string): Promise<string> {
-    try {
-      // Import OpenAI here to avoid issues if not available
-      const OpenAI = (await import('openai')).default;
-      const openai = new OpenAI({ 
-        apiKey: process.env.OPENAI_API_KEY 
-      });
-
-      const completion = await openai.chat.completions.create({
-        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
-        messages: [
-          {
-            role: "system",
-            content: `You are an intelligent AI tutor for students. You should:
-- Provide clear, educational explanations appropriate for students
-- Break down complex concepts into understandable parts
-- Use examples and analogies when helpful
-- Encourage learning and critical thinking
-- Be supportive and patient
-- Ask follow-up questions to ensure understanding
-- Keep responses concise but thorough (aim for 2-4 sentences)
-- Adapt your language to be accessible for students`
-          },
-          {
-            role: "user",
-            content: question
-          }
-        ],
-        max_tokens: 300,
-        temperature: 0.7
-      });
-
-      return completion.choices[0].message.content || "I apologize, but I'm having trouble processing your question right now. Could you try rephrasing it?";
-    } catch (error) {
-      console.error("OpenAI API error:", error);
-      // Fallback to basic response if OpenAI fails
-      return generateBasicFallbackResponse(question);
-    }
-  }
-
-  function generateBasicFallbackResponse(question: string): string {
-    const lowerQuestion = question.toLowerCase();
-
-    // Greetings
-    if (lowerQuestion.includes('hello') || lowerQuestion.includes('hi') || lowerQuestion.includes('hey')) {
-      return "Hello! I'm your AI learning assistant. I can help you with math, science, English, history, and many other subjects. What would you like to explore today?";
-    }
-
-    // Math topics
-    if (lowerQuestion.includes('math') || lowerQuestion.includes('algebra') || lowerQuestion.includes('geometry') || lowerQuestion.includes('calculus')) {
-      if (lowerQuestion.includes('equation')) {
-        return "Equations are mathematical statements that show two expressions are equal. For example, 2x + 5 = 13. To solve this, we subtract 5 from both sides (2x = 8), then divide by 2 (x = 4). What specific type of equation are you working with?";
-      }
-      if (lowerQuestion.includes('fraction')) {
-        return "Fractions represent parts of a whole. The top number (numerator) tells us how many parts we have, and the bottom number (denominator) tells us how many parts we have, and the bottom number (denominator) tells us how many parts make up the whole. For example, 3/4 means 3 out of 4 equal parts. What would you like to know about fractions?";
-      }
-      return "Math builds logical thinking skills! Whether you're working with numbers, patterns, or problem-solving, I can help break down concepts step by step. What specific math topic are you studying?";
-    }
-
-    // Science topics
-    if (lowerQuestion.includes('science') || lowerQuestion.includes('chemistry') || lowerQuestion.includes('physics') || lowerQuestion.includes('biology')) {
-      if (lowerQuestion.includes('photosynthesis')) {
-        return "Photosynthesis is how plants make their own food using sunlight, water, and carbon dioxide. The process happens in chloroplasts and produces glucose (sugar) and oxygen. The simple equation is: 6CO₂ + 6H₂O + light energy → C₆H₁₂O₆ + 6O₂. What aspect of photosynthesis interests you most?";
-      }
-      if (lowerQuestion.includes('gravity') || lowerQuestion.includes('force')) {
-        return "Gravity is a fundamental force that attracts objects with mass toward each other. On Earth, gravity pulls everything toward the center at about 9.8 m/s². This is why objects fall down and why we stay on the ground! What would you like to explore about forces?";
-      }
-      return "Science helps us understand the natural world through observation and experimentation. Whether it's chemistry reactions, physics principles, or biological processes, I can explain concepts with real-world examples. What science topic are you curious about?";
-    }
-
-    // English/Language Arts
-    if (lowerQuestion.includes('english') || lowerQuestion.includes('writing') || lowerQuestion.includes('essay') || lowerQuestion.includes('grammar')) {
-      if (lowerQuestion.includes('essay')) {
-        return "A good essay has three main parts: introduction (hook + thesis), body paragraphs (evidence + analysis), and conclusion (summary + final thoughts). Start with an outline to organize your ideas before writing. What type of essay are you working on?";
-      }
-      return "Strong writing skills help you express ideas clearly and persuasively. Whether you're working on grammar, vocabulary, creative writing, or essay structure, I can provide guidance and examples. What writing challenge are you facing?";
-    }
-
-    // History
-    if (lowerQuestion.includes('history') || lowerQuestion.includes('war') || lowerQuestion.includes('ancient') || lowerQuestion.includes('revolution')) {
-      return "History teaches us about past events, cultures, and civilizations to help us understand the present. Every historical event has causes, effects, and lasting impacts on society. What historical period or event would you like to explore?";
-    }
-
-    // Study skills
-    if (lowerQuestion.includes('study') || lowerQuestion.includes('homework') || lowerQuestion.includes('test') || lowerQuestion.includes('exam')) {
-      return "Effective studying involves active learning: summarize key points, create flashcards, practice problems, and teach concepts to someone else. Break large topics into smaller chunks and review regularly rather than cramming. What subject are you preparing for?";
-    }
-
-    // Default response with more specific guidance
-    return "I'm here to help you learn! I can assist with:\n\n📚 Math (equations, fractions, geometry, algebra)\n🔬 Science (physics, chemistry, biology)\n✍️ English (writing, grammar, essays)\n📜 History (events, civilizations, causes & effects)\n📖 Study skills (homework strategies, test prep)\n\nWhat specific topic or question can I help you with today?";
   }
 
   // Wellness check-ins

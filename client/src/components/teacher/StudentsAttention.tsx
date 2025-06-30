@@ -45,6 +45,62 @@ export default function StudentsAttention({ students }: StudentsAttentionProps) 
       issue: "Difficulty with problem-solving approach",
       performance: "Needs additional support",
       severity: "medium"
+    },
+    {
+      id: 5,
+      name: "Aisha Patel",
+      issue: "Test anxiety impacting performance",
+      performance: "Scored 20% below class average",
+      severity: "high"
+    },
+    {
+      id: 6,
+      name: "David Kim",
+      issue: "Disengaged during group activities",
+      performance: "Participation dropped significantly",
+      severity: "medium"
+    },
+    {
+      id: 7,
+      name: "Maya Johnson",
+      issue: "Reading comprehension challenges",
+      performance: "Struggling with complex texts",
+      severity: "high"
+    },
+    {
+      id: 8,
+      name: "Lucas Martinez",
+      issue: "Math foundation gaps",
+      performance: "Basic operations need review",
+      severity: "medium"
+    },
+    {
+      id: 9,
+      name: "Zoe Anderson",
+      issue: "Time management issues",
+      performance: "Consistently late with assignments",
+      severity: "low"
+    },
+    {
+      id: 10,
+      name: "Ethan Brown",
+      issue: "Social anxiety affecting participation",
+      performance: "Avoids class discussions",
+      severity: "medium"
+    },
+    {
+      id: 11,
+      name: "Isabella Garcia",
+      issue: "English language barriers",
+      performance: "Difficulty with academic vocabulary",
+      severity: "high"
+    },
+    {
+      id: 12,
+      name: "Noah Wilson",
+      issue: "Attention span concerns",
+      performance: "Frequently distracted in class",
+      severity: "medium"
     }
   ];
 

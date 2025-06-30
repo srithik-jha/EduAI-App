@@ -51,12 +51,17 @@ app.use((req, res, next) => {
   // ALWAYS serve the app on port 5000
   // this serves both the API and the client.
   // It is the only port that is not firewalled.
-  const port = 5000;
+  const port = process.env.PORT ? parseInt(process.env.PORT) : 5000;
   
   server.on('error', (err: any) => {
     if (err.code === 'EADDRINUSE') {
-      console.error(`Port ${port} is already in use. Exiting...`);
-      process.exit(1);
+      console.error(`Port ${port} is already in use. Attempting to retry in 2 seconds...`);
+      setTimeout(() => {
+        server.close();
+        server.listen(port, "0.0.0.0", () => {
+          log(`serving on port ${port}`);
+        });
+      }, 2000);
     } else {
       console.error('Server error:', err);
       process.exit(1);
@@ -65,6 +70,9 @@ app.use((req, res, next) => {
 
   server.listen(port, "0.0.0.0", () => {
     log(`serving on port ${port}`);
+    if (process.env.NODE_ENV === "development") {
+      log(`Access the application at: http://localhost:${port}`);
+    }
   });
 
   // Graceful shutdown handling

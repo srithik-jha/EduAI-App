@@ -61,19 +61,27 @@ app.use((req, res, next) => {
   // It is the only port that is not firewalled.
   const port = 5000;
   
-  server.on('error', (err: any) => {
-    if (err.code === 'EADDRINUSE') {
-      console.error(`Port ${port} is already in use. Exiting to allow restart...`);
-      process.exit(1);
-    } else {
-      console.error('Server error:', err);
-      process.exit(1);
-    }
-  });
+  const startServer = () => {
+    server.removeAllListeners();
+    
+    server.on('error', (err: any) => {
+      if (err.code === 'EADDRINUSE') {
+        console.log(`Port ${port} is in use, waiting 3 seconds before retry...`);
+        setTimeout(() => {
+          startServer();
+        }, 3000);
+      } else {
+        console.error('Server error:', err);
+        process.exit(1);
+      }
+    });
 
-  server.listen(port, "0.0.0.0", () => {
-    log(`serving on port ${port}`);
-  });
+    server.listen(port, "0.0.0.0", () => {
+      log(`serving on port ${port}`);
+    });
+  };
+
+  startServer();
 
   // Graceful shutdown handling
   process.on('SIGTERM', () => {

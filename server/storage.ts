@@ -16,10 +16,9 @@ import {
   UserAvatar, InsertUserAvatar,
   LessonContent, InsertLessonContent
 } from "../shared/schema";
-// Temporarily comment out database imports to isolate issue
-// import { db } from "./db";
-// import { eq } from "drizzle-orm";
-// import { users, learningPaths, assignments, achievements, wellnessCheckins, classes, activities, messages, aiInteractions, generatedContent, classEnrollments, userCurrency, shopItems, userInventory, userAvatar, lessonContent } from "../shared/schema";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
+import { users, learningPaths, assignments, achievements, wellnessCheckins, classes, activities, messages, aiInteractions, generatedContent, classEnrollments, userCurrency, shopItems, userInventory, userAvatar, lessonContent } from "../shared/schema";
 
 export interface IStorage {
   // Users
@@ -1226,6 +1225,10 @@ export class MemStorage implements IStorage {
     const content: LessonContent = {
       id: this.currentLessonContentId++,
       ...insertContent,
+      difficulty: insertContent.difficulty ?? null,
+      adaptiveElements: insertContent.adaptiveElements ?? null,
+      estimatedDuration: insertContent.estimatedDuration ?? null,
+      requiredLevel: insertContent.requiredLevel ?? null,
       createdAt: new Date()
     };
     this.lessonContents.set(content.id, content);
@@ -1616,6 +1619,11 @@ export class DatabaseStorage implements IStorage {
       return await db.select().from(shopItems).where(eq(shopItems.category, category));
     }
     return await db.select().from(shopItems);
+  }
+
+  async getShopItemById(itemId: number): Promise<ShopItem | undefined> {
+    const [item] = await db.select().from(shopItems).where(eq(shopItems.id, itemId));
+    return item || undefined;
   }
 
   async getUserInventory(userId: number): Promise<UserInventory[]> {

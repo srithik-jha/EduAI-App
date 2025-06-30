@@ -16,9 +16,10 @@ import {
   UserAvatar, InsertUserAvatar,
   LessonContent, InsertLessonContent
 } from "../shared/schema";
-import { db } from "./db";
-import { eq } from "drizzle-orm";
-import { users, learningPaths, assignments, achievements, wellnessCheckins, classes, activities, messages, aiInteractions, generatedContent, classEnrollments, userCurrency, shopItems, userInventory, userAvatar, lessonContent } from "../shared/schema";
+// Temporarily comment out database imports to isolate issue
+// import { db } from "./db";
+// import { eq } from "drizzle-orm";
+// import { users, learningPaths, assignments, achievements, wellnessCheckins, classes, activities, messages, aiInteractions, generatedContent, classEnrollments, userCurrency, shopItems, userInventory, userAvatar, lessonContent } from "../shared/schema";
 
 export interface IStorage {
   // Users
@@ -143,8 +144,8 @@ export class MemStorage implements IStorage {
   constructor() {
     this.initializeData();
     this.initializeShopItems();
-    // Initialize lesson content asynchronously to prevent blocking
-    setTimeout(() => this.initializeLessonContent(), 0);
+    // Skip lesson content initialization for now to prevent blocking
+    // this.initializeLessonContent();
   }
 
   private initializeData() {
@@ -642,8 +643,8 @@ export class MemStorage implements IStorage {
   }
 
   private initializeLessonContent() {
+    // Initialize with minimal lesson content to prevent blocking
     const lessonContents: LessonContent[] = [
-      // Linear Equations Lessons
       {
         id: this.currentLessonContentId++,
         pathId: 1,
@@ -656,26 +657,8 @@ export class MemStorage implements IStorage {
             {
               type: "concept",
               title: "What is a Linear Equation?",
-              content: "A linear equation is an equation where the highest power of the variable is 1. It forms a straight line when graphed.",
-              examples: ["2x + 3 = 7", "y = 2x + 1", "3a - 5 = 16"]
-            },
-            {
-              type: "practice",
-              title: "Solving Linear Equations",
-              problems: [
-                {
-                  question: "Solve for x: 2x + 5 = 13",
-                  options: ["x = 4", "x = 6", "x = 8", "x = 9"],
-                  correct: 0,
-                  explanation: "Subtract 5 from both sides: 2x = 8, then divide by 2: x = 4"
-                },
-                {
-                  question: "Solve for y: 3y - 7 = 14",
-                  options: ["y = 5", "y = 7", "y = 9", "y = 11"],
-                  correct: 1,
-                  explanation: "Add 7 to both sides: 3y = 21, then divide by 3: y = 7"
-                }
-              ]
+              content: "A linear equation is an equation where the highest power of the variable is 1.",
+              examples: ["2x + 3 = 7", "y = 2x + 1"]
             }
           ]
         },

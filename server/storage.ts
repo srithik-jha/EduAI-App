@@ -143,7 +143,8 @@ export class MemStorage implements IStorage {
   constructor() {
     this.initializeData();
     this.initializeShopItems();
-    this.initializeLessonContent();
+    // Initialize lesson content asynchronously to prevent blocking
+    setTimeout(() => this.initializeLessonContent(), 0);
   }
 
   private initializeData() {

@@ -7,7 +7,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Brain, Eye, Headphones, PenTool, Users, BookOpen } from "lucide-react";
+import { Brain, Eye, Headphones, PenTool, Users, BookOpen, ClipboardCheck } from "lucide-react";
+import { AgentWidget } from "@/components/AgenticAI/AgentWidget";
 
 interface AssessmentFormData {
   learningStyle: string;
@@ -89,16 +90,13 @@ export default function Assessment() {
   };
 
   return (
-    <div className="space-y-6">
-      <Card>
+    <div className="space-y-6 relative">
+      <Card className="edu-card">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Brain className="h-5 w-5 text-edu-purple" />
-            Learning Style Assessment
+          <CardTitle className="flex items-center">
+            <ClipboardCheck className="w-5 h-5 mr-2" />
+            Assessments & Tests
           </CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Help us understand how you learn best so we can personalize your experience
-          </p>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
@@ -255,6 +253,13 @@ export default function Assessment() {
           </form>
         </CardContent>
       </Card>
+
+      {/* Assessment Agent Widget */}
+      <AgentWidget 
+        type="study"
+        icon={<Brain className="w-5 h-5 text-purple-500" />}
+        label="Assessment Agent"
+      />
     </div>
   );
 }

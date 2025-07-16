@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -30,7 +29,7 @@ interface QuizQuestion {
   question: string;
   type: 'multiple-choice' | 'true-false' | 'short-answer' | 'essay';
   options?: string[];
-  correctAnswer?: string | number;
+  correctAnswer?: string | number | boolean;
   points: number;
   explanation: string;
 }
@@ -58,7 +57,32 @@ interface ContentViewerProps {
 }
 
 interface UserAnswers {
-  [key: string]: string | number | string[];
+  [key: string]: string | number | boolean | string[];
+}
+
+interface Slide {
+  type: 'title' | 'lesson-step' | 'quiz-intro' | 'quiz-question' | 'assignment-intro' | 'assignment-work' | 'summary';
+  title?: string;
+  subtitle?: string;
+  stepIndex?: number;
+  questionIndex?: number;
+  step?: string;
+  duration?: string;
+  totalQuestions?: number;
+  totalPoints?: number;
+  instructions?: string;
+  estimatedTime?: string;
+  // Question properties
+  question?: string;
+  options?: string[];
+  correctAnswer?: string | number | boolean;
+  points?: number;
+  explanation?: string;
+  // Step properties
+  description?: string;
+  content?: string;
+  activities?: string[];
+  interactive?: any;
 }
 
 export default function ContentViewer({ content, isOpen, onClose }: ContentViewerProps) {
@@ -102,7 +126,7 @@ export default function ContentViewer({ content, isOpen, onClose }: ContentViewe
   const questions = content.content.questions || [];
 
   // Create slideshow structure
-  const allSlides = [];
+  const allSlides: Slide[] = [];
   
   if (content.type === 'lesson') {
     // Add title slide
@@ -139,10 +163,11 @@ export default function ContentViewer({ content, isOpen, onClose }: ContentViewe
     
     // Add each question as a slide
     questions.forEach((question, index) => {
+      const { type: questionType, ...questionProps } = question;
       allSlides.push({
         type: 'quiz-question',
         questionIndex: index,
-        ...question
+        ...questionProps
       });
     });
   } else if (content.type === 'assignment') {
@@ -211,7 +236,7 @@ export default function ContentViewer({ content, isOpen, onClose }: ContentViewe
     setScore(percentage);
   };
 
-  const handleAnswerChange = (questionIndex: number, answer: string | number) => {
+  const handleAnswerChange = (questionIndex: number, answer: string | number | boolean) => {
     setUserAnswers(prev => ({
       ...prev,
       [`question-${questionIndex}`]: answer
@@ -239,9 +264,9 @@ export default function ContentViewer({ content, isOpen, onClose }: ContentViewe
         >
           <div className="w-full truncate">
             {slide.type === 'title' && 'Title'}
-            {slide.type === 'lesson-step' && `Step ${slide.stepIndex + 1}`}
+            {slide.type === 'lesson-step' && `Step ${(slide.stepIndex ?? 0) + 1}`}
             {slide.type === 'quiz-intro' && 'Quiz Intro'}
-            {slide.type === 'quiz-question' && `Q${slide.questionIndex + 1}`}
+            {slide.type === 'quiz-question' && `Q${(slide.questionIndex ?? 0) + 1}`}
             {slide.type === 'assignment-intro' && 'Instructions'}
             {slide.type === 'assignment-work' && 'Work'}
             {slide.type === 'summary' && 'Summary'}
@@ -292,7 +317,7 @@ export default function ContentViewer({ content, isOpen, onClose }: ContentViewe
           <div className="space-y-6">
             <div className="text-center mb-8">
               <Badge variant="outline" className="mb-4">
-                Step {slide.stepIndex + 1} of {slides.length}
+                Step {(slide.stepIndex ?? 0) + 1} of {slides.length}
               </Badge>
               <h2 className="text-3xl font-bold text-slate-800 mb-2">{slide.step}</h2>
               <Badge variant="secondary">{slide.duration}</Badge>
@@ -376,12 +401,13 @@ export default function ContentViewer({ content, isOpen, onClose }: ContentViewe
         );
 
       case 'quiz-question':
-        const question = questions[slide.questionIndex];
+        const questionIndex = slide.questionIndex ?? 0;
+        const question = questions[questionIndex];
         return (
           <div className="space-y-6">
             <div className="text-center mb-8">
               <Badge variant="outline" className="mb-4">
-                Question {slide.questionIndex + 1} of {questions.length}
+                Question {questionIndex + 1} of {questions.length}
               </Badge>
               <div className="flex justify-center">
                 <Badge variant="secondary">{question.points} points</Badge>
@@ -397,14 +423,14 @@ export default function ContentViewer({ content, isOpen, onClose }: ContentViewe
               <CardContent className="space-y-6">
                 {question.type === 'multiple-choice' && question.options && (
                   <RadioGroup 
-                    value={userAnswers[`question-${slide.questionIndex}`]?.toString()} 
-                    onValueChange={(value) => handleAnswerChange(slide.questionIndex, parseInt(value))}
+                    value={userAnswers[`question-${questionIndex}`]?.toString()} 
+                    onValueChange={(value) => handleAnswerChange(questionIndex, parseInt(value))}
                     className="space-y-4"
                   >
-                    {question.options.map((option, optionIndex) => (
+                    {question.options.map((option: string, optionIndex: number) => (
                       <div key={optionIndex} className="flex items-center space-x-3 p-4 rounded-lg border-2 hover:bg-slate-50 transition-colors">
-                        <RadioGroupItem value={optionIndex.toString()} id={`q${slide.questionIndex}-option${optionIndex}`} />
-                        <Label htmlFor={`q${slide.questionIndex}-option${optionIndex}`} className="flex-1 cursor-pointer text-lg">
+                        <RadioGroupItem value={optionIndex.toString()} id={`q${questionIndex}-option${optionIndex}`} />
+                        <Label htmlFor={`q${questionIndex}-option${optionIndex}`} className="flex-1 cursor-pointer text-lg">
                           <span className="font-bold mr-3 text-purple-600">{String.fromCharCode(65 + optionIndex)}.</span>
                           {option}
                         </Label>
@@ -415,17 +441,17 @@ export default function ContentViewer({ content, isOpen, onClose }: ContentViewe
 
                 {question.type === 'true-false' && (
                   <RadioGroup 
-                    value={userAnswers[`question-${slide.questionIndex}`]?.toString()} 
-                    onValueChange={(value) => handleAnswerChange(slide.questionIndex, value === 'true')}
+                    value={userAnswers[`question-${questionIndex}`]?.toString()} 
+                    onValueChange={(value) => handleAnswerChange(questionIndex, value === 'true')}
                     className="space-y-4"
                   >
                     <div className="flex items-center space-x-3 p-4 rounded-lg border-2 hover:bg-slate-50">
-                      <RadioGroupItem value="true" id={`q${slide.questionIndex}-true`} />
-                      <Label htmlFor={`q${slide.questionIndex}-true`} className="cursor-pointer text-lg font-medium">True</Label>
+                      <RadioGroupItem value="true" id={`q${questionIndex}-true`} />
+                      <Label htmlFor={`q${questionIndex}-true`} className="cursor-pointer text-lg font-medium">True</Label>
                     </div>
                     <div className="flex items-center space-x-3 p-4 rounded-lg border-2 hover:bg-slate-50">
-                      <RadioGroupItem value="false" id={`q${slide.questionIndex}-false`} />
-                      <Label htmlFor={`q${slide.questionIndex}-false`} className="cursor-pointer text-lg font-medium">False</Label>
+                      <RadioGroupItem value="false" id={`q${questionIndex}-false`} />
+                      <Label htmlFor={`q${questionIndex}-false`} className="cursor-pointer text-lg font-medium">False</Label>
                     </div>
                   </RadioGroup>
                 )}
@@ -433,8 +459,8 @@ export default function ContentViewer({ content, isOpen, onClose }: ContentViewe
                 {question.type === 'short-answer' && (
                   <Input 
                     placeholder="Enter your answer..." 
-                    value={userAnswers[`question-${slide.questionIndex}`] || ''} 
-                    onChange={(e) => handleAnswerChange(slide.questionIndex, e.target.value)}
+                    value={String(userAnswers[`question-${questionIndex}`] || '')} 
+                    onChange={(e) => handleAnswerChange(questionIndex, e.target.value)}
                     className="text-lg p-4" 
                   />
                 )}
@@ -443,8 +469,8 @@ export default function ContentViewer({ content, isOpen, onClose }: ContentViewe
                   <Textarea 
                     placeholder="Write your essay here..." 
                     rows={8} 
-                    value={userAnswers[`question-${slide.questionIndex}`] || ''} 
-                    onChange={(e) => handleAnswerChange(slide.questionIndex, e.target.value)}
+                    value={String(userAnswers[`question-${questionIndex}`] || '')} 
+                    onChange={(e) => handleAnswerChange(questionIndex, e.target.value)}
                     className="text-lg p-4" 
                   />
                 )}
@@ -486,7 +512,7 @@ export default function ContentViewer({ content, isOpen, onClose }: ContentViewe
                   id="assignment-response"
                   placeholder="Write your assignment response here..."
                   rows={12}
-                  value={userAnswers['assignment-response'] || ''}
+                  value={String(userAnswers['assignment-response'] || '')}
                   onChange={(e) => setUserAnswers(prev => ({ ...prev, 'assignment-response': e.target.value }))}
                   className="w-full text-lg p-4"
                 />

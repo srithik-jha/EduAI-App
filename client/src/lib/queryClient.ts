@@ -23,6 +23,33 @@ export async function apiRequest(
   return res;
 }
 
+// Helper: API request with automatic refresh
+export async function apiRequestWithRefresh(
+  method: string,
+  url: string,
+  data?: unknown | undefined
+): Promise<Response> {
+  let res = await fetch(url, {
+    method,
+    headers: data ? { "Content-Type": "application/json" } : {},
+    body: data ? JSON.stringify(data) : undefined,
+    credentials: "include",
+  });
+  if (res.status === 401) {
+    // Try to refresh token
+    await fetch("/api/auth/refresh", { method: "POST", credentials: "include" });
+    // Retry original request
+    res = await fetch(url, {
+      method,
+      headers: data ? { "Content-Type": "application/json" } : {},
+      body: data ? JSON.stringify(data) : undefined,
+      credentials: "include",
+    });
+  }
+  await throwIfResNotOk(res);
+  return res;
+}
+
 type UnauthorizedBehavior = "returnNull" | "throw";
 export const getQueryFn: <T>(options: {
   on401: UnauthorizedBehavior;

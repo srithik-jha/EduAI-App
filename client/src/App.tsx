@@ -13,9 +13,21 @@ import Navigation from "@/components/Navigation";
 import AccessibilityControls from "@/components/AccessibilityControls";
 import { useAccessibility } from "@/hooks/useAccessibility";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import ClassEnrollment from "@/components/student/ClassEnrollment";
+import { useLocation } from "wouter";
 
 function Router() {
   const { user, isLoading } = useAuth();
+  const [location] = useLocation();
+
+  // Helper to extract ?code=... from /join
+  function getJoinCode() {
+    if (location.startsWith("/join")) {
+      const params = new URLSearchParams(location.split("?")[1]);
+      return params.get("code") || "";
+    }
+    return "";
+  }
 
   if (isLoading) {
     return (
@@ -33,6 +45,7 @@ function Router() {
         <Route path="/student" component={Auth} />
         <Route path="/teacher" component={Auth} />
         <Route path="/parent" component={Auth} />
+        <Route path="/join" component={() => <ClassEnrollment initialCode={getJoinCode()} />} />
         <Route component={Home} />
       </Switch>
     );
@@ -58,6 +71,7 @@ function Router() {
       <Route path="/student" component={getRoleBasedComponent('student', StudentPortal)} />
       <Route path="/teacher" component={getRoleBasedComponent('teacher', TeacherPortal)} />
       <Route path="/parent" component={getRoleBasedComponent('parent', ParentPortal)} />
+      <Route path="/join" component={() => <ClassEnrollment initialCode={getJoinCode()} />} />
       <Route component={NotFound} />
     </Switch>
   );

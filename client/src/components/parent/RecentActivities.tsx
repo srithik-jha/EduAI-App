@@ -61,11 +61,11 @@ export default function RecentActivities({ activities }: RecentActivitiesProps) 
 
   const getActivityColor = (type: string) => {
     switch (type) {
-      case "assignment": return "edu-blue";
-      case "game": return "edu-green";
-      case "lesson": return "edu-orange";
-      case "quiz": return "edu-purple";
-      default: return "slate";
+      case "assignment": return "bg-edu-blue";
+      case "game": return "bg-edu-green";
+      case "lesson": return "bg-edu-orange";
+      case "quiz": return "bg-edu-purple";
+      default: return "bg-slate-500";
     }
   };
 
@@ -143,7 +143,7 @@ export default function RecentActivities({ activities }: RecentActivitiesProps) 
                 className="flex items-center justify-between p-4 bg-slate-50 rounded-lg hover:bg-slate-100 transition-colors"
               >
                 <div className="flex items-center flex-1">
-                  <div className={`bg-${color} w-10 h-10 rounded-full flex items-center justify-center mr-4`}>
+                  <div className={`${color} w-10 h-10 rounded-full flex items-center justify-center mr-4`}>
                     <IconComponent className="w-5 h-5 text-white" />
                   </div>
                   <div className="flex-1 min-w-0">

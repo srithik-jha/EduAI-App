@@ -28,11 +28,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Check if user is logged in from localStorage
     const savedUser = localStorage.getItem("user");
-    if (savedUser) {
+    const loginTimestamp = localStorage.getItem("loginTimestamp");
+    const maxSessionAge = 30 * 24 * 60 * 60 * 1000; // 30 days
+    if (savedUser && loginTimestamp) {
       try {
-        setUser(JSON.parse(savedUser));
+        const timestamp = parseInt(loginTimestamp, 10);
+        if (Date.now() - timestamp > maxSessionAge) {
+          // Session expired
+          localStorage.removeItem("user");
+          localStorage.removeItem("loginTimestamp");
+          setUser(null);
+        } else {
+          setUser(JSON.parse(savedUser));
+        }
       } catch (error) {
         localStorage.removeItem("user");
+        localStorage.removeItem("loginTimestamp");
       }
     }
     setIsLoading(false);
@@ -41,11 +52,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = (userData: User) => {
     setUser(userData);
     localStorage.setItem("user", JSON.stringify(userData));
+    localStorage.setItem("loginTimestamp", Date.now().toString());
   };
 
   const logout = () => {
     setUser(null);
     localStorage.removeItem("user");
+    localStorage.removeItem("loginTimestamp");
     window.location.href = "/";
   };
 

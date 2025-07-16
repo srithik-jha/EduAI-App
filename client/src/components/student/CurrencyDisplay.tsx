@@ -5,10 +5,31 @@ import {
   Coins, Gem, Star, Flame, Heart, Trophy,
   TrendingUp, Award, Target
 } from "lucide-react";
+import { useState } from "react";
+
+interface UserCurrency {
+  hearts: number;
+  streak: number;
+  level: number;
+  eduCoins: number;
+  gems: number;
+}
 
 export default function CurrencyDisplay() {
-  const { data: userCurrency, isLoading } = useQuery({
+  const { data: userCurrency, isLoading } = useQuery<UserCurrency>({
     queryKey: ["/api/users/currency"]
+  });
+
+  const [userData, setUserData] = useState<{
+    level: number;
+    totalXp: number;
+    eduCoins: number;
+    gems: number;
+  }>({
+    level: 1,
+    totalXp: 0,
+    eduCoins: 0,
+    gems: 0
   });
 
   if (isLoading || !userCurrency) {
@@ -26,15 +47,14 @@ export default function CurrencyDisplay() {
   }
 
   const getXPToNextLevel = () => {
-    const currentLevel = userCurrency.level;
-    const xpForNextLevel = currentLevel * 1000;
-    const currentLevelXP = userCurrency.totalXp - ((currentLevel - 1) * 1000);
-    const neededXP = xpForNextLevel - userCurrency.totalXp;
+    const level = userData.level;
+    const currentXp = userData.totalXp;
+    const xpToNextLevel = Math.pow(level + 1, 2) * 100 - currentXp;
     
     return {
-      current: currentLevelXP,
-      needed: 1000,
-      remaining: neededXP
+      current: currentXp,
+      needed: xpToNextLevel,
+      remaining: xpToNextLevel
     };
   };
 
@@ -47,24 +67,29 @@ export default function CurrencyDisplay() {
         <div className="flex items-center justify-between">
           {/* Currency Display */}
           <div className="flex items-center space-x-4">
-            <div className="flex items-center bg-orange-100 px-3 py-1 rounded-full">
-              <Coins className="w-4 h-4 text-orange-500 mr-1" />
-              <span className="font-bold text-orange-700">{userCurrency.eduCoins}</span>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2">
+                <Coins className="w-5 h-5 text-yellow-500" />
+                <span className="font-semibold">{userData.eduCoins}</span>
+              </div>
+              <span className="text-sm text-muted-foreground">EduCoins</span>
             </div>
-            
-            <div className="flex items-center bg-purple-100 px-3 py-1 rounded-full">
-              <Gem className="w-4 h-4 text-purple-500 mr-1" />
-              <span className="font-bold text-purple-700">{userCurrency.gems}</span>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2">
+                <Gem className="w-5 h-5 text-purple-500" />
+                <span className="font-semibold">{userData.gems}</span>
+              </div>
+              <span className="text-sm text-muted-foreground">Gems</span>
             </div>
             
             <div className="flex items-center bg-red-100 px-3 py-1 rounded-full">
               <Heart className="w-4 h-4 text-red-500 mr-1" />
-              <span className="font-bold text-red-700">{userCurrency.hearts}</span>
+              <span className="font-bold text-red-700">{userCurrency?.hearts || 0}</span>
             </div>
             
             <div className="flex items-center bg-yellow-100 px-3 py-1 rounded-full">
               <Flame className="w-4 h-4 text-yellow-500 mr-1" />
-              <span className="font-bold text-yellow-700">{userCurrency.streak}</span>
+              <span className="font-bold text-yellow-700">{userCurrency?.streak || 0}</span>
             </div>
           </div>
 
@@ -73,7 +98,7 @@ export default function CurrencyDisplay() {
             <div className="text-right">
               <div className="flex items-center">
                 <Trophy className="w-4 h-4 text-yellow-500 mr-1" />
-                <span className="font-bold text-gray-700">Level {userCurrency.level}</span>
+                <span className="font-bold text-gray-700">Level {userCurrency?.level || 1}</span>
               </div>
               <div className="text-xs text-gray-500">
                 {levelProgress.current} / {levelProgress.needed} XP
@@ -90,7 +115,7 @@ export default function CurrencyDisplay() {
         </div>
 
         {/* Quick Stats */}
-        {userCurrency.streak >= 3 && (
+        {userCurrency?.streak && userCurrency.streak >= 3 && (
           <div className="mt-2 flex items-center justify-center">
             <Badge variant="secondary" className="text-xs">
               <TrendingUp className="w-3 h-3 mr-1" />

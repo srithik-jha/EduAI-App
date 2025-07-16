@@ -68,7 +68,7 @@ export default function TopicSpecificLessons({
   };
 
   const canAccessLesson = (lesson: LessonContent) => {
-    return (userCurrency?.level || 1) >= lesson.requiredLevel;
+    return ((userCurrency as any)?.level || 1) >= (lesson.requiredLevel || 1);
   };
 
   if (isLoading) {
@@ -84,7 +84,7 @@ export default function TopicSpecificLessons({
     );
   }
 
-  if (!lessons || lessons.length === 0) {
+  if (!lessons || !Array.isArray(lessons) || lessons.length === 0) {
     return (
       <Card>
         <CardContent className="p-6 text-center">
@@ -121,7 +121,7 @@ export default function TopicSpecificLessons({
           {lessons.map((lesson: LessonContent, index: number) => {
             const isCompleted = completedLessons.has(lesson.id);
             const isAccessible = canAccessLesson(lesson);
-            const difficultyColor = getDifficultyColor(lesson.difficulty);
+            const difficultyColor = getDifficultyColor(lesson.difficulty || 1);
 
             return (
               <Card 
@@ -139,7 +139,7 @@ export default function TopicSpecificLessons({
                         <span className="mr-3 text-sm font-normal text-gray-500">
                           {index + 1}.
                         </span>
-                        <span>{lesson.content?.title || lesson.topic}</span>
+                        <span>{(lesson.content as any)?.title || lesson.topic}</span>
                         {isCompleted && (
                           <CheckCircle className="w-5 h-5 ml-2 text-green-600" />
                         )}
@@ -152,13 +152,13 @@ export default function TopicSpecificLessons({
                           variant="outline" 
                           className={`border-${difficultyColor}-300 text-${difficultyColor}-700`}
                         >
-                          {getDifficultyLabel(lesson.difficulty)}
+                          {getDifficultyLabel(lesson.difficulty || 1)}
                         </Badge>
                         <Badge variant="secondary">
                           <Clock className="w-3 h-3 mr-1" />
                           {lesson.estimatedDuration}min
                         </Badge>
-                        {lesson.requiredLevel > 1 && (
+                        {(lesson.requiredLevel || 1) > 1 && (
                           <Badge variant="outline">
                             Level {lesson.requiredLevel}+
                           </Badge>
@@ -170,16 +170,16 @@ export default function TopicSpecificLessons({
                 <CardContent>
                   <div className="space-y-3">
                     {/* Lesson Preview */}
-                    {lesson.content?.sections && (
+                    {(lesson.content as any)?.sections && (
                       <div className="text-sm text-gray-600">
                         <div className="font-medium mb-1">What you'll learn:</div>
                         <ul className="list-disc list-inside space-y-1">
-                          {lesson.content.sections.slice(0, 2).map((section: any, idx: number) => (
+                          {(lesson.content as any).sections.slice(0, 2).map((section: any, idx: number) => (
                             <li key={idx}>{section.title}</li>
                           ))}
-                          {lesson.content.sections.length > 2 && (
+                          {(lesson.content as any).sections.length > 2 && (
                             <li className="text-gray-500">
-                              +{lesson.content.sections.length - 2} more topics
+                              +{(lesson.content as any).sections.length - 2} more topics
                             </li>
                           )}
                         </ul>
@@ -189,13 +189,13 @@ export default function TopicSpecificLessons({
                     {/* Adaptive Elements Preview */}
                     {lesson.adaptiveElements && (
                       <div className="flex items-center space-x-4 text-xs text-gray-500">
-                        {lesson.adaptiveElements.hints && (
+                        {(lesson.adaptiveElements as any).hints && (
                           <div className="flex items-center">
                             <Lightbulb className="w-3 h-3 mr-1" />
                             <span>Hints available</span>
                           </div>
                         )}
-                        {lesson.adaptiveElements.extensions && (
+                        {(lesson.adaptiveElements as any).extensions && (
                           <div className="flex items-center">
                             <Zap className="w-3 h-3 mr-1" />
                             <span>Adaptive difficulty</span>
@@ -248,7 +248,7 @@ export default function TopicSpecificLessons({
           <DialogHeader>
             <DialogTitle className="flex items-center">
               <BookOpen className="w-5 h-5 mr-2" />
-              {selectedLesson?.content?.title || selectedLesson?.topic}
+              {(selectedLesson?.content as any)?.title || selectedLesson?.topic}
             </DialogTitle>
           </DialogHeader>
           {selectedLesson && (

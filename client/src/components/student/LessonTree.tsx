@@ -87,7 +87,9 @@ export default function LessonTree({ subject, lessons, onLessonClick }: LessonTr
     { id: 8, title: "Crown Level", type: 'crown', status: 'locked', xp: 100, difficulty: 5, position: { x: 50, y: 85 } }
   ];
 
-  const displayLessons = lessons.length > 0 ? lessons : defaultLessons;
+  // Defensive: ensure lessons is always an array
+  const safeLessons = Array.isArray(lessons) ? lessons : [];
+  const displayLessons = safeLessons.length > 0 ? safeLessons : defaultLessons;
 
   return (
     <div className="relative">

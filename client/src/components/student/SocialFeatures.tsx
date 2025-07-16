@@ -19,8 +19,20 @@ import {
   Target,
   MessageCircle,
   Heart,
-  Zap
+  Zap,
+  MessageSquare,
+  Plus,
+  Search,
+  Filter,
+  MoreHorizontal,
+  Send,
+  Smile,
+  Image,
+  Video,
+  FileText,
+  Award
 } from "lucide-react";
+import { AgentWidget } from "@/components/AgenticAI/AgentWidget";
 
 interface Friend {
   id: string;
@@ -134,7 +146,7 @@ export default function SocialFeatures() {
         description: "Complete 5 lessons in under 30 minutes",
         icon: Zap,
         color: "green",
-        unlockedDate: "2024-03-15"
+        unlockedDate: "2025-03-15"
       }
     },
     {
@@ -487,26 +499,43 @@ export default function SocialFeatures() {
   );
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-slate-800">Social Learning</h2>
-        <Badge variant="outline" className="flex items-center">
-          <Users className="w-4 h-4 mr-1" />
-          {friends.filter(f => f.following).length} Following
-        </Badge>
-      </div>
+    <div className="space-y-6 relative">
+      <Card className="edu-card">
+        <CardHeader>
+          <CardTitle className="flex items-center">
+            <Users className="w-5 h-5 mr-2" />
+            Social Learning Hub
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center justify-between">
+            <h2 className="text-2xl font-bold text-slate-800">Social Learning</h2>
+            <Badge variant="outline" className="flex items-center">
+              <Users className="w-4 h-4 mr-1" />
+              {friends.filter(f => f.following).length} Following
+            </Badge>
+          </div>
 
-      <Tabs value={selectedTab} onValueChange={setSelectedTab}>
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="friends">Friends</TabsTrigger>
-          <TabsTrigger value="leaderboard">Leaderboard</TabsTrigger>
-          <TabsTrigger value="feed">Activity Feed</TabsTrigger>
-        </TabsList>
+          <Tabs value={selectedTab} onValueChange={setSelectedTab}>
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="friends">Friends</TabsTrigger>
+              <TabsTrigger value="leaderboard">Leaderboard</TabsTrigger>
+              <TabsTrigger value="feed">Activity Feed</TabsTrigger>
+            </TabsList>
 
-        <TabsContent value="friends">{renderFriends()}</TabsContent>
-        <TabsContent value="leaderboard">{renderLeaderboard()}</TabsContent>
-        <TabsContent value="feed">{renderFeed()}</TabsContent>
-      </Tabs>
+            <TabsContent value="friends">{renderFriends()}</TabsContent>
+            <TabsContent value="leaderboard">{renderLeaderboard()}</TabsContent>
+            <TabsContent value="feed">{renderFeed()}</TabsContent>
+          </Tabs>
+        </CardContent>
+      </Card>
+
+      {/* Social Agent Widget */}
+      <AgentWidget 
+        type="general"
+        icon={<Users className="w-5 h-5 text-purple-500" />}
+        label="Social Agent"
+      />
     </div>
   );
 }

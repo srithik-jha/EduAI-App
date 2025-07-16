@@ -23,6 +23,7 @@ interface Achievement {
   maxProgress?: number;
   isCollaborative?: boolean;
   collaborators?: string[];
+  earnedAt?: string; // Added for claimed achievements
 }
 
 interface CollaborativeReward {
@@ -64,6 +65,7 @@ function AchievementCard({ achievement, onClick }: { achievement: Achievement, o
 
   const IconComponent = getIconComponent(achievement.icon);
   const isUnlocked = !!achievement.unlockedAt;
+  const isClaimed = !!achievement.earnedAt;
 
   return (
     <Card 
@@ -111,6 +113,17 @@ function AchievementCard({ achievement, onClick }: { achievement: Achievement, o
             <span className="font-semibold">{achievement.points}</span>
           </div>
         </div>
+
+        {isClaimed && (
+          <div className="mt-4 bg-green-50 p-3 rounded-lg">
+            <div className="flex items-center text-green-700">
+              <CheckCircle className="w-4 h-4 mr-2" />
+              <span className="text-sm font-medium">
+                Claimed on {new Date(achievement.earnedAt!).toLocaleDateString()}
+              </span>
+            </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
@@ -198,6 +211,30 @@ export default function AnimatedAchievementShowcase() {
       });
     }
   });
+
+  const claimAchievement = async (achievement: Achievement) => {
+    try {
+      const res = await fetch('/api/achievements/claim', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ achievementId: achievement.id, studentId: 1 }) // TODO: use real studentId
+      });
+      const data = await res.json();
+      if (data && data.earnedAt) {
+        toast({
+          title: 'Achievement Claimed!',
+          description: `"${achievement.title}" is now in your library.`
+        });
+        queryClient.invalidateQueries({ queryKey: ["/api/achievements"] });
+      }
+    } catch (e) {
+      toast({
+        title: 'Error',
+        description: 'Failed to claim achievement',
+        variant: 'destructive'
+      });
+    }
+  };
 
   // Achievement unlock animation effect
   useEffect(() => {
@@ -413,6 +450,26 @@ export default function AnimatedAchievementShowcase() {
                     Collaborators: {selectedAchievement.collaborators.join(', ')}
                   </div>
                 </div>
+              )}
+
+              {selectedAchievement.earnedAt && (
+                <div className="bg-green-50 p-3 rounded-lg">
+                  <div className="flex items-center text-green-700">
+                    <CheckCircle className="w-4 h-4 mr-2" />
+                    <span className="text-sm font-medium">
+                      Claimed on {new Date(selectedAchievement.earnedAt!).toLocaleDateString()}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {!selectedAchievement.earnedAt && (
+                <Button 
+                  onClick={() => claimAchievement(selectedAchievement)}
+                  className="bg-blue-600 hover:bg-blue-700"
+                >
+                  Claim Achievement
+                </Button>
               )}
             </div>
           )}

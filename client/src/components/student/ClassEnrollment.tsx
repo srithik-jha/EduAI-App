@@ -8,8 +8,8 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { UserPlus, BookOpen, Users } from "lucide-react";
 
-export default function ClassEnrollment() {
-  const [classCode, setClassCode] = useState("");
+export default function ClassEnrollment({ initialCode = "" }: { initialCode?: string }) {
+  const [classCode, setClassCode] = useState(initialCode);
   const { toast } = useToast();
 
   const enrollMutation = useMutation({

@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { GraduationCap, Shield, LogOut, User } from "lucide-react";
+import { GraduationCap, Shield, LogOut, User, Bell } from "lucide-react";
 import { useAccessibility } from "@/hooks/useAccessibility";
 import { useAuth } from "@/contexts/AuthContext";
+import { NotificationSettings } from "@/components/ui/notification-settings";
 
 export default function Navigation() {
   const [location] = useLocation();
+  const [notificationSettingsOpen, setNotificationSettingsOpen] = useState(false);
   const { toggleAccessibilityControls } = useAccessibility();
   const { user, logout } = useAuth();
   
@@ -48,6 +50,15 @@ export default function Navigation() {
             <Button
               variant="ghost"
               size="sm"
+              onClick={() => setNotificationSettingsOpen(true)}
+              className="text-slate-600 hover:text-edu-blue"
+              title="Notification Settings"
+            >
+              <Bell className="w-5 h-5" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={toggleAccessibilityControls}
               className="text-slate-600 hover:text-edu-blue"
               title="Accessibility Options"
@@ -82,6 +93,11 @@ export default function Navigation() {
           </div>
         </div>
       </div>
+      
+      <NotificationSettings 
+        isOpen={notificationSettingsOpen} 
+        onClose={() => setNotificationSettingsOpen(false)} 
+      />
     </nav>
   );
 }

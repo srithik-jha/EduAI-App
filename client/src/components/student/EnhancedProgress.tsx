@@ -44,14 +44,14 @@ interface FeedbackEvent {
 
 export default function EnhancedProgress() {
   const [progress, setProgress] = useState<ProgressState>({
-    currentXp: 1240,
-    level: 7,
-    streak: 12,
-    hearts: 5,
-    correctAnswers: 23,
-    totalQuestions: 25,
-    perfectLessons: 3,
-    achievements: ['first-lesson', 'streak-3', 'perfect-lesson'],
+    currentXp: 0,
+    level: 0,
+    streak: 0,
+    hearts: 0,
+    correctAnswers: 0,
+    totalQuestions: 0,
+    perfectLessons: 0,
+    achievements: [],
     soundEnabled: true,
     animationsEnabled: true
   });

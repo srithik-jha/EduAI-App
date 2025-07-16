@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
 import { Smile, Meh, Frown, Heart, Brain, Zap, Moon, Utensils, Activity } from "lucide-react";
 
 export default function WellnessCheck() {
@@ -17,16 +18,17 @@ export default function WellnessCheck() {
   const [notes, setNotes] = useState("");
   const [showExtended, setShowExtended] = useState(false);
   const { toast } = useToast();
+  const { user } = useAuth();
   const queryClient = useQueryClient();
 
   const wellnessCheckinMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("POST", "/api/student/1/wellness-checkin", data),
+    mutationFn: (data: any) => apiRequest("POST", `/api/student/${user?.id}/wellness-checkin`, data),
     onSuccess: () => {
       toast({
         title: "Wellness check-in completed",
         description: "Your wellness data helps us personalize your learning experience!"
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/student/1/dashboard"] });
+      queryClient.invalidateQueries({ queryKey: [`/api/student/${user?.id}/dashboard`] });
       setShowExtended(false);
     }
   });

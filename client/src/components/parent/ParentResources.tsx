@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -7,6 +7,10 @@ import ArticleDialog from "@/components/ArticleDialog";
 
 export default function ParentResources() {
   const [articleDialog, setArticleDialog] = useState<{isOpen: boolean, topic: string}>({isOpen: false, topic: ""});
+  const [liveEducation, setLiveEducation] = useState<any[]>([]);
+  const [liveWellness, setLiveWellness] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const resourceCategories = [
     {
@@ -119,6 +123,24 @@ export default function ParentResources() {
       category: "Communication"
     }
   ];
+
+  useEffect(() => {
+    setLoading(true);
+    setError("");
+    Promise.all([
+      fetch("/api/resources?type=education").then(r => r.json()),
+      fetch("/api/resources?type=wellness").then(r => r.json())
+    ])
+      .then(([edu, well]) => {
+        setLiveEducation(edu);
+        setLiveWellness(well);
+        setLoading(false);
+      })
+      .catch((e) => {
+        setError("Failed to load live resources");
+        setLoading(false);
+      });
+  }, []);
 
   return (
     <div className="space-y-6">
@@ -285,6 +307,52 @@ export default function ParentResources() {
               </Button>
             </div>
           </div>
+        </CardContent>
+      </Card>
+
+      {/* Live Education Resources */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Live Education Resources</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <div>Loading...</div>
+          ) : error ? (
+            <div className="text-red-500">{error}</div>
+          ) : (
+            <div className="space-y-3">
+              {liveEducation.map((res, i) => (
+                <a key={i} href={res.url} target="_blank" rel="noopener noreferrer" className="block p-3 border border-slate-200 rounded-lg hover:bg-blue-50 transition-colors">
+                  <h4 className="font-medium text-blue-800 mb-1">{res.title}</h4>
+                  <p className="text-sm text-slate-600">{res.description}</p>
+                </a>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Live Wellness Resources */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Live Wellness Resources</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <div>Loading...</div>
+          ) : error ? (
+            <div className="text-red-500">{error}</div>
+          ) : (
+            <div className="space-y-3">
+              {liveWellness.map((res, i) => (
+                <a key={i} href={res.url} target="_blank" rel="noopener noreferrer" className="block p-3 border border-slate-200 rounded-lg hover:bg-purple-50 transition-colors">
+                  <h4 className="font-medium text-purple-800 mb-1">{res.title}</h4>
+                  <p className="text-sm text-slate-600">{res.description}</p>
+                </a>
+              ))}
+            </div>
+          )}
         </CardContent>
       </Card>
 

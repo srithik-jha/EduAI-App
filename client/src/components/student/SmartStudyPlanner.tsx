@@ -23,6 +23,7 @@ import {
   RefreshCw,
   Play
 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 interface StudySession {
   id: string;
@@ -85,6 +86,7 @@ export default function SmartStudyPlanner() {
   const [studyStreak, setStudyStreak] = useState(7);
   const [weeklyHours, setWeeklyHours] = useState(12.5);
   const [efficiencyScore, setEfficiencyScore] = useState(87);
+  const { toast } = useToast();
 
   useEffect(() => {
     initializeStudyData();
@@ -308,6 +310,14 @@ export default function SmartStudyPlanner() {
     if (session.priority === 'high') return 'bg-red-50 border-red-200';
     if (session.priority === 'medium') return 'bg-yellow-50 border-yellow-200';
     return 'bg-blue-50 border-blue-200';
+  };
+
+  const handleApplyRecommendation = (index: number) => {
+    setRecommendations(prev => prev.filter((_, i) => i !== index));
+    toast({
+      title: "Recommendation Applied!",
+      description: "Your study plan has been updated based on this recommendation.",
+    });
   };
 
   const renderDashboard = () => (
@@ -625,7 +635,7 @@ export default function SmartStudyPlanner() {
                   <p className="text-sm text-slate-600">{rec.description}</p>
                 </div>
                 {rec.actionRequired && (
-                  <Button size="sm" variant="outline">
+                  <Button size="sm" variant="outline" onClick={() => handleApplyRecommendation(index)}>
                     Apply
                   </Button>
                 )}

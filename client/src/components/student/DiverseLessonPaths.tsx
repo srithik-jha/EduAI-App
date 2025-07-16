@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -27,8 +28,11 @@ import {
   Globe,
   Camera,
   Code,
-  MessageSquare
+  MessageSquare,
+  CheckCircle,
+  Lock
 } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface LessonActivity {
   id: string;
@@ -56,306 +60,34 @@ interface LearningPath {
 }
 
 export default function DiverseLessonPaths() {
+  const { user } = useAuth();
   const [selectedPath, setSelectedPath] = useState<string | null>(null);
   const [activeActivity, setActiveActivity] = useState<LessonActivity | null>(null);
   const [playingActivity, setPlayingActivity] = useState<LessonActivity | null>(null);
-  const [learningPaths, setLearningPaths] = useState<LearningPath[]>([]);
 
-  // Initialize learning paths on component mount
-  useEffect(() => {
-    setLearningPaths(diverseLearningPaths);
-  }, []);
+  // Fetch live learning paths from backend
+  const { data: diverseLearningPaths = [], isLoading, error } = useQuery({
+    queryKey: ["learning-paths", user?.id],
+    queryFn: async () => {
+      if (!user?.id) return [];
+      const response = await fetch(`/api/student/${user.id}/learning-paths`);
+      if (!response.ok) throw new Error('Failed to fetch learning paths');
+      const data = await response.json();
+      return data.learningPaths || [];
+    },
+    enabled: !!user?.id
+  });
 
   const handleActivityComplete = (activityId: string, score?: number) => {
-    setLearningPaths(prevPaths => 
-      prevPaths.map(path => ({
-        ...path,
-        activities: path.activities.map(activity => 
-          activity.id === activityId 
-            ? { ...activity, status: score && score > 90 ? 'mastered' : 'completed' as const }
-            : activity
-        ),
-        completedActivities: path.activities.filter(a => 
-          a.status === 'completed' || a.status === 'mastered' || a.id === activityId
-        ).length
-      }))
-    );
-    
-    setPlayingActivity(null);
-    setActiveActivity(null);
+    // Update activity status in backend
+    console.log(`Activity ${activityId} completed with score: ${score}`);
+    // In a real implementation, this would update the backend
   };
 
   const handleStartActivity = (activity: LessonActivity) => {
     if (activity.status === 'locked') return;
     setPlayingActivity(activity);
   };
-
-  const diverseLearningPaths: LearningPath[] = [
-    {
-      id: "math-algebra",
-      subject: "Mathematics",
-      title: "Algebraic Thinking Journey",
-      description: "Master algebraic concepts through varied interactive experiences",
-      totalActivities: 12,
-      completedActivities: 7,
-      estimatedTime: "3 weeks",
-      level: "Grade 9-10",
-      activities: [
-        {
-          id: "intro-variables",
-          title: "Variables: The Mystery Letters",
-          type: "lesson",
-          duration: "25 min",
-          difficulty: "beginner",
-          status: "completed",
-          xp: 50,
-          description: "Interactive introduction to variables using real-world scenarios",
-          skills: ["Variable identification", "Substitution", "Basic algebra"],
-          prerequisites: []
-        },
-        {
-          id: "equation-balance",
-          title: "Equation Balance Game",
-          type: "game",
-          duration: "20 min",
-          difficulty: "beginner",
-          status: "completed",
-          xp: 75,
-          description: "Balance equations by moving terms in this interactive game",
-          skills: ["Equation solving", "Balance concept", "Mathematical reasoning"],
-          prerequisites: ["intro-variables"]
-        },
-        {
-          id: "real-world-algebra",
-          title: "Algebra in Daily Life",
-          type: "video",
-          duration: "15 min",
-          difficulty: "intermediate",
-          status: "completed",
-          xp: 40,
-          description: "Video exploration of algebra applications in various careers",
-          skills: ["Real-world connections", "Problem interpretation"],
-          prerequisites: ["intro-variables"]
-        },
-        {
-          id: "linear-equations-lab",
-          title: "Linear Equations Investigation",
-          type: "lab",
-          duration: "45 min",
-          difficulty: "intermediate",
-          status: "in-progress",
-          xp: 100,
-          description: "Hands-on lab exploring linear relationships through data collection",
-          skills: ["Data analysis", "Graphing", "Pattern recognition"],
-          prerequisites: ["equation-balance", "real-world-algebra"]
-        },
-        {
-          id: "peer-problem-solving",
-          title: "Collaborative Problem Solving",
-          type: "discussion",
-          duration: "30 min",
-          difficulty: "intermediate",
-          status: "available",
-          xp: 80,
-          description: "Work with classmates to solve complex algebraic challenges",
-          skills: ["Collaboration", "Communication", "Problem solving"],
-          prerequisites: ["linear-equations-lab"]
-        },
-        {
-          id: "quadratic-exploration",
-          title: "Quadratic Functions Discovery",
-          type: "project",
-          duration: "2 hours",
-          difficulty: "advanced",
-          status: "available",
-          xp: 150,
-          description: "Create a presentation exploring parabolic motion in sports",
-          skills: ["Research", "Presentation", "Advanced functions"],
-          prerequisites: ["peer-problem-solving"]
-        },
-        {
-          id: "algebra-mastery-quiz",
-          title: "Algebra Mastery Assessment",
-          type: "quiz",
-          duration: "35 min",
-          difficulty: "advanced",
-          status: "locked",
-          xp: 120,
-          description: "Comprehensive assessment of algebraic thinking skills",
-          skills: ["Assessment", "Problem solving", "Critical thinking"],
-          prerequisites: ["quadratic-exploration"]
-        }
-      ]
-    },
-    {
-      id: "science-cells",
-      subject: "Biology",
-      title: "Cellular World Exploration",
-      description: "Discover the microscopic world through interactive investigations",
-      totalActivities: 10,
-      completedActivities: 4,
-      estimatedTime: "2.5 weeks",
-      level: "Grade 7-8",
-      activities: [
-        {
-          id: "cell-theory-story",
-          title: "The Cell Theory Timeline",
-          type: "reading",
-          duration: "20 min",
-          difficulty: "beginner",
-          status: "completed",
-          xp: 45,
-          description: "Interactive timeline of cell discovery through history",
-          skills: ["Scientific history", "Reading comprehension"],
-          prerequisites: []
-        },
-        {
-          id: "virtual-microscope",
-          title: "Virtual Microscopy Lab",
-          type: "lab",
-          duration: "40 min",
-          difficulty: "beginner",
-          status: "completed",
-          xp: 90,
-          description: "Use virtual microscopes to observe different cell types",
-          skills: ["Observation", "Scientific tools", "Data recording"],
-          prerequisites: ["cell-theory-story"]
-        },
-        {
-          id: "cell-structure-game",
-          title: "Build-A-Cell Challenge",
-          type: "game",
-          duration: "25 min",
-          difficulty: "intermediate",
-          status: "completed",
-          xp: 85,
-          description: "Interactive game building cells with correct organelles",
-          skills: ["Cell structure", "Function understanding", "Visual learning"],
-          prerequisites: ["virtual-microscope"]
-        },
-        {
-          id: "organelle-functions",
-          title: "Organelle Function Investigations",
-          type: "practice",
-          duration: "30 min",
-          difficulty: "intermediate",
-          status: "in-progress",
-          xp: 70,
-          description: "Practice matching organelles to their specific functions",
-          skills: ["Organelle identification", "Function analysis"],
-          prerequisites: ["cell-structure-game"]
-        },
-        {
-          id: "cell-division-animation",
-          title: "Mitosis in Motion",
-          type: "video",
-          duration: "18 min",
-          difficulty: "intermediate",
-          status: "available",
-          xp: 55,
-          description: "Animated exploration of cell division processes",
-          skills: ["Process understanding", "Visual analysis"],
-          prerequisites: ["organelle-functions"]
-        },
-        {
-          id: "microscope-presentation",
-          title: "Cell Photography Project",
-          type: "presentation",
-          duration: "1.5 hours",
-          difficulty: "advanced",
-          status: "available",
-          xp: 130,
-          description: "Create a photo story of cells using real microscope images",
-          skills: ["Photography", "Scientific communication", "Technology"],
-          prerequisites: ["cell-division-animation"]
-        }
-      ]
-    },
-    {
-      id: "english-storytelling",
-      subject: "English Language Arts",
-      title: "Digital Storytelling Mastery",
-      description: "Craft compelling narratives using multimedia tools and techniques",
-      totalActivities: 8,
-      completedActivities: 3,
-      estimatedTime: "4 weeks",
-      level: "Grade 6-8",
-      activities: [
-        {
-          id: "story-elements",
-          title: "Story Structure Foundations",
-          type: "lesson",
-          duration: "30 min",
-          difficulty: "beginner",
-          status: "completed",
-          xp: 60,
-          description: "Learn the essential elements that make stories compelling",
-          skills: ["Plot development", "Character creation", "Setting design"],
-          prerequisites: []
-        },
-        {
-          id: "character-voices",
-          title: "Finding Character Voices",
-          type: "practice",
-          duration: "25 min",
-          difficulty: "beginner",
-          status: "completed",
-          xp: 50,
-          description: "Practice writing dialogue that reveals character personality",
-          skills: ["Dialogue writing", "Character voice", "Creative writing"],
-          prerequisites: ["story-elements"]
-        },
-        {
-          id: "podcast-storytelling",
-          title: "Audio Storytelling Techniques",
-          type: "video",
-          duration: "22 min",
-          difficulty: "intermediate",
-          status: "completed",
-          xp: 65,
-          description: "Explore how sound and voice create immersive narratives",
-          skills: ["Audio production", "Voice acting", "Sound design"],
-          prerequisites: ["character-voices"]
-        },
-        {
-          id: "collaborative-story",
-          title: "Round-Robin Story Building",
-          type: "discussion",
-          duration: "40 min",
-          difficulty: "intermediate",
-          status: "available",
-          xp: 85,
-          description: "Collaborate with peers to build a story chapter by chapter",
-          skills: ["Collaboration", "Story continuity", "Creative problem solving"],
-          prerequisites: ["podcast-storytelling"]
-        },
-        {
-          id: "multimedia-story",
-          title: "Digital Story Creation",
-          type: "project",
-          duration: "3 hours",
-          difficulty: "advanced",
-          status: "available",
-          xp: 160,
-          description: "Create a multimedia story combining text, images, and audio",
-          skills: ["Multimedia production", "Digital literacy", "Creative synthesis"],
-          prerequisites: ["collaborative-story"]
-        },
-        {
-          id: "story-presentation",
-          title: "Author's Reading Performance",
-          type: "presentation",
-          duration: "20 min",
-          difficulty: "advanced",
-          status: "locked",
-          xp: 90,
-          description: "Present your story to the class with dramatic reading",
-          skills: ["Public speaking", "Performance", "Confidence building"],
-          prerequisites: ["multimedia-story"]
-        }
-      ]
-    }
-  ];
 
   const getActivityIcon = (type: string) => {
     switch (type) {
@@ -411,7 +143,7 @@ export default function DiverseLessonPaths() {
 
   const renderPathOverview = () => (
     <div className="grid gap-6">
-      {(learningPaths.length > 0 ? learningPaths : diverseLearningPaths).map((path) => (
+      {(diverseLearningPaths.length > 0 ? diverseLearningPaths : diverseLearningPaths).map((path: LearningPath) => (
         <Card key={path.id} className="hover:shadow-lg transition-shadow cursor-pointer">
           <CardHeader>
             <div className="flex items-center justify-between">
@@ -442,25 +174,26 @@ export default function DiverseLessonPaths() {
               </div>
               <div className="flex items-center text-sm text-slate-600">
                 <Star className="w-4 h-4 mr-2 text-yellow-500" />
-                <span>{path.activities.reduce((total, activity) => 
-                  activity.status === 'completed' || activity.status === 'mastered' ? total + activity.xp : total, 0
-                )} XP</span>
+                <span>{path.activities?.reduce((total: number, activity: LessonActivity) => 
+                  activity.status === 'completed' || activity.status === 'mastered' ? total + activity.xp : total, 0) ?? 0} XP</span>
               </div>
             </div>
 
             <div className="flex flex-wrap gap-2 mb-4">
-              {Array.from(new Set(path.activities.map(a => a.type))).slice(0, 4).map((type) => {
-                const IconComponent = getActivityIcon(type);
-                return (
-                  <Badge key={type} variant="outline" className={`bg-${getActivityColor(type)}-50 text-${getActivityColor(type)}-700`}>
-                    <IconComponent className="w-3 h-3 mr-1" />
-                    {type}
-                  </Badge>
-                );
-              })}
-              {Array.from(new Set(path.activities.map(a => a.type))).length > 4 && (
+              {Array.from(new Set((path.activities ?? []).map((a: LessonActivity) => a.type)))
+                .slice(0, 4)
+                .map((type) => {
+                  const IconComponent = getActivityIcon(type);
+                  return (
+                    <Badge key={type} variant="outline" className={`bg-${getActivityColor(type)}-50 text-${getActivityColor(type)}-700`}>
+                      <IconComponent className="w-3 h-3 mr-1" />
+                      {type}
+                    </Badge>
+                  );
+                })}
+              {Array.from(new Set((path.activities ?? []).map((a: LessonActivity) => a.type))).length > 4 && (
                 <Badge variant="outline" className="text-slate-600">
-                  +{Array.from(new Set(path.activities.map(a => a.type))).length - 4} more
+                  +{Array.from(new Set((path.activities ?? []).map((a: LessonActivity) => a.type))).length - 4} more
                 </Badge>
               )}
             </div>
@@ -479,8 +212,8 @@ export default function DiverseLessonPaths() {
   );
 
   const renderPathDetails = () => {
-    const pathsToUse = learningPaths.length > 0 ? learningPaths : diverseLearningPaths;
-    const path = pathsToUse.find(p => p.id === selectedPath);
+    const pathsToUse = diverseLearningPaths.length > 0 ? diverseLearningPaths : diverseLearningPaths;
+    const path = pathsToUse.find((p: LearningPath) => p.id === selectedPath);
     if (!path) return null;
 
     return (
@@ -507,9 +240,9 @@ export default function DiverseLessonPaths() {
           <Card>
             <CardContent className="p-4 text-center">
               <div className="text-2xl font-bold text-green-600">
-                {path.activities.reduce((total, activity) => 
+                {path.activities?.reduce((total: number, activity: LessonActivity) => 
                   activity.status === 'completed' || activity.status === 'mastered' ? total + activity.xp : total, 0
-                )}
+                ) ?? 0}
               </div>
               <p className="text-sm text-slate-600">XP Earned</p>
             </CardContent>
@@ -517,7 +250,7 @@ export default function DiverseLessonPaths() {
           <Card>
             <CardContent className="p-4 text-center">
               <div className="text-2xl font-bold text-purple-600">
-                {path.activities.filter(a => a.status === 'available').length}
+                {path.activities?.filter((a: LessonActivity) => a.status === 'available').length ?? 0}
               </div>
               <p className="text-sm text-slate-600">Available</p>
             </CardContent>
@@ -536,7 +269,7 @@ export default function DiverseLessonPaths() {
           <h3 className="text-lg font-semibold text-slate-800">Learning Activities</h3>
           
           <div className="grid gap-4">
-            {path.activities.map((activity, index) => {
+            {path.activities?.map((activity: LessonActivity, index: number) => {
               const IconComponent = getActivityIcon(activity.type);
               const typeColor = getActivityColor(activity.type);
               const difficultyColor = getDifficultyColor(activity.difficulty);
@@ -581,7 +314,7 @@ export default function DiverseLessonPaths() {
                           </div>
                           
                           <div className="flex flex-wrap gap-1 mt-2">
-                            {activity.skills.slice(0, 3).map((skill) => (
+                            {activity.skills.slice(0, 3).map((skill: string) => (
                               <Badge key={skill} variant="secondary" className="text-xs">
                                 {skill}
                               </Badge>
@@ -607,12 +340,40 @@ export default function DiverseLessonPaths() {
                   </CardContent>
                 </Card>
               );
-            })}
+            }) ?? []}
           </div>
         </div>
       </div>
     );
   };
+
+  if (isLoading) {
+    return (
+      <div className="text-center py-8">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto mb-4"></div>
+        <p className="text-slate-600">Loading your learning paths...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="text-center py-8">
+        <p className="text-red-600 mb-4">Failed to load learning paths</p>
+        <Button onClick={() => window.location.reload()}>Try Again</Button>
+      </div>
+    );
+  }
+
+  if (diverseLearningPaths.length === 0) {
+    return (
+      <div className="text-center py-8">
+        <BookOpen className="w-12 h-12 text-slate-400 mx-auto mb-4" />
+        <p className="text-slate-600 mb-4">No learning paths available yet</p>
+        <p className="text-sm text-slate-500">Your teacher will assign learning paths soon!</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

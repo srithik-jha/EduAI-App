@@ -32,17 +32,17 @@ export default function WellnessHub() {
 
   const { data: wellnessCheckins } = useQuery({
     queryKey: ["/api/wellness/checkins"]
-  });
+  }) as { data: any[] | undefined };
 
   const { data: wellnessTip } = useQuery({
     queryKey: ["/api/wellness/content/tip"],
     enabled: showWellnessTip
-  });
+  }) as { data: any | undefined };
 
   const { data: wellnessActivity } = useQuery({
     queryKey: ["/api/wellness/content/activity"],
     enabled: !showWellnessTip
-  });
+  }) as { data: any | undefined };
 
   const submitCheckin = useMutation({
     mutationFn: (data: any) => apiRequest("/api/wellness/checkin", "POST", data),

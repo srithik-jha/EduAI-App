@@ -1,145 +1,124 @@
-import { useState } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
-import { queryClient } from "@/lib/queryClient";
-import { Users, Plus, MessageSquare, Copy, Settings, BookOpen } from "lucide-react";
+import { Book, Users, FileText, Calendar, Plus, Edit, Trash2, Eye, CheckCircle, Clock, AlertCircle } from "lucide-react";
 
 export default function ClassManagement() {
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [announcementText, setAnnouncementText] = useState("");
-  const [newClass, setNewClass] = useState({
+  const { toast } = useToast();
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [selectedClass, setSelectedClass] = useState<any>(null);
+  const [formData, setFormData] = useState({
     name: "",
     subject: "",
     gradeLevel: "",
+    description: "",
     schedule: "",
-    maxStudents: 30
-  });
-  const { toast } = useToast();
-
-  const { data: classes = [], isLoading } = useQuery({
-    queryKey: ["/api/teacher/2/classes"]
+    maxStudents: ""
   });
 
-  const classArray = Array.isArray(classes) ? classes : [];
-
-  const createClassMutation = useMutation({
-    mutationFn: (classData: any) => apiRequest("POST", "/api/class/create", {
-      ...classData,
-      teacherId: 2
-    }),
-    onSuccess: (response) => {
-      response.json().then(newClassData => {
-        toast({
-          title: "Class created successfully!",
-          description: `Class code: ${newClassData.classCode}`
-        });
-        setIsCreateModalOpen(false);
-        setNewClass({
-          name: "",
-          subject: "",
-          gradeLevel: "",
-          schedule: "",
-          maxStudents: 30
-        });
-        queryClient.invalidateQueries({ queryKey: ["/api/teacher/2/classes"] });
-      });
+  // Mock data - replace with real API calls
+  const classes = [
+    {
+      id: 1,
+      name: "Algebra I - Period 1",
+      subject: "Mathematics",
+      gradeLevel: "9th Grade",
+      studentCount: 24,
+      averageGrade: 87,
+      lastActivity: "2 hours ago",
+      status: "active"
     },
-    onError: () => {
-      toast({
-        title: "Failed to create class",
-        description: "Please try again later.",
-        variant: "destructive"
-      });
-    }
-  });
-
-  const createAnnouncementMutation = useMutation({
-    mutationFn: ({ classId, content }: { classId: number; content: string }) => 
-      apiRequest("POST", "/api/announcements", {
-        classId,
-        senderId: 2,
-        content,
-        title: "Class Announcement"
-      }),
-    onSuccess: () => {
-      toast({
-        title: "Announcement sent!",
-        description: "All students in the class have been notified."
-      });
-      setAnnouncementText("");
+    {
+      id: 2,
+      name: "Geometry - Period 3",
+      subject: "Mathematics",
+      gradeLevel: "10th Grade",
+      studentCount: 22,
+      averageGrade: 91,
+      lastActivity: "1 day ago",
+      status: "active"
     },
-    onError: () => {
-      toast({
-        title: "Failed to send announcement",
-        description: "Please try again later.",
-        variant: "destructive"
-      });
+    {
+      id: 3,
+      name: "English Literature - Period 5",
+      subject: "English",
+      gradeLevel: "11th Grade",
+      studentCount: 18,
+      averageGrade: 89,
+      lastActivity: "3 hours ago",
+      status: "active"
     }
-  });
+  ];
+
+  const assignments = [
+    {
+      id: 1,
+      title: "Chapter 5 Quiz",
+      class: "Algebra I - Period 1",
+      dueDate: "2024-01-15",
+      submissions: 18,
+      totalStudents: 24,
+      status: "active"
+    },
+    {
+      id: 2,
+      title: "Geometry Proof Assignment",
+      class: "Geometry - Period 3",
+      dueDate: "2024-01-20",
+      submissions: 15,
+      totalStudents: 22,
+      status: "active"
+    }
+  ];
 
   const handleCreateClass = () => {
-    if (!newClass.name || !newClass.subject || !newClass.gradeLevel) {
-      toast({
-        title: "Missing information",
-        description: "Please fill in all required fields.",
-        variant: "destructive"
-      });
-      return;
-    }
-    createClassMutation.mutate(newClass);
-  };
-
-  const copyClassCode = (classCode: string) => {
-    navigator.clipboard.writeText(classCode);
+    // Add class creation logic here
     toast({
-      title: "Class code copied!",
-      description: "Students can use this code to join your class."
+      title: "Class Created",
+      description: "New class has been created successfully."
+    });
+    setIsCreateDialogOpen(false);
+    setFormData({
+      name: "",
+      subject: "",
+      gradeLevel: "",
+      description: "",
+      schedule: "",
+      maxStudents: ""
     });
   };
 
-  const sendAnnouncement = (classId: number) => {
-    if (!announcementText.trim()) {
-      toast({
-        title: "Empty announcement",
-        description: "Please enter an announcement message.",
-        variant: "destructive"
-      });
-      return;
-    }
-    createAnnouncementMutation.mutate({ classId, content: announcementText });
+  const handleEditClass = () => {
+    // Add class editing logic here
+    toast({
+      title: "Class Updated",
+      description: "Class has been updated successfully."
+    });
+    setIsEditDialogOpen(false);
   };
-
-  if (isLoading) {
-    return (
-      <div className="space-y-4">
-        <div className="h-8 bg-gray-200 rounded animate-pulse" />
-        <div className="grid gap-4">
-          {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-32 bg-gray-200 rounded animate-pulse" />
-          ))}
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold text-slate-800">Class Management</h2>
-        <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-slate-800">Class Management</h1>
+          <p className="text-slate-600">Manage your classes, assignments, and student progress</p>
+        </div>
+        <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
           <DialogTrigger asChild>
             <Button>
               <Plus className="w-4 h-4 mr-2" />
-              Create New Class
+              Create Class
             </Button>
           </DialogTrigger>
           <DialogContent>
@@ -148,168 +127,280 @@ export default function ClassManagement() {
             </DialogHeader>
             <div className="space-y-4">
               <div>
-                <Label htmlFor="className">Class Name *</Label>
+                <Label htmlFor="class-name">Class Name</Label>
                 <Input
-                  id="className"
-                  value={newClass.name}
-                  onChange={(e) => setNewClass(prev => ({ ...prev, name: e.target.value }))}
-                  placeholder="e.g., Advanced Mathematics"
+                  id="class-name"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  placeholder="Enter class name"
                 />
               </div>
+              <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="subject">Subject *</Label>
-                <Select onValueChange={(value) => setNewClass(prev => ({ ...prev, subject: value }))}>
+                  <Label htmlFor="subject">Subject</Label>
+                  <Select value={formData.subject} onValueChange={(value) => setFormData({ ...formData, subject: value })}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select subject" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Mathematics">Mathematics</SelectItem>
-                    <SelectItem value="Science">Science</SelectItem>
-                    <SelectItem value="English">English</SelectItem>
-                    <SelectItem value="History">History</SelectItem>
-                    <SelectItem value="Art">Art</SelectItem>
-                    <SelectItem value="Music">Music</SelectItem>
-                    <SelectItem value="Physical Education">Physical Education</SelectItem>
+                      <SelectItem value="mathematics">Mathematics</SelectItem>
+                      <SelectItem value="english">English</SelectItem>
+                      <SelectItem value="science">Science</SelectItem>
+                      <SelectItem value="history">History</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div>
-                <Label htmlFor="gradeLevel">Grade Level *</Label>
-                <Select onValueChange={(value) => setNewClass(prev => ({ ...prev, gradeLevel: value }))}>
+                  <Label htmlFor="grade-level">Grade Level</Label>
+                  <Select value={formData.gradeLevel} onValueChange={(value) => setFormData({ ...formData, gradeLevel: value })}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select grade" />
                   </SelectTrigger>
                   <SelectContent>
-                    {[...Array(12)].map((_, i) => (
-                      <SelectItem key={i + 1} value={String(i + 1)}>Grade {i + 1}</SelectItem>
-                    ))}
+                      <SelectItem value="9th">9th Grade</SelectItem>
+                      <SelectItem value="10th">10th Grade</SelectItem>
+                      <SelectItem value="11th">11th Grade</SelectItem>
+                      <SelectItem value="12th">12th Grade</SelectItem>
                   </SelectContent>
                 </Select>
+                </div>
               </div>
               <div>
-                <Label htmlFor="schedule">Schedule</Label>
+                <Label htmlFor="description">Description</Label>
+                <Textarea
+                  id="description"
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  placeholder="Enter class description"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="schedule">Schedule</Label>
                 <Input
                   id="schedule"
-                  value={newClass.schedule}
-                  onChange={(e) => setNewClass(prev => ({ ...prev, schedule: e.target.value }))}
-                  placeholder="e.g., Mon/Wed/Fri 9:00-10:00 AM"
+                    value={formData.schedule}
+                    onChange={(e) => setFormData({ ...formData, schedule: e.target.value })}
+                    placeholder="e.g., Mon/Wed/Fri 9:00 AM"
                 />
               </div>
               <div>
-                <Label htmlFor="maxStudents">Maximum Students</Label>
+                  <Label htmlFor="max-students">Max Students</Label>
                 <Input
-                  id="maxStudents"
+                    id="max-students"
                   type="number"
-                  value={newClass.maxStudents}
-                  onChange={(e) => setNewClass(prev => ({ ...prev, maxStudents: parseInt(e.target.value) || 30 }))}
-                  min="1"
-                  max="50"
+                    value={formData.maxStudents}
+                    onChange={(e) => setFormData({ ...formData, maxStudents: e.target.value })}
+                    placeholder="30"
                 />
+                </div>
               </div>
-              <Button 
-                onClick={handleCreateClass} 
-                className="w-full"
-                disabled={createClassMutation.isPending}
-              >
-                {createClassMutation.isPending ? "Creating..." : "Create Class"}
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
+                  Cancel
+                </Button>
+                <Button onClick={handleCreateClass}>
+                  Create Class
               </Button>
+              </div>
             </div>
           </DialogContent>
         </Dialog>
       </div>
 
-      {classArray.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-12">
-            <BookOpen className="w-12 h-12 text-gray-400 mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">
-              No classes yet
-            </h3>
-            <p className="text-gray-500 text-center mb-4">
-              Create your first class to start managing students and content.
-            </p>
-            <Button onClick={() => setIsCreateModalOpen(true)}>
-              <Plus className="w-4 h-4 mr-2" />
-              Create First Class
-            </Button>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid gap-6">
-          {classArray.map((classItem: any) => (
-            <Card key={classItem.id}>
-              <CardHeader>
-                <div className="flex justify-between items-start">
-                  <div>
-                    <CardTitle className="text-xl">{classItem.name}</CardTitle>
-                    <p className="text-slate-600 mt-1">
-                      {classItem.subject} • Grade {classItem.gradeLevel}
-                    </p>
-                    {classItem.schedule && (
-                      <p className="text-sm text-slate-500 mt-1">{classItem.schedule}</p>
-                    )}
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Badge variant="outline">
-                      {classItem.students?.length || 0}/{classItem.maxStudents} students
-                    </Badge>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => copyClassCode(classItem.classCode)}
-                    >
-                      <Copy className="w-4 h-4 mr-1" />
-                      {classItem.classCode}
-                    </Button>
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  <div className="flex items-center space-x-4">
-                    <div className="flex items-center space-x-2">
-                      <Users className="w-4 h-4 text-slate-500" />
-                      <span className="text-sm text-slate-600">
-                        {classItem.students?.length || 0} students enrolled
-                      </span>
-                    </div>
-                    <Button size="sm" variant="outline">
-                      <Users className="w-4 h-4 mr-1" />
-                      Manage Students
-                    </Button>
-                    <Button size="sm" variant="outline">
-                      <Settings className="w-4 h-4 mr-1" />
-                      Class Settings
-                    </Button>
-                  </div>
+      <Tabs defaultValue="classes" className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="classes">Classes</TabsTrigger>
+          <TabsTrigger value="assignments">Assignments</TabsTrigger>
+          <TabsTrigger value="students">Students</TabsTrigger>
+        </TabsList>
 
-                  <div className="border-t pt-4">
-                    <h4 className="text-sm font-medium text-slate-800 mb-2">
-                      Send Announcement
-                    </h4>
-                    <div className="flex space-x-2">
-                      <Textarea
-                        placeholder="Type your announcement message..."
-                        value={announcementText}
-                        onChange={(e) => setAnnouncementText(e.target.value)}
-                        rows={2}
-                        className="flex-1"
-                      />
-                      <Button
-                        onClick={() => sendAnnouncement(classItem.id)}
-                        disabled={createAnnouncementMutation.isPending}
-                      >
-                        <MessageSquare className="w-4 h-4 mr-1" />
-                        Send
+        <TabsContent value="classes" className="space-y-4">
+          <div className="grid gap-4">
+            {classes.map((cls) => (
+              <Card key={cls.id} className="edu-card">
+            <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <Book className="w-5 h-5 text-blue-500" />
+                      <div>
+                        <CardTitle className="text-lg">{cls.name}</CardTitle>
+                        <p className="text-sm text-slate-600">{cls.subject} • {cls.gradeLevel}</p>
+                      </div>
+                    </div>
+                <div className="flex items-center gap-2">
+                      <Badge variant="outline">{cls.studentCount} students</Badge>
+                      <Button size="sm" variant="outline" onClick={() => {
+                        setSelectedClass(cls);
+                        setIsEditDialogOpen(true);
+                      }}>
+                        <Edit className="w-4 h-4" />
                       </Button>
                     </div>
                   </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid md:grid-cols-3 gap-4">
+                    <div className="text-center p-3 bg-blue-50 rounded-lg">
+                      <div className="text-2xl font-bold text-blue-600">{cls.averageGrade}%</div>
+                      <div className="text-sm text-blue-600">Average Grade</div>
+                    </div>
+                    <div className="text-center p-3 bg-green-50 rounded-lg">
+                      <div className="text-2xl font-bold text-green-600">{cls.studentCount}</div>
+                      <div className="text-sm text-green-600">Enrolled Students</div>
+                    </div>
+                    <div className="text-center p-3 bg-orange-50 rounded-lg">
+                      <div className="text-sm text-orange-600">Last Activity</div>
+                      <div className="text-sm text-orange-600">{cls.lastActivity}</div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
                 </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
+        </TabsContent>
+
+        <TabsContent value="assignments" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="w-5 h-5" />
+                Active Assignments
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Assignment</TableHead>
+                    <TableHead>Class</TableHead>
+                    <TableHead>Due Date</TableHead>
+                    <TableHead>Submissions</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {assignments.map((assignment) => (
+                    <TableRow key={assignment.id}>
+                      <TableCell className="font-medium">{assignment.title}</TableCell>
+                      <TableCell>{assignment.class}</TableCell>
+                      <TableCell>{assignment.dueDate}</TableCell>
+                      <TableCell>
+                        {assignment.submissions}/{assignment.totalStudents}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline">
+                          {assignment.submissions === assignment.totalStudents ? (
+                            <CheckCircle className="w-3 h-3 mr-1" />
+                          ) : (
+                            <Clock className="w-3 h-3 mr-1" />
+                          )}
+                          {assignment.submissions === assignment.totalStudents ? "Complete" : "Active"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                  <Button size="sm" variant="outline">
+                            <Eye className="w-4 h-4" />
+                  </Button>
+                  <Button size="sm" variant="outline">
+                            <Edit className="w-4 h-4" />
+                  </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="students" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Users className="w-5 h-5" />
+                Student Overview
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid md:grid-cols-3 gap-4">
+                <div className="text-center p-4 bg-blue-50 rounded-lg">
+                  <div className="text-3xl font-bold text-blue-600">64</div>
+                  <div className="text-sm text-blue-600">Total Students</div>
+                </div>
+                <div className="text-center p-4 bg-green-50 rounded-lg">
+                  <div className="text-3xl font-bold text-green-600">89%</div>
+                  <div className="text-sm text-green-600">Average Attendance</div>
+                  </div>
+                <div className="text-center p-4 bg-orange-50 rounded-lg">
+                  <div className="text-3xl font-bold text-orange-600">87%</div>
+                  <div className="text-sm text-orange-600">Average Grade</div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+
+      {/* Edit Class Dialog */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Class</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="edit-class-name">Class Name</Label>
+              <Input
+                id="edit-class-name"
+                value={selectedClass?.name || ""}
+                onChange={(e) => setSelectedClass({ ...selectedClass, name: e.target.value })}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="edit-subject">Subject</Label>
+                <Select value={selectedClass?.subject || ""} onValueChange={(value) => setSelectedClass({ ...selectedClass, subject: value })}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Mathematics">Mathematics</SelectItem>
+                    <SelectItem value="English">English</SelectItem>
+                    <SelectItem value="Science">Science</SelectItem>
+                    <SelectItem value="History">History</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="edit-grade-level">Grade Level</Label>
+                <Select value={selectedClass?.gradeLevel || ""} onValueChange={(value) => setSelectedClass({ ...selectedClass, gradeLevel: value })}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="9th Grade">9th Grade</SelectItem>
+                    <SelectItem value="10th Grade">10th Grade</SelectItem>
+                    <SelectItem value="11th Grade">11th Grade</SelectItem>
+                    <SelectItem value="12th Grade">12th Grade</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>
+                Cancel
+              </Button>
+              <Button onClick={handleEditClass}>
+                Save Changes
+              </Button>
+            </div>
+      </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

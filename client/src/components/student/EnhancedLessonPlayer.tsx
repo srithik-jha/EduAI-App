@@ -11,6 +11,7 @@ import {
   CheckCircle, XCircle, Target, Brain
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
+import VideoGenerator from "./VideoGenerator";
 
 interface LessonPlayerProps {
   pathId: number;
@@ -34,6 +35,18 @@ interface LessonSection {
   interactive?: any;
 }
 
+interface LessonContent {
+  content?: {
+    sections?: any[];
+    title?: string;
+  };
+  topic?: string;
+  adaptiveElements?: {
+    hints?: any;
+    extensions?: any;
+  };
+}
+
 export default function EnhancedLessonPlayer({ pathId, topic, onComplete }: LessonPlayerProps) {
   const [currentSection, setCurrentSection] = useState(0);
   const [currentQuestion, setCurrentQuestion] = useState(0);
@@ -49,7 +62,7 @@ export default function EnhancedLessonPlayer({ pathId, topic, onComplete }: Less
 
   const queryClient = useQueryClient();
 
-  const { data: lessonContent, isLoading } = useQuery({
+  const { data: lessonContent, isLoading } = useQuery<LessonContent>({
     queryKey: ["/api/lessons/content", pathId, topic],
     enabled: !!pathId && !!topic
   });
@@ -96,9 +109,9 @@ export default function EnhancedLessonPlayer({ pathId, topic, onComplete }: Less
     );
   }
 
-  const sections: LessonSection[] = lessonContent.content?.sections || [];
+  const sections: LessonSection[] = lessonContent?.content?.sections || [];
   const currentSectionData = sections[currentSection];
-  const hasBooster = (type: string) => userInventory?.some((item: any) => 
+  const hasBooster = (type: string) => Array.isArray(userInventory) && userInventory.some((item: any) => 
     item.shopItem?.itemData?.type === type && item.isActive
   );
 
@@ -220,7 +233,7 @@ export default function EnhancedLessonPlayer({ pathId, topic, onComplete }: Less
     return (
       <div className="mb-6">
         <div className="flex items-center justify-between mb-2">
-          <h3 className="font-semibold text-lg">{lessonContent.content?.title}</h3>
+          <h3 className="font-semibold text-lg">{lessonContent?.content?.title}</h3>
           <Badge variant="outline">
             {currentStep} / {totalSteps}
           </Badge>
@@ -368,6 +381,10 @@ export default function EnhancedLessonPlayer({ pathId, topic, onComplete }: Less
 
   return (
     <div className="space-y-6">
+      {/* Video Generator Modal Trigger */}
+      <div className="flex justify-end mb-2">
+        <VideoGenerator topic={topic} lessonId={pathId} lessonContent={lessonContent?.content?.title || topic} />
+      </div>
       {renderBoosterBar()}
       {renderProgress()}
       

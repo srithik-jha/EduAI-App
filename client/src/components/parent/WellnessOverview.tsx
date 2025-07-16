@@ -8,15 +8,11 @@ interface WellnessOverviewProps {
 }
 
 export default function WellnessOverview({ wellness }: WellnessOverviewProps) {
-  // Mock wellness data if none provided
-  const mockWellness = {
-    mood: "good",
-    stressLevel: 2,
-    notes: "Feeling confident about math today",
-    checkinDate: new Date()
-  };
+  const wellnessData = wellness;
 
-  const wellnessData = wellness || mockWellness;
+  if (!wellnessData) {
+    return <div>No wellness data available.</div>;
+  }
 
   const getMoodIcon = (mood: string) => {
     switch (mood) {
@@ -165,7 +161,7 @@ export default function WellnessOverview({ wellness }: WellnessOverviewProps) {
             </h4>
             <p className="text-sm text-slate-700 italic">"{wellnessData.notes}"</p>
             <p className="text-xs text-slate-500 mt-2">
-              {new Date(wellnessData.checkinDate).toLocaleDateString()}
+              {wellnessData.checkinDate ? new Date(wellnessData.checkinDate).toLocaleDateString() : 'No date available'}
             </p>
           </div>
         )}

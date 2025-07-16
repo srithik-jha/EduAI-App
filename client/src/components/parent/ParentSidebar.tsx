@@ -10,8 +10,11 @@ import {
   Calendar,
   BookOpen,
   Brain,
-  Library,
-  FileText
+  FileText,
+  Home,
+  Bell,
+  MessageSquare,
+  HelpCircle
 } from "lucide-react";
 import ArticleDialog from "@/components/ArticleDialog";
 
@@ -26,6 +29,69 @@ export default function ParentSidebar({ onSectionClick, activeSection }: ParentS
   const handleSectionClick = (section: string) => {
     onSectionClick(section);
   };
+
+  const allNavigationItems = [
+    {
+      id: "dashboard",
+      label: "🏠 Dashboard",
+      icon: Home,
+      description: "Overview and quick stats"
+    },
+    {
+      id: "overview",
+      label: "📊 Overview",
+      icon: TrendingUp,
+      description: "Complete overview"
+    },
+    {
+      id: "grades",
+      label: "📚 Assignments & Lessons",
+      icon: FileText,
+      description: "View assignments and lesson progress"
+    },
+    {
+      id: "alerts",
+      label: "📢 Alerts & Updates",
+      icon: Bell,
+      description: "Important notifications"
+    },
+    {
+      id: "achievements",
+      label: "🏆 Achievements & Notes",
+      icon: Trophy,
+      description: "Celebrate accomplishments"
+    },
+    {
+      id: "action-plans",
+      label: "🤖 AI Action Plans",
+      icon: Brain,
+      description: "Personalized recommendations"
+    },
+    {
+      id: "academic",
+      label: "📊 Grades & Progress",
+      icon: TrendingUp,
+      description: "View grades and academic performance"
+    },
+    {
+      id: "activities",
+      label: "🎮 Recent Activities",
+      icon: Activity,
+      description: "Latest learning activities"
+    },
+    {
+      id: "wellness",
+      label: "💖 Wellness Center",
+      icon: Heart,
+      description: "Mental health & well-being"
+    },
+    {
+      id: "support-hub",
+      label: "🛠️ Parent tools",
+      icon: HelpCircle,
+      description: "Communication, events & resources"
+    }
+  ];
 
   const sidebarSections = [
     {
@@ -85,20 +151,6 @@ export default function ParentSidebar({ onSectionClick, activeSection }: ParentS
       color: "orange"
     },
     {
-      id: "ai-interactions",
-      title: "AI Questions",
-      icon: Brain,
-      count: null,
-      color: "cyan"
-    },
-    {
-      id: "content-library",
-      title: "Content Library",
-      icon: Library,
-      count: null,
-      color: "indigo"
-    },
-    {
       id: "resources",
       title: "Parent Resources",
       icon: BookOpen,
@@ -107,37 +159,28 @@ export default function ParentSidebar({ onSectionClick, activeSection }: ParentS
     }
   ];
 
-
-
-
-
   return (
     <div className="w-80 bg-white border-r border-slate-200 h-full overflow-hidden flex flex-col">
       {/* Sidebar Navigation */}
       <div className="p-4">
         <h2 className="text-lg font-semibold text-slate-800 mb-4">Parent Dashboard</h2>
         <div className="space-y-1">
-          {sidebarSections.map((section) => {
-            const IconComponent = section.icon;
+          {allNavigationItems.map((item) => {
+            const IconComponent = item.icon;
             return (
               <button
-                key={section.id}
-                onClick={() => handleSectionClick(section.id)}
+                key={item.id}
+                onClick={() => handleSectionClick(item.id)}
                 className={`w-full flex items-center justify-between p-3 rounded-lg text-sm transition-colors ${
-                  activeSection === section.id
+                  activeSection === item.id
                     ? "bg-blue-50 text-blue-700 border border-blue-200"
                     : "text-slate-600 hover:bg-slate-50"
                 }`}
               >
                 <div className="flex items-center space-x-3">
                   <IconComponent className="w-5 h-5" />
-                  <span className="font-medium">{section.title}</span>
+                  <span className="font-medium">{item.label}</span>
                 </div>
-                {section.count && (
-                  <Badge variant="secondary" className="text-xs">
-                    {section.count}
-                  </Badge>
-                )}
               </button>
             );
           })}

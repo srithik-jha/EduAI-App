@@ -236,7 +236,7 @@ export default function ContentLibrary() {
       {/* Content Viewer Modal */}
       {selectedContent && (
         <ContentViewer
-          content={convertToContentViewerFormat(selectedContent)!}
+          content={convertToContentViewerFormat(selectedContent) as any}
           isOpen={isContentViewerOpen}
           onClose={() => {
             setIsContentViewerOpen(false);

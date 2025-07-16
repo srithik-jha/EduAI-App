@@ -19,8 +19,14 @@ import {
   Sparkles,
   MessageCircle,
   Timer,
-  Target
+  Target,
+  PenTool,
+  Share2,
+  MessageSquare,
+  TrendingUp,
+  Award
 } from "lucide-react";
+import { AgentWidget } from "@/components/AgenticAI/AgentWidget";
 
 interface Character {
   id: string;
@@ -709,23 +715,55 @@ export default function StoryMode() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-800">Story Mode</h2>
-          <p className="text-slate-600">Learn through interactive, narrative-driven adventures</p>
-        </div>
-        {selectedStory && (
-          <div className="flex items-center space-x-4">
-            <div className="flex items-center">
-              <Sparkles className="w-5 h-5 text-purple-500 mr-2" />
-              <span className="font-semibold">{totalXp} XP</span>
+    <div className="space-y-6 relative">
+      <Card className="edu-card">
+        <CardHeader>
+          <CardTitle className="flex items-center">
+            <BookOpen className="w-5 h-5 mr-2" />
+            Story Mode
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-2xl font-bold text-slate-800">Story Mode</h2>
+              <p className="text-slate-600">Learn through interactive, narrative-driven adventures</p>
             </div>
+            {selectedStory && (
+              <div className="flex items-center space-x-4">
+                <div className="flex items-center">
+                  <Sparkles className="w-5 h-5 text-purple-500 mr-2" />
+                  <span className="font-semibold">{totalXp} XP</span>
+                </div>
+              </div>
+            )}
           </div>
-        )}
-      </div>
 
-      {selectedStory ? renderStoryPlayer() : renderStoryList()}
+          {selectedStory ? renderStoryPlayer() : renderStoryList()}
+        </CardContent>
+      </Card>
+
+      {/* Story Agent Widget */}
+      <AgentWidget type="general" icon={<BookOpen className="w-5 h-5 text-purple-500" />} label="Story Agent">
+        <div className="text-xs text-slate-600 mb-2">Need writing help? Your AI story assistant can help you create amazing stories and improve your writing skills.</div>
+        <div className="space-y-3">
+          <div className="p-3 bg-purple-50 rounded-lg">
+            <h4 className="font-semibold text-purple-800 mb-1">Writing Tips</h4>
+            <ul className="text-xs text-purple-700 space-y-1">
+              <li>• Start with a strong opening</li>
+              <li>• Show, don't just tell</li>
+              <li>• Use descriptive language</li>
+              <li>• Create interesting characters</li>
+            </ul>
+          </div>
+          <Button size="sm" className="w-full">
+            Get Writing Prompts
+          </Button>
+          <Button size="sm" variant="outline" className="w-full">
+            Story Ideas
+          </Button>
+        </div>
+      </AgentWidget>
     </div>
   );
 }

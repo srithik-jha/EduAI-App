@@ -107,22 +107,21 @@ export default function Home() {
               <div className="flex flex-wrap gap-4">
                 <Button 
                   size="lg" 
-                  className="bg-white text-blue-600 hover:bg-blue-50 font-semibold px-8 py-3"
+                  className="bg-white text-edu-blue border-2 border-edu-blue hover:bg-edu-blue hover:text-white font-semibold px-8 py-3 transition-colors"
                   onClick={() => setLocation("/student")}
                 >
                   Student Portal
                 </Button>
                 <Button 
                   size="lg" 
-                  className="bg-edu-green hover:bg-green-600 font-semibold px-8 py-3"
+                  className="bg-white text-edu-green border-2 border-edu-green hover:bg-edu-green hover:text-white font-semibold px-8 py-3 transition-colors"
                   onClick={() => setLocation("/teacher")}
                 >
                   Teacher Portal
                 </Button>
                 <Button 
                   size="lg" 
-                  variant="outline" 
-                  className="border-2 border-white text-white hover:bg-white hover:text-blue-600 font-semibold px-8 py-3"
+                  className="bg-white text-edu-purple border-2 border-edu-purple hover:bg-edu-purple hover:text-white font-semibold px-8 py-3 transition-colors"
                   onClick={() => setLocation("/parent")}
                 >
                   Parent Portal
@@ -184,7 +183,7 @@ export default function Home() {
                     ))}
                   </ul>
                   <Button 
-                    className={`w-full bg-${portal.color} hover:bg-${portal.color}/90 text-white py-3 font-semibold`}
+                    className={`w-full bg-white text-${portal.color} border-2 border-${portal.color} hover:bg-${portal.color} hover:text-white py-3 font-semibold transition-colors`}
                     onClick={() => setLocation(user ? portal.path : "/auth")}
                   >
                     {user ? `Enter ${portal.title}` : `Login to ${portal.title}`}

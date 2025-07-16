@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,6 +28,9 @@ export default function AICreator({ type, children }: AICreatorProps) {
     standards: []
   });
   const [generatedContent, setGeneratedContent] = useState<any>(null);
+  const [selectedClassIds, setSelectedClassIds] = useState<string[]>([]);
+  const { data: classesData } = useQuery({ queryKey: ["/api/teacher/2/classes"] });
+  const classes = Array.isArray(classesData) ? classesData : [];
   const { toast } = useToast();
 
   const generateContentMutation = useMutation({
@@ -55,12 +58,13 @@ export default function AICreator({ type, children }: AICreatorProps) {
   });
 
   const saveContentMutation = useMutation({
-    mutationFn: () => apiRequest("POST", "/api/teacher/2/save-content", {
+    mutationFn: (data: any) => apiRequest("POST", "/api/teacher/2/save-content", {
       type,
       title: generatedContent.title,
       subject: formData.subject,
       gradeLevel: formData.gradeLevel,
-      content: generatedContent
+      content: generatedContent,
+      classIds: data.classIds
     }),
     onSuccess: () => {
       toast({
@@ -88,8 +92,18 @@ export default function AICreator({ type, children }: AICreatorProps) {
     }
   });
 
+  const handleClassSelect = (classId: string) => {
+    setSelectedClassIds(prev =>
+      prev.includes(classId) ? prev.filter(id => id !== classId) : [...prev, classId]
+    );
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (selectedClassIds.length === 0) {
+      toast({ title: "Select at least one class", variant: "destructive" });
+      return;
+    }
     generateContentMutation.mutate(formData);
   };
 
@@ -99,7 +113,7 @@ export default function AICreator({ type, children }: AICreatorProps) {
 
   const handleSaveContent = () => {
     if (generatedContent) {
-      saveContentMutation.mutate();
+      saveContentMutation.mutate({ classIds: selectedClassIds });
     }
   };
 
@@ -226,6 +240,22 @@ export default function AICreator({ type, children }: AICreatorProps) {
           <div>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
+                <Label className="text-sm font-semibold text-slate-800">Assign to Classes</Label>
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {classes.map((cls: any) => (
+                    <Button
+                      key={cls.id}
+                      type="button"
+                      variant={selectedClassIds.includes(cls.id) ? "default" : "outline"}
+                      onClick={() => handleClassSelect(cls.id)}
+                      className="text-xs px-3 py-1"
+                    >
+                      {cls.name}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+              <div>
                 <Label className="text-sm font-semibold text-slate-800">Subject</Label>
                 <Select value={formData.subject} onValueChange={(value) => handleInputChange("subject", value)}>
                   <SelectTrigger className="w-full mt-1">
@@ -249,13 +279,18 @@ export default function AICreator({ type, children }: AICreatorProps) {
                     <SelectValue placeholder="Select grade level" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="6th Grade">6th Grade</SelectItem>
-                    <SelectItem value="7th Grade">7th Grade</SelectItem>
-                    <SelectItem value="8th Grade">8th Grade</SelectItem>
-                    <SelectItem value="9th Grade">9th Grade</SelectItem>
-                    <SelectItem value="10th Grade">10th Grade</SelectItem>
-                    <SelectItem value="11th Grade">11th Grade</SelectItem>
-                    <SelectItem value="12th Grade">12th Grade</SelectItem>
+                    <SelectItem value="1">1st Grade</SelectItem>
+                    <SelectItem value="2">2nd Grade</SelectItem>
+                    <SelectItem value="3">3rd Grade</SelectItem>
+                    <SelectItem value="4">4th Grade</SelectItem>
+                    <SelectItem value="5">5th Grade</SelectItem>
+                    <SelectItem value="6">6th Grade</SelectItem>
+                    <SelectItem value="7">7th Grade</SelectItem>
+                    <SelectItem value="8">8th Grade</SelectItem>
+                    <SelectItem value="9">9th Grade</SelectItem>
+                    <SelectItem value="10">10th Grade</SelectItem>
+                    <SelectItem value="11">11th Grade</SelectItem>
+                    <SelectItem value="12">12th Grade</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -289,17 +324,58 @@ export default function AICreator({ type, children }: AICreatorProps) {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="common-core">Common Core Standards</SelectItem>
-                    <SelectItem value="california">California (CCSS-CA)</SelectItem>
-                    <SelectItem value="texas">Texas (TEKS)</SelectItem>
-                    <SelectItem value="florida">Florida (BEST)</SelectItem>
-                    <SelectItem value="new-york">New York (CCLS)</SelectItem>
-                    <SelectItem value="virginia">Virginia (SOL)</SelectItem>
-                    <SelectItem value="north-carolina">North Carolina (NCCCOS)</SelectItem>
-                    <SelectItem value="georgia">Georgia (GSE)</SelectItem>
-                    <SelectItem value="pennsylvania">Pennsylvania (SAS)</SelectItem>
-                    <SelectItem value="illinois">Illinois (ILS)</SelectItem>
-                    <SelectItem value="ohio">Ohio (OLS)</SelectItem>
-                    <SelectItem value="michigan">Michigan (MELS)</SelectItem>
+                    <SelectItem value="ngss">Next Generation Science Standards (NGSS)</SelectItem>
+                    <SelectItem value="alabama">Alabama</SelectItem>
+                    <SelectItem value="alaska">Alaska</SelectItem>
+                    <SelectItem value="arizona">Arizona</SelectItem>
+                    <SelectItem value="arkansas">Arkansas</SelectItem>
+                    <SelectItem value="california">California</SelectItem>
+                    <SelectItem value="colorado">Colorado</SelectItem>
+                    <SelectItem value="connecticut">Connecticut</SelectItem>
+                    <SelectItem value="delaware">Delaware</SelectItem>
+                    <SelectItem value="district-of-columbia">District of Columbia</SelectItem>
+                    <SelectItem value="florida">Florida</SelectItem>
+                    <SelectItem value="georgia">Georgia</SelectItem>
+                    <SelectItem value="hawaii">Hawaii</SelectItem>
+                    <SelectItem value="idaho">Idaho</SelectItem>
+                    <SelectItem value="illinois">Illinois</SelectItem>
+                    <SelectItem value="indiana">Indiana</SelectItem>
+                    <SelectItem value="iowa">Iowa</SelectItem>
+                    <SelectItem value="kansas">Kansas</SelectItem>
+                    <SelectItem value="kentucky">Kentucky</SelectItem>
+                    <SelectItem value="louisiana">Louisiana</SelectItem>
+                    <SelectItem value="maine">Maine</SelectItem>
+                    <SelectItem value="maryland">Maryland</SelectItem>
+                    <SelectItem value="massachusetts">Massachusetts</SelectItem>
+                    <SelectItem value="michigan">Michigan</SelectItem>
+                    <SelectItem value="minnesota">Minnesota</SelectItem>
+                    <SelectItem value="mississippi">Mississippi</SelectItem>
+                    <SelectItem value="missouri">Missouri</SelectItem>
+                    <SelectItem value="montana">Montana</SelectItem>
+                    <SelectItem value="nebraska">Nebraska</SelectItem>
+                    <SelectItem value="nevada">Nevada</SelectItem>
+                    <SelectItem value="new-hampshire">New Hampshire</SelectItem>
+                    <SelectItem value="new-jersey">New Jersey</SelectItem>
+                    <SelectItem value="new-mexico">New Mexico</SelectItem>
+                    <SelectItem value="new-york">New York</SelectItem>
+                    <SelectItem value="north-carolina">North Carolina</SelectItem>
+                    <SelectItem value="north-dakota">North Dakota</SelectItem>
+                    <SelectItem value="ohio">Ohio</SelectItem>
+                    <SelectItem value="oklahoma">Oklahoma</SelectItem>
+                    <SelectItem value="oregon">Oregon</SelectItem>
+                    <SelectItem value="pennsylvania">Pennsylvania</SelectItem>
+                    <SelectItem value="rhode-island">Rhode Island</SelectItem>
+                    <SelectItem value="south-carolina">South Carolina</SelectItem>
+                    <SelectItem value="south-dakota">South Dakota</SelectItem>
+                    <SelectItem value="tennessee">Tennessee</SelectItem>
+                    <SelectItem value="texas">Texas</SelectItem>
+                    <SelectItem value="utah">Utah</SelectItem>
+                    <SelectItem value="vermont">Vermont</SelectItem>
+                    <SelectItem value="virginia">Virginia</SelectItem>
+                    <SelectItem value="washington">Washington</SelectItem>
+                    <SelectItem value="west-virginia">West Virginia</SelectItem>
+                    <SelectItem value="wisconsin">Wisconsin</SelectItem>
+                    <SelectItem value="wyoming">Wyoming</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

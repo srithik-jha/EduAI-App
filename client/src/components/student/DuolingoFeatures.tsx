@@ -29,28 +29,9 @@ interface DuolingoFeaturesProps {
 export default function DuolingoFeatures({ userLevel, xpPoints, streakDays, gems }: DuolingoFeaturesProps) {
   const [selectedTab, setSelectedTab] = useState("overview");
 
-  const badges = [
-    { id: 1, name: "Scholar", icon: "🎓", description: "Complete 7 lessons", earned: true, rarity: "common" },
-    { id: 2, name: "Speed Demon", icon: "⚡", description: "Finish lesson in under 2 minutes", earned: true, rarity: "rare" },
-    { id: 3, name: "Perfectionist", icon: "💎", description: "Get 100% on 5 lessons in a row", earned: false, rarity: "legendary" },
-    { id: 4, name: "Night Owl", icon: "🦉", description: "Study after 10 PM", earned: true, rarity: "common" },
-    { id: 5, name: "Early Bird", icon: "🐦", description: "Study before 7 AM", earned: false, rarity: "rare" },
-    { id: 6, name: "Streak Master", icon: "🔥", description: "Maintain 30-day streak", earned: false, rarity: "epic" }
-  ];
-
-  const leaderboard = [
-    { rank: 1, name: "Srithik Jha", xp: 1250, avatar: "🏆", isCurrentUser: true },
-    { rank: 2, name: "Priyansh Makhija", xp: 1180, avatar: "🥈" },
-    { rank: 3, name: "Alex Chen", xp: 1050, avatar: "🥉" },
-    { rank: 4, name: "Maya Patel", xp: 980, avatar: "👑" },
-    { rank: 5, name: "Jordan Smith", xp: 920, avatar: "⭐" }
-  ];
-
-  const achievements = [
-    { title: "Math Wizard", progress: 75, total: 100, reward: "50 Gems" },
-    { title: "Science Explorer", progress: 45, total: 60, reward: "Badge" },
-    { title: "Language Master", progress: 30, total: 50, reward: "Special Avatar" }
-  ];
+  const badges: any[] = [];
+  const leaderboard: any[] = [];
+  const achievements: any[] = [];
 
   const getBadgeColor = (rarity: string) => {
     switch (rarity) {
@@ -130,7 +111,7 @@ export default function DuolingoFeatures({ userLevel, xpPoints, streakDays, gems
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            {achievements.map((achievement, index) => (
+            {achievements.map((achievement: any, index: number) => (
               <div key={index} className="space-y-2">
                 <div className="flex justify-between items-center">
                   <span className="text-sm font-medium">{achievement.title}</span>
@@ -148,7 +129,7 @@ export default function DuolingoFeatures({ userLevel, xpPoints, streakDays, gems
 
   const renderBadges = () => (
     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-      {badges.map((badge) => (
+      {badges.map((badge: any) => (
         <Card 
           key={badge.id} 
           className={`transition-all duration-300 hover:scale-105 ${
@@ -172,7 +153,7 @@ export default function DuolingoFeatures({ userLevel, xpPoints, streakDays, gems
 
   const renderLeaderboard = () => (
     <div className="space-y-3">
-      {leaderboard.map((user) => (
+      {leaderboard.map((user: any) => (
         <Card 
           key={user.rank} 
           className={`transition-all duration-300 hover:scale-102 ${

@@ -68,13 +68,13 @@ interface Quest {
 
 export default function RewardsOnly() {
   const [userRewards, setUserRewards] = useState<UserRewards>({
-    lingots: 245,
-    gems: 1580,
-    streak: 12,
-    hearts: 4,
-    level: 7,
-    xp: 1240,
-    totalXp: 8750,
+    lingots: 0,
+    gems: 0,
+    streak: 0,
+    hearts: 0,
+    level: 0,
+    xp: 0,
+    totalXp: 0,
     achievements: [],
     dailyQuests: [],
     weeklyQuests: []
@@ -95,7 +95,7 @@ export default function RewardsOnly() {
         icon: BookOpen,
         color: "blue",
         unlocked: true,
-        unlockedDate: "2024-03-01",
+        unlockedDate: "2025-03-01",
         progress: 1,
         maxProgress: 1,
         reward: { lingots: 10, xp: 50 }
@@ -107,7 +107,7 @@ export default function RewardsOnly() {
         icon: Flame,
         color: "orange",
         unlocked: true,
-        unlockedDate: "2024-03-03",
+        unlockedDate: "2025-03-03",
         progress: 3,
         maxProgress: 3,
         reward: { lingots: 15, xp: 75 }
@@ -119,7 +119,7 @@ export default function RewardsOnly() {
         icon: Star,
         color: "yellow",
         unlocked: true,
-        unlockedDate: "2024-03-05",
+        unlockedDate: "2025-03-05",
         progress: 1,
         maxProgress: 1,
         reward: { gems: 20, xp: 100 }
@@ -131,7 +131,7 @@ export default function RewardsOnly() {
         icon: Crown,
         color: "purple",
         unlocked: true,
-        unlockedDate: "2024-03-07",
+        unlockedDate: "2025-03-07",
         progress: 7,
         maxProgress: 7,
         reward: { lingots: 25, gems: 15, xp: 150 }

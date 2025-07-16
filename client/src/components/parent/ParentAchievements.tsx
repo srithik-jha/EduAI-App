@@ -1,9 +1,38 @@
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Trophy, Star, Target, Clock, User } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
+import { 
+  Trophy, Star, Target, Clock, User, Share2, 
+  CheckCircle, MessageCircle, Calendar
+} from "lucide-react";
 
 export default function ParentAchievements() {
+  const [selectedAchievement, setSelectedAchievement] = useState<any>(null);
+  const [sharingDialogOpen, setSharingDialogOpen] = useState(false);
+  const { toast } = useToast();
+
+  const handleShareAchievement = (achievement: any) => {
+    setSelectedAchievement(achievement);
+    setSharingDialogOpen(true);
+  };
+
+  const handleShare = () => {
+    if (selectedAchievement) {
+      // Simulate sharing functionality
+      toast({
+        title: "Achievement Shared!",
+        description: `Shared "${selectedAchievement.title}" with your network.`,
+      });
+      setSharingDialogOpen(false);
+      setSelectedAchievement(null);
+    }
+  };
+
   const achievements = [
     {
       id: 1,
@@ -185,6 +214,15 @@ export default function ParentAchievements() {
                     <div className="text-center">
                       <div className="text-lg font-bold text-yellow-600">+{achievement.points}</div>
                       <p className="text-xs text-slate-500">points</p>
+                      <Button 
+                        size="sm" 
+                        variant="ghost" 
+                        className="mt-2"
+                        onClick={() => handleShareAchievement(achievement)}
+                      >
+                        <Share2 className="w-3 h-3 mr-1" />
+                        Share
+                      </Button>
                     </div>
                   </div>
                 </CardContent>
@@ -240,8 +278,11 @@ export default function ParentAchievements() {
         <CardContent className="p-6">
           <h3 className="font-semibold text-slate-800 mb-3">Celebrate Success</h3>
           <div className="flex space-x-3">
-            <Button className="bg-yellow-500 hover:bg-yellow-600 text-white">
-              <Trophy className="w-4 h-4 mr-2" />
+            <Button 
+              className="bg-yellow-500 hover:bg-yellow-600 text-white"
+              onClick={() => handleShareAchievement(achievements[0])}
+            >
+              <Share2 className="w-4 h-4 mr-2" />
               Share Achievement
             </Button>
             <Button variant="outline">
@@ -253,6 +294,52 @@ export default function ParentAchievements() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Sharing Dialog */}
+      <Dialog open={sharingDialogOpen} onOpenChange={setSharingDialogOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Share Achievement</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="name" className="text-right">
+                Name
+              </Label>
+              <Input id="name" value={selectedAchievement?.title} className="col-span-3" />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="description" className="text-right">
+                Description
+              </Label>
+              <Input id="description" value={selectedAchievement?.description} className="col-span-3" />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="category" className="text-right">
+                Category
+              </Label>
+              <Input id="category" value={selectedAchievement?.category} className="col-span-3" />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="points" className="text-right">
+                Points
+              </Label>
+              <Input id="points" value={selectedAchievement?.points.toString()} className="col-span-3" />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="date" className="text-right">
+                Date
+              </Label>
+              <Input id="date" value={selectedAchievement?.date} className="col-span-3" />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button type="submit" onClick={handleShare}>
+              Share
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

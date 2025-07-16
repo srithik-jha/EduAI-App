@@ -1,563 +1,618 @@
-import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Progress } from "@/components/ui/progress";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import LessonViewer from "./LessonViewer";
+import React, { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
 import { 
-  Book, 
+  BookOpen, 
   FileText, 
-  Clock, 
-  AlertTriangle, 
   CheckCircle, 
-  Eye,
-  Calendar,
+  Clock, 
+  Star,
+  Trophy,
   Target,
-  TrendingUp,
-  Users,
-  Play
-} from "lucide-react";
+  Calendar,
+  Play,
+  RotateCcw,
+  Eye
+} from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import AssignmentViewer from "../student/AssignmentViewer";
 
 interface Assignment {
-  id: number;
+  id: string;
   title: string;
   subject: string;
   dueDate: string;
-  status: 'completed' | 'in-progress' | 'not-started' | 'overdue';
+  status: 'completed' | 'pending' | 'overdue';
   grade?: number;
-  feedback?: string;
-  description: string;
-  estimatedTime: string;
-  instructions?: string;
-  totalPoints?: number;
-  questions?: any[];
+  difficulty: 'easy' | 'medium' | 'hard';
+  xpReward: number;
+  badge?: string;
 }
 
 interface Lesson {
-  id: number;
+  id: string;
   title: string;
   subject: string;
-  completedAt?: string;
   duration: string;
+  status: 'completed' | 'in-progress' | 'not-started';
   progress: number;
-  type: 'video' | 'interactive' | 'reading' | 'practice';
-  difficulty: 'beginner' | 'intermediate' | 'advanced';
-  description: string;
-  gradeLevel?: string;
-  outline?: string;
+  xpReward: number;
+  badge?: string;
 }
 
-interface Quiz {
-  id: number;
-  title: string;
-  subject: string;
-  description: string;
-  estimatedTime: string;
-  totalPoints: number;
-  questions: any[];
-}
+const AssignmentsLessons: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<'assignments' | 'lessons'>('assignments');
+  const { toast } = useToast();
+  
+  // State to track which items are being worked on
+  const [activeAssignments, setActiveAssignments] = useState<Set<string>>(new Set());
+  const [activeLessons, setActiveLessons] = useState<Set<string>>(new Set());
+  
+  // State for assignment viewer
+  const [showAssignmentViewer, setShowAssignmentViewer] = useState(false);
+  const [currentAssignment, setCurrentAssignment] = useState<any>(null);
+  const [viewerMode, setViewerMode] = useState<'review' | 'start' | 'continue'>('start');
+  const [existingAnswers, setExistingAnswers] = useState<Record<string, string>>({});
 
-
-export default function AssignmentsLessons({ onViewContent }: { onViewContent?: (content: any) => void }) {
-  const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
-  const [isLessonViewerOpen, setIsLessonViewerOpen] = useState(false);
-
-  // Mock data for assignments
   const assignments: Assignment[] = [
     {
-      id: 1,
-      title: "Linear Equations Practice",
-      subject: "Mathematics",
-      dueDate: "2025-06-25",
-      status: "in-progress",
-      description: "Solve 15 linear equation problems with step-by-step solutions",
-      estimatedTime: "45 minutes",
-      instructions: "Complete all questions to the best of your ability.",
-      totalPoints: 100,
-      questions: []
+      id: '1',
+      title: 'Algebra Fundamentals Quiz',
+      subject: 'Mathematics',
+      dueDate: '2024-01-15',
+      status: 'completed',
+      grade: 95,
+      difficulty: 'medium',
+      xpReward: 50,
+      badge: 'Math Master'
     },
     {
-      id: 2,
-      title: "Cell Biology Report",
-      subject: "Science",
-      dueDate: "2025-06-27",
-      status: "not-started",
-      description: "Write a 500-word report on plant and animal cell differences",
-      estimatedTime: "2 hours",
-      instructions: "Write a detailed report.",
-      totalPoints: 50,
-      questions: []
+      id: '2',
+      title: 'Essay: The Great Gatsby Analysis',
+      subject: 'English',
+      dueDate: '2024-01-18',
+      status: 'pending',
+      difficulty: 'hard',
+      xpReward: 75
     },
     {
-      id: 3,
-      title: "Shakespeare Essay",
-      subject: "English",
-      dueDate: "2025-06-24",
-      status: "completed",
-      grade: 92,
-      feedback: "Excellent analysis of character development. Great use of textual evidence.",
-      description: "Analyze character development in Romeo and Juliet",
-      estimatedTime: "1.5 hours",
-      instructions: "Analyze character development in Romeo and Juliet",
-      totalPoints: 75,
-      questions: []
+      id: '3',
+      title: 'Science Lab Report',
+      subject: 'Science',
+      dueDate: '2024-01-12',
+      status: 'overdue',
+      difficulty: 'medium',
+      xpReward: 40
     },
     {
-      id: 4,
-      title: "History Timeline",
-      subject: "History",
-      dueDate: "2025-06-23",
-      status: "overdue",
-      description: "Create a timeline of major events in World War II",
-      estimatedTime: "1 hour",
-      instructions: "Create a timeline of major events in World War II",
-      totalPoints: 60,
-      questions: []
+      id: '4',
+      title: 'History Timeline Project',
+      subject: 'History',
+      dueDate: '2024-01-20',
+      status: 'pending',
+      difficulty: 'easy',
+      xpReward: 30
     }
   ];
 
-  // Mock data for lessons
   const lessons: Lesson[] = [
     {
-      id: 1,
-      title: "Introduction to Quadratic Functions",
-      subject: "Mathematics",
-      completedAt: "2025-06-23",
-      duration: "25 minutes",
+      id: '1',
+      title: 'Introduction to Fractions',
+      subject: 'Mathematics',
+      duration: '45 min',
+      status: 'completed',
       progress: 100,
-      type: "interactive",
-      difficulty: "intermediate",
-      description: "Learn the basics of quadratic functions with interactive graphing",
-      gradeLevel: "High School",
-      outline: "1. Definition of Quadratic Functions, 2. Graphing Quadratic Functions, 3. Solving Quadratic Equations"
+      xpReward: 25,
+      badge: 'Fraction Expert'
     },
     {
-      id: 2,
-      title: "Photosynthesis Process",
-      subject: "Science",
-      duration: "30 minutes",
-      progress: 75,
-      type: "video",
-      difficulty: "beginner",
-      description: "Understanding how plants convert sunlight into energy",
-      gradeLevel: "Middle School",
-      outline: "1. Introduction to Photosynthesis, 2. Light-Dependent Reactions, 3. Light-Independent Reactions"
+      id: '2',
+      title: 'Creative Writing Workshop',
+      subject: 'English',
+      duration: '60 min',
+      status: 'in-progress',
+      progress: 65,
+      xpReward: 35
     },
     {
-      id: 3,
-      title: "Poetry Analysis Techniques",
-      subject: "English",
-      completedAt: "2025-06-22",
-      duration: "20 minutes",
-      progress: 100,
-      type: "reading",
-      difficulty: "advanced",
-      description: "Methods for analyzing poetic devices and themes",
-      gradeLevel: "College",
-      outline: "1. Identifying Poetic Devices, 2. Analyzing Themes, 3. Interpreting Meaning"
-    },
-    {
-      id: 4,
-      title: "Ancient Rome Politics",
-      subject: "History",
-      duration: "35 minutes",
-      progress: 40,
-      type: "interactive",
-      difficulty: "intermediate",
-      description: "Explore the political system of ancient Roman civilization",
-      gradeLevel: "High School",
-      outline: "1. Roman Republic, 2. Roman Empire, 3. Political Institutions"
+      id: '3',
+      title: 'Chemistry Basics',
+      subject: 'Science',
+      duration: '50 min',
+      status: 'not-started',
+      progress: 0,
+      xpReward: 30
     }
   ];
-
-    // Mock data for quizzes
-    const quizzes: Quiz[] = [
-      {
-        id: 1,
-        title: "Math Quiz",
-        subject: "Mathematics",
-        description: "A quiz on basic math concepts",
-        estimatedTime: "30 minutes",
-        totalPoints: 50,
-        questions: []
-      },
-      {
-        id: 2,
-        title: "Science Quiz",
-        subject: "Science",
-        description: "A quiz on basic science concepts",
-        estimatedTime: "30 minutes",
-        totalPoints: 50,
-        questions: []
-      }
-    ];
-
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case "completed": return CheckCircle;
-      case "in-progress": return Clock;
-      case "overdue": return AlertTriangle;
-      default: return FileText;
-    }
-  };
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "completed": return "green";
-      case "in-progress": return "blue";
-      case "overdue": return "red";
-      default: return "slate";
-    }
-  };
-
-  const getTypeIcon = (type: string) => {
-    switch (type) {
-      case "video": return Play;
-      case "interactive": return Target;
-      case "reading": return Book;
-      case "practice": return FileText;
-      default: return Book;
+      case 'completed': return 'bg-green-100 text-green-800 border-green-200';
+      case 'pending': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+      case 'overdue': return 'bg-red-100 text-red-800 border-red-200';
+      case 'in-progress': return 'bg-blue-100 text-blue-800 border-blue-200';
+      case 'not-started': return 'bg-gray-100 text-gray-800 border-gray-200';
+      default: return 'bg-gray-100 text-gray-800 border-gray-200';
     }
   };
 
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty) {
-      case "beginner": return "green";
-      case "intermediate": return "yellow";
-      case "advanced": return "red";
-      default: return "slate";
+      case 'easy': return 'bg-green-100 text-green-700';
+      case 'medium': return 'bg-yellow-100 text-yellow-700';
+      case 'hard': return 'bg-red-100 text-red-700';
+      default: return 'bg-gray-100 text-gray-700';
     }
   };
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString("en-US", { 
-      month: "short", 
-      day: "numeric",
-      year: "numeric"
-    });
+  const getDifficultyIcon = (difficulty: string) => {
+    switch (difficulty) {
+      case 'easy': return '⭐';
+      case 'medium': return '⭐⭐';
+      case 'hard': return '⭐⭐⭐';
+      default: return '⭐';
+    }
   };
 
-  const getDaysUntilDue = (dueDateString: string) => {
-    const dueDate = new Date(dueDateString);
-    const today = new Date();
-    const diffTime = dueDate.getTime() - today.getTime();
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return diffDays;
+  const getFriendlyMessage = (assignment: Assignment) => {
+    if (assignment.status === 'completed') {
+      return `Great job! You completed this assignment with a grade of ${assignment.grade}%.`;
+    } else if (assignment.status === 'overdue') {
+      return 'This assignment is overdue. Please complete it as soon as possible.';
+    } else {
+      return 'This assignment is ready to start. Take your time and do your best!';
+    }
   };
 
-  const handleViewLesson = (lesson: Lesson) => {
-    setSelectedLesson(lesson);
-    setIsLessonViewerOpen(true);
+  const getLessonMessage = (lesson: Lesson) => {
+    if (lesson.status === 'completed') {
+      return 'Excellent work! You have successfully completed this lesson.';
+    } else if (lesson.status === 'in-progress') {
+      return `You're ${lesson.progress}% through this lesson. Keep going!`;
+    } else {
+      return 'This lesson is ready to begin. Click start to get learning!';
+    }
   };
+
+  // Handle assignment button clicks
+  const handleAssignmentAction = (assignment: Assignment) => {
+    if (assignment.status === 'completed') {
+      // Review completed assignment
+      const sampleAssignment = {
+        title: assignment.title,
+        subject: assignment.subject,
+        description: 'Review your completed assignment and see your answers.',
+        questions: [
+          {
+            id: '1',
+            question: 'What is the capital of France?',
+            type: 'multiple-choice' as const,
+            options: ['London', 'Berlin', 'Paris', 'Madrid'],
+            correctAnswer: '2',
+            points: 10,
+            explanation: 'Paris is the capital and largest city of France.',
+            difficulty: 'easy' as const,
+            source: 'Geography textbook'
+          },
+          {
+            id: '2',
+            question: 'The Earth revolves around the Sun.',
+            type: 'true-false' as const,
+            correctAnswer: '0',
+            points: 5,
+            explanation: 'This is true. The Earth orbits around the Sun in an elliptical path.',
+            difficulty: 'easy' as const,
+            source: 'Science curriculum'
+          },
+          {
+            id: '3',
+            question: 'Explain the process of photosynthesis in your own words.',
+            type: 'essay' as const,
+            points: 15,
+            explanation: 'Photosynthesis is the process by which plants convert light energy into chemical energy.',
+            difficulty: 'medium' as const,
+            source: 'Biology textbook'
+          }
+        ],
+        totalPoints: 30,
+        estimatedTime: '20 min',
+        instructions: 'Review your completed assignment.'
+      };
+      
+      setCurrentAssignment(sampleAssignment);
+      setViewerMode('review');
+      setExistingAnswers({
+        '1': '2', // Paris
+        '2': '0', // True
+        '3': 'Photosynthesis is the process where plants use sunlight to convert carbon dioxide and water into glucose and oxygen.'
+      });
+      setShowAssignmentViewer(true);
+      
+      toast({
+        title: "📚 Review Mode",
+        description: `Opening review for "${assignment.title}" - let's see what you learned!`,
+        duration: 3000,
+      });
+    } else {
+      // Start or continue assignment
+      const isActive = activeAssignments.has(assignment.id);
+      if (isActive) {
+        setActiveAssignments(prev => {
+          const newSet = new Set(prev);
+          newSet.delete(assignment.id);
+          return newSet;
+        });
+        toast({
+          title: "⏸️ Assignment Paused",
+          description: `Progress saved for "${assignment.title}"`,
+          duration: 3000,
+        });
+      } else {
+        setActiveAssignments(prev => new Set(prev).add(assignment.id));
+        
+        // Create sample assignment for demo
+        const sampleAssignment = {
+          title: assignment.title,
+          subject: assignment.subject,
+          description: 'Complete this assignment to earn points and improve your skills.',
+          questions: [
+            {
+              id: '1',
+              question: 'What is the capital of France?',
+              type: 'multiple-choice' as const,
+              options: ['London', 'Berlin', 'Paris', 'Madrid'],
+              correctAnswer: '2',
+              points: 10,
+              explanation: 'Paris is the capital and largest city of France.',
+              difficulty: 'easy' as const,
+              source: 'Geography textbook'
+            },
+            {
+              id: '2',
+              question: 'The Earth revolves around the Sun.',
+              type: 'true-false' as const,
+              correctAnswer: '0',
+              points: 5,
+              explanation: 'This is true. The Earth orbits around the Sun in an elliptical path.',
+              difficulty: 'easy' as const,
+              source: 'Science curriculum'
+            },
+            {
+              id: '3',
+              question: 'Explain the process of photosynthesis in your own words.',
+              type: 'essay' as const,
+              points: 15,
+              explanation: 'Photosynthesis is the process by which plants convert light energy into chemical energy.',
+              difficulty: 'medium' as const,
+              source: 'Biology textbook'
+            }
+          ],
+          totalPoints: 30,
+          estimatedTime: '20 min',
+          instructions: 'Read each question carefully and provide your best answer.'
+        };
+        
+        setCurrentAssignment(sampleAssignment);
+        setViewerMode('start');
+        setExistingAnswers({});
+        setShowAssignmentViewer(true);
+        
+        toast({
+          title: "🚀 Assignment Started",
+          description: `Opening "${assignment.title}" - good luck!`,
+          duration: 3000,
+        });
+      }
+    }
+  };
+
+  // Handle lesson button clicks
+  const handleLessonAction = (lesson: Lesson) => {
+    if (lesson.status === 'completed') {
+      // Review completed lesson
+      toast({
+        title: "📖 Lesson Review",
+        description: `Opening review for "${lesson.title}" - let's reinforce what you learned!`,
+        duration: 3000,
+      });
+      // Simulate opening review interface
+      setTimeout(() => {
+        toast({
+          title: "✅ Review Complete",
+          description: `Excellent! You've mastered ${lesson.title}`,
+          duration: 3000,
+        });
+      }, 2000);
+    } else {
+      // Start or continue lesson
+      const isActive = activeLessons.has(lesson.id);
+      if (isActive) {
+        setActiveLessons(prev => {
+          const newSet = new Set(prev);
+          newSet.delete(lesson.id);
+          return newSet;
+        });
+        toast({
+          title: "⏸️ Lesson Paused",
+          description: `Progress saved for "${lesson.title}"`,
+          duration: 3000,
+        });
+      } else {
+        setActiveLessons(prev => new Set(prev).add(lesson.id));
+        toast({
+          title: "🎯 Lesson Started",
+          description: `Opening "${lesson.title}" - let's learn something amazing!`,
+          duration: 3000,
+        });
+      }
+    }
+  };
+
+  const handleBackToAssignments = () => {
+    setShowAssignmentViewer(false);
+    setCurrentAssignment(null);
+    setViewerMode('start');
+    setExistingAnswers({});
+  };
+
+  // Show assignment viewer if we have a current assignment
+  if (showAssignmentViewer && currentAssignment) {
+    return (
+      <AssignmentViewer 
+        assignment={currentAssignment} 
+        onBack={handleBackToAssignments}
+        mode={viewerMode}
+        existingAnswers={existingAnswers}
+      />
+    );
+  }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-800">Assignments & Lessons</h2>
-          <p className="text-slate-600">Track your child's academic progress and learning activities</p>
-        </div>
-        <div className="flex items-center space-x-2">
-          <Badge className="bg-blue-100 text-blue-800">
-            <TrendingUp className="w-3 h-3 mr-1" />
-            This Week
-          </Badge>
-        </div>
+      <div className="text-center mb-8">
+        <h2 className="text-3xl font-bold text-slate-800 mb-2">📚 Learning Journey</h2>
+        <p className="text-slate-600">Track progress and celebrate achievements together!</p>
       </div>
 
-      <Tabs defaultValue="assignments" className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="assignments" className="flex items-center gap-2">
-            <FileText className="w-4 h-4" />
-            Assignments
-          </TabsTrigger>
-          <TabsTrigger value="lessons" className="flex items-center gap-2">
-            <Book className="w-4 h-4" />
-            Lessons
-          </TabsTrigger>
-        </TabsList>
+      {/* Progress Overview */}
+      <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200">
+        <CardContent className="p-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+            <div>
+              <div className="text-3xl mb-2">📊</div>
+              <h3 className="font-semibold text-blue-800 mb-1">Overall Progress</h3>
+              <div className="text-2xl font-bold text-blue-600">78%</div>
+              <Progress value={78} className="mt-2" />
+              <p className="text-sm text-blue-600 mt-1">Amazing progress! 🌟</p>
+            </div>
+            <div>
+              <div className="text-3xl mb-2">🏆</div>
+              <h3 className="font-semibold text-purple-800 mb-1">Total XP Earned</h3>
+              <div className="text-2xl font-bold text-purple-600">1,250</div>
+              <p className="text-sm text-purple-600 mt-1">Level 5 Achiever! 🎉</p>
+            </div>
+            <div>
+              <div className="text-3xl mb-2">🎯</div>
+              <h3 className="font-semibold text-green-800 mb-1">Badges Collected</h3>
+              <div className="text-2xl font-bold text-green-600">8</div>
+              <p className="text-sm text-green-600 mt-1">New badge available! ⭐</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
-        <TabsContent value="assignments" className="space-y-4">
-          <div className="grid gap-4">
-            {assignments.map((assignment) => {
-              const StatusIcon = getStatusIcon(assignment.status);
-              const statusColor = getStatusColor(assignment.status);
-              const daysUntilDue = getDaysUntilDue(assignment.dueDate);
+      {/* Tab Navigation */}
+      <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg">
+        <Button
+          variant={activeTab === 'assignments' ? 'default' : 'ghost'}
+          onClick={() => setActiveTab('assignments')}
+          className="flex items-center gap-2"
+        >
+          <FileText className="h-4 w-4" />
+          Assignments
+        </Button>
+        <Button
+          variant={activeTab === 'lessons' ? 'default' : 'ghost'}
+          onClick={() => setActiveTab('lessons')}
+          className="flex items-center gap-2"
+        >
+          <BookOpen className="h-4 w-4" />
+          Lessons
+        </Button>
+      </div>
 
-              return (
-                <Card key={assignment.id} className={`border-l-4 border-l-${statusColor}-500`}>
-                  <CardContent className="p-6">
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-start space-x-4 flex-1">
-                        <div className={`bg-${statusColor}-100 p-2 rounded-lg`}>
-                          <StatusIcon className={`w-5 h-5 text-${statusColor}-600`} />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-2">
-                            <h3 className="font-semibold text-slate-800">{assignment.title}</h3>
-                            <Badge variant="outline" className="text-xs">
-                              {assignment.subject}
-                            </Badge>
-                          </div>
-                          <p className="text-sm text-slate-600 mb-2">{assignment.description}</p>
-                          <div className="flex items-center gap-4 text-xs text-slate-500">
-                            <span className="flex items-center gap-1">
-                              <Calendar className="w-3 h-3" />
-                              Due {formatDate(assignment.dueDate)}
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <Clock className="w-3 h-3" />
-                              {assignment.estimatedTime}
-                            </span>
-                            {daysUntilDue >= 0 && assignment.status !== 'completed' && (
-                              <span className={`font-medium ${daysUntilDue <= 1 ? 'text-red-600' : 'text-slate-600'}`}>
-                                {daysUntilDue === 0 ? 'Due today' : 
-                                 daysUntilDue === 1 ? 'Due tomorrow' :
-                                 `${daysUntilDue} days left`}
-                              </span>
-                            )}
-                            {daysUntilDue < 0 && assignment.status !== 'completed' && (
-                              <span className="font-medium text-red-600">
-                                {Math.abs(daysUntilDue)} days overdue
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Badge className={`bg-${statusColor}-100 text-${statusColor}-800 capitalize`}>
-                          {assignment.status.replace('-', ' ')}
+      {/* Assignments Tab */}
+      {activeTab === 'assignments' && (
+        <div className="space-y-4">
+          <div className="flex items-center gap-2 mb-4">
+            <Target className="h-5 w-5 text-blue-600" />
+            <h3 className="text-lg font-semibold">🎯 Your Assignments</h3>
+          </div>
+          
+          {assignments.map((assignment) => (
+            <Card key={assignment.id} className="hover:shadow-md transition-shadow">
+              <CardContent className="p-6">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-3 mb-2">
+                      <h4 className="font-semibold text-lg">{assignment.title}</h4>
+                      {assignment.badge && (
+                        <Badge className="bg-yellow-100 text-yellow-800 border-yellow-200">
+                          🏅 {assignment.badge}
                         </Badge>
-                        {assignment.grade && (
-                          <Badge className="bg-green-100 text-green-800">
-                            {assignment.grade}%
-                          </Badge>
-                        )}
-                      </div>
+                      )}
                     </div>
-                    {assignment.feedback && (
-                      <div className="mt-4 p-3 bg-green-50 rounded-lg border border-green-100">
-                        <p className="text-sm text-green-800 font-medium mb-1">Teacher Feedback:</p>
-                        <p className="text-sm text-green-700">"{assignment.feedback}"</p>
+                    
+                    <div className="flex items-center gap-4 mb-3 text-sm text-gray-600">
+                      <span className="flex items-center gap-1">
+                        <BookOpen className="h-4 w-4" />
+                        {assignment.subject}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Calendar className="h-4 w-4" />
+                        Due: {assignment.dueDate}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        {getDifficultyIcon(assignment.difficulty)}
+                        {assignment.difficulty}
+                      </span>
+                    </div>
+
+                    <p className="text-sm text-gray-700 mb-3">
+                      {getFriendlyMessage(assignment)}
+                    </p>
+
+                    {assignment.grade && (
+                      <div className="flex items-center gap-2 mb-3">
+                        <span className="text-sm font-medium">Grade:</span>
+                        <Badge className="bg-green-100 text-green-800 border-green-200">
+                          {assignment.grade}% 🎉
+                        </Badge>
                       </div>
                     )}
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
 
-          {/* Assignment Summary */}
-          <Card className="bg-slate-50">
-            <CardContent className="p-6">
-              <h4 className="font-semibold text-slate-800 mb-4">Assignment Summary</h4>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-                <div>
-                  <p className="text-2xl font-bold text-green-600">
-                    {assignments.filter(a => a.status === 'completed').length}
-                  </p>
-                  <p className="text-xs text-slate-600">Completed</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-blue-600">
-                    {assignments.filter(a => a.status === 'in-progress').length}
-                  </p>
-                  <p className="text-xs text-slate-600">In Progress</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-red-600">
-                    {assignments.filter(a => a.status === 'overdue').length}
-                  </p>
-                  <p className="text-xs text-slate-600">Overdue</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-slate-600">
-                    {assignments.filter(a => a.grade).reduce((acc, a) => acc + (a.grade || 0), 0) / 
-                     assignments.filter(a => a.grade).length || 0}%
-                  </p>
-                  <p className="text-xs text-slate-600">Avg Grade</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="lessons" className="space-y-4">
-          <div className="grid gap-4">
-            {lessons.map((lesson) => {
-              const TypeIcon = getTypeIcon(lesson.type);
-              const difficultyColor = getDifficultyColor(lesson.difficulty);
-
-              return (
-                <Card key={lesson.id} className="hover:shadow-md transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-start space-x-4 flex-1">
-                        <div className="bg-edu-blue/10 p-2 rounded-lg">
-                          <TypeIcon className="w-5 h-5 text-edu-blue" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-2">
-                            <h3 className="font-semibold text-slate-800">{lesson.title}</h3>
-                            <Badge variant="outline" className="text-xs">
-                              {lesson.subject}
-                            </Badge>
-                            <Badge className={`bg-${difficultyColor}-100 text-${difficultyColor}-800 text-xs capitalize`}>
-                              {lesson.difficulty}
-                            </Badge>
-                          </div>
-                          <p className="text-sm text-slate-600 mb-3">{lesson.description}</p>
-                          <div className="flex items-center gap-4 text-xs text-slate-500 mb-3">
-                            <span className="flex items-center gap-1">
-                              <Clock className="w-3 h-3" />
-                              {lesson.duration}
-                            </span>
-                            <span className="capitalize">{lesson.type}</span>
-                            {lesson.completedAt && (
-                              <span className="flex items-center gap-1 text-green-600">
-                                <CheckCircle className="w-3 h-3" />
-                                Completed {formatDate(lesson.completedAt)}
-                              </span>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Progress value={lesson.progress} className="flex-1 h-2" />
-                            <span className="text-sm font-medium text-slate-600">
-                              {lesson.progress}%
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                      <Button 
+                    <div className="flex items-center gap-2">
+                      <Badge className={`${getStatusColor(assignment.status)}`}>
+                        {assignment.status === 'completed' && <CheckCircle className="h-3 w-3 mr-1" />}
+                        {assignment.status === 'pending' && <Clock className="h-3 w-3 mr-1" />}
+                        {assignment.status === 'overdue' && <Clock className="h-3 w-3 mr-1" />}
+                        {assignment.status.charAt(0).toUpperCase() + assignment.status.slice(1)}
+                      </Badge>
+                      <Badge className="bg-blue-100 text-blue-800 border-blue-200">
+                        +{assignment.xpReward} XP
+                      </Badge>
+                    </div>
+                  </div>
+                  
+                  <div className="ml-4">
+                    <Button 
                       variant="outline" 
                       size="sm"
-                      onClick={() => onViewContent && onViewContent({
-                        title: lesson.title,
-                        subject: lesson.subject,
-                        gradeLevel: lesson.gradeLevel,
-                        type: 'lesson',
-                        content: {
-                          title: lesson.title,
-                          description: lesson.description,
-                          outline: lesson.outline
-                        }
-                      })}
+                      onClick={() => handleAssignmentAction(assignment)}
+                      className={activeAssignments.has(assignment.id) ? 'bg-blue-50 border-blue-200 text-blue-700' : ''}
                     >
-                      <Eye className="w-4 h-4" />
-                      View
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
+                      {assignment.status === 'completed' ? (
+                        <>
+                          <Eye className="h-4 w-4 mr-1" />
+                          Review
+                        </>
+                      ) : activeAssignments.has(assignment.id) ? (
+                        <>
+                          <RotateCcw className="h-4 w-4 mr-1" />
+                          Pause
+                        </>
+                      ) : (
+                        <>
+                          <Play className="h-4 w-4 mr-1" />
+                          Start
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {/* Lessons Tab */}
+      {activeTab === 'lessons' && (
+        <div className="space-y-4">
+          <div className="flex items-center gap-2 mb-4">
+            <BookOpen className="h-5 w-5 text-green-600" />
+            <h3 className="text-lg font-semibold">📖 Interactive Lessons</h3>
           </div>
+          
+          {lessons.map((lesson) => (
+            <Card key={lesson.id} className="hover:shadow-md transition-shadow">
+              <CardContent className="p-6">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-3 mb-2">
+                      <h4 className="font-semibold text-lg">{lesson.title}</h4>
+                      {lesson.badge && (
+                        <Badge className="bg-yellow-100 text-yellow-800 border-yellow-200">
+                          🏅 {lesson.badge}
+                        </Badge>
+                      )}
+                    </div>
+                    
+                    <div className="flex items-center gap-4 mb-3 text-sm text-gray-600">
+                      <span className="flex items-center gap-1">
+                        <BookOpen className="h-4 w-4" />
+                        {lesson.subject}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Clock className="h-4 w-4" />
+                        {lesson.duration}
+                      </span>
+                    </div>
 
-          {/* Lesson Summary */}
-          <Card className="bg-slate-50">
-            <CardContent className="p-6">
-              <h4 className="font-semibold text-slate-800 mb-4">Learning Progress</h4>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-                <div>
-                  <p className="text-2xl font-bold text-green-600">
-                    {lessons.filter(l => l.progress === 100).length}
-                  </p>
-                  <p className="text-xs text-slate-600">Completed</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-blue-600">
-                    {lessons.filter(l => l.progress > 0 && l.progress < 100).length}
-                  </p>
-                  <p className="text-xs text-slate-600">In Progress</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-purple-600">
-                    {Math.round(lessons.reduce((acc, l) => acc + l.progress, 0) / lessons.length)}%
-                  </p>
-                  <p className="text-xs text-slate-600">Avg Progress</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-orange-600">
-                    {lessons.reduce((acc, l) => {
-                      const duration = parseInt(l.duration);
-                      return acc + (isNaN(duration) ? 0 : duration);
-                    }, 0)}
-                  </p>
-                  <p className="text-xs text-slate-600">Minutes Learned</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+                    <p className="text-sm text-gray-700 mb-3">
+                      {getLessonMessage(lesson)}
+                    </p>
 
-      {/* Lesson Viewer Dialog */}
-      <Dialog open={isLessonViewerOpen} onOpenChange={setIsLessonViewerOpen}>
-        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Lesson Details</DialogTitle>
-          </DialogHeader>
-          {selectedLesson && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-lg font-semibold">{selectedLesson.title}</h3>
-                  <p className="text-slate-600">{selectedLesson.subject} • {selectedLesson.difficulty}</p>
-                </div>
-                <Badge className={`bg-${getDifficultyColor(selectedLesson.difficulty)}-100 text-${getDifficultyColor(selectedLesson.difficulty)}-800`}>
-                  {selectedLesson.difficulty}
-                </Badge>
-              </div>
+                    {lesson.status === 'in-progress' && (
+                      <div className="mb-3">
+                        <div className="flex justify-between text-sm mb-1">
+                          <span>Progress</span>
+                          <span>{lesson.progress}%</span>
+                        </div>
+                        <Progress value={lesson.progress} className="h-2" />
+                      </div>
+                    )}
 
-              <div className="bg-slate-50 rounded-lg p-4">
-                <h4 className="font-medium mb-2">Lesson Overview</h4>
-                <p className="text-sm text-slate-700 mb-4">{selectedLesson.description}</p>
-
-                <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div>
-                    <span className="font-medium text-slate-600">Duration:</span> {selectedLesson.duration}
+                    <div className="flex items-center gap-2">
+                      <Badge className={`${getStatusColor(lesson.status)}`}>
+                        {lesson.status === 'completed' && <CheckCircle className="h-3 w-3 mr-1" />}
+                        {lesson.status === 'in-progress' && <Clock className="h-3 w-3 mr-1" />}
+                        {lesson.status === 'not-started' && <BookOpen className="h-3 w-3 mr-1" />}
+                        {lesson.status === 'completed' ? 'Completed' : 
+                         lesson.status === 'in-progress' ? 'In Progress' : 'Not Started'}
+                      </Badge>
+                      <Badge className="bg-green-100 text-green-800 border-green-200">
+                        +{lesson.xpReward} XP
+                      </Badge>
+                    </div>
                   </div>
-                  <div>
-                    <span className="font-medium text-slate-600">Type:</span> {selectedLesson.type}
-                  </div>
-                  <div>
-                    <span className="font-medium text-slate-600">Progress:</span> {selectedLesson.progress}%
-                  </div>
-                  <div>
-                    <span className="font-medium text-slate-600">Status:</span> 
-                    {selectedLesson.progress === 100 ? ' Completed' : ' In Progress'}
+                  
+                  <div className="ml-4">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => handleLessonAction(lesson)}
+                      className={activeLessons.has(lesson.id) ? 'bg-green-50 border-green-200 text-green-700' : ''}
+                    >
+                      {lesson.status === 'completed' ? (
+                        <>
+                          <Eye className="h-4 w-4 mr-1" />
+                          Review
+                        </>
+                      ) : lesson.status === 'in-progress' || activeLessons.has(lesson.id) ? (
+                        <>
+                          <RotateCcw className="h-4 w-4 mr-1" />
+                          {activeLessons.has(lesson.id) ? 'Pause' : 'Continue'}
+                        </>
+                      ) : (
+                        <>
+                          <Play className="h-4 w-4 mr-1" />
+                          Start
+                        </>
+                      )}
+                    </Button>
                   </div>
                 </div>
-              </div>
-
-              {selectedLesson.completedAt && (
-                <div className="bg-green-50 rounded-lg p-4 border border-green-200">
-                  <div className="flex items-center gap-2 mb-2">
-                    <CheckCircle className="w-5 h-5 text-green-600" />
-                    <h4 className="font-medium text-green-800">Completed</h4>
-                  </div>
-                  <p className="text-sm text-green-700">
-                    Your child completed this lesson on {formatDate(selectedLesson.completedAt)}
-                  </p>
-                </div>
-              )}
-
-              <div className="bg-blue-50 rounded-lg p-4 border border-blue-200">
-                <h4 className="font-medium text-blue-800 mb-2">Learning Objectives</h4>
-                <ul className="text-sm text-blue-700 space-y-1">
-                  <li>• Understanding core concepts and terminology</li>
-                  <li>• Practical application through interactive exercises</li>
-                  <li>• Building foundational knowledge for advanced topics</li>
-                  <li>• Developing critical thinking and problem-solving skills</li>
-                </ul>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
-}
+};
+
+export default AssignmentsLessons;

@@ -14,11 +14,14 @@ import {
   ShopItem, InsertShopItem,
   UserInventory, InsertUserInventory,
   UserAvatar, InsertUserAvatar,
-  LessonContent, InsertLessonContent
+  LessonContent, InsertLessonContent,
+  StudentParentRelationship, InsertStudentParentRelationship,
+  StudentTeacherRelationship, InsertStudentTeacherRelationship,
+  ParentTeacherRelationship, InsertParentTeacherRelationship
 } from "../shared/schema";
 import { db } from "./db";
-import { eq } from "drizzle-orm";
-import { users, learningPaths, assignments, achievements, wellnessCheckins, classes, activities, messages, aiInteractions, generatedContent, classEnrollments, userCurrency, shopItems, userInventory, userAvatar, lessonContent } from "../shared/schema";
+import { eq, and, inArray } from "drizzle-orm";
+import { users, learningPaths, assignments, achievements, wellnessCheckins, classes, activities, messages, aiInteractions, generatedContent, classEnrollments, userCurrency, shopItems, userInventory, userAvatar, lessonContent, studentParentRelationships, studentTeacherRelationships, parentTeacherRelationships } from "../shared/schema";
 
 export interface IStorage {
   // Users
@@ -43,6 +46,8 @@ export interface IStorage {
 
   // Achievements
   getAchievementsByStudent(studentId: number): Promise<Achievement[]>;
+  getAchievementById(id: number): Promise<Achievement | undefined>;
+  updateAchievement(id: number, updates: Partial<Achievement>): Promise<Achievement | undefined>;
   createAchievement(achievement: InsertAchievement): Promise<Achievement>;
 
   // Wellness
@@ -55,6 +60,8 @@ export interface IStorage {
   getClassesByStudent(studentId: number): Promise<Class[]>;
   createClass(classData: InsertClass): Promise<Class>;
   addStudentToClass(classId: number, studentId: number): Promise<Class>;
+  archiveClass(classId: number): Promise<Class>;
+  deleteClass(classId: number): Promise<Class>;
 
   // Activities
   getActivitiesByStudent(studentId: number, limit?: number): Promise<Activity[]>;
@@ -99,7 +106,60 @@ export interface IStorage {
   createLessonContent(content: InsertLessonContent): Promise<LessonContent>;
   getTopicSpecificLessons(subject: string, topic: string): Promise<LessonContent[]>;
 
+  // Relationship Management
+  // Student-Parent Relationships
+  getStudentParentRelationships(studentId?: number, parentId?: number): Promise<StudentParentRelationship[]>;
+  createStudentParentRelationship(relationship: InsertStudentParentRelationship): Promise<StudentParentRelationship>;
+  updateStudentParentRelationship(id: number, updates: Partial<StudentParentRelationship>): Promise<StudentParentRelationship>;
+  deleteStudentParentRelationship(id: number): Promise<void>;
 
+  // Student-Teacher Relationships
+  getStudentTeacherRelationships(studentId?: number, teacherId?: number): Promise<StudentTeacherRelationship[]>;
+  createStudentTeacherRelationship(relationship: InsertStudentTeacherRelationship): Promise<StudentTeacherRelationship>;
+  updateStudentTeacherRelationship(id: number, updates: Partial<StudentTeacherRelationship>): Promise<StudentTeacherRelationship>;
+  deleteStudentTeacherRelationship(id: number): Promise<void>;
+
+  // Parent-Teacher Relationships
+  getParentTeacherRelationships(parentId?: number, teacherId?: number, studentId?: number): Promise<ParentTeacherRelationship[]>;
+  createParentTeacherRelationship(relationship: InsertParentTeacherRelationship): Promise<ParentTeacherRelationship>;
+  updateParentTeacherRelationship(id: number, updates: Partial<ParentTeacherRelationship>): Promise<ParentTeacherRelationship>;
+  deleteParentTeacherRelationship(id: number): Promise<void>;
+
+  // Convenience methods for getting related users
+  getStudentsByParent(parentId: number): Promise<User[]>;
+  getParentsByStudent(studentId: number): Promise<User[]>;
+  getTeachersByStudent(studentId: number): Promise<User[]>;
+  getStudentsByTeacher(teacherId: number): Promise<User[]>;
+  getTeachersByParent(parentId: number): Promise<User[]>;
+  getParentsByTeacher(teacherId: number): Promise<User[]>;
+
+  // Parent Portal specific methods
+  getParentStudents(parentId: number): Promise<User[]>;
+  getParentTeachers(parentId: number): Promise<User[]>;
+  getParentMessages(parentId: number): Promise<Message[]>;
+  getParentMeetings(parentId: number): Promise<any[]>;
+  createMeeting(meetingData: any): Promise<any>;
+  getParentDashboard(parentId: number): Promise<any>;
+  getParentUpdates(parentId: number): Promise<any[]>;
+  updateUser(id: number, updates: Partial<User>): Promise<User>;
+
+  // AI Grading and Feedback methods
+  getAssignmentGrade(assignmentId: number): Promise<any>;
+  storeTeacherFeedback(feedback: any): Promise<void>;
+  updateUserGoogleClassroomConnection(userId: string, connected: boolean): Promise<void>;
+
+  // Daily Challenge methods
+  getDailyChallenge(studentId: string, date: string): Promise<any>;
+  getDailyChallengeById(challengeId: number): Promise<any>;
+  createDailyChallenge(challengeData: any): Promise<any>;
+  updateDailyChallengeStatus(challengeId: number, status: string): Promise<any>;
+  createChallengeCompletion(completionData: any): Promise<any>;
+  getChallengeStreak(studentId: string): Promise<number>;
+  getChallengeHistory(studentId: string, limit: number): Promise<any[]>;
+  getStudentPerformance(studentId: string): Promise<any>;
+  getEduCoins(studentId: string): Promise<any>;
+  createEduCoins(studentId: string, initialBalance: number): Promise<any>;
+  updateEduCoins(studentId: string, newBalance: number): Promise<any>;
 }
 
 export class MemStorage implements IStorage {
@@ -165,7 +225,8 @@ export class MemStorage implements IStorage {
       isActive: true,
       lastLoginAt: null,
       createdAt: new Date(),
-      updatedAt: new Date()
+      updatedAt: new Date(),
+      googleClassroomConnected: false
     };
 
     const teacher: User = {
@@ -184,7 +245,8 @@ export class MemStorage implements IStorage {
       isActive: true,
       lastLoginAt: null,
       createdAt: new Date(),
-      updatedAt: new Date()
+      updatedAt: new Date(),
+      googleClassroomConnected: false
     };
 
     const student2: User = {
@@ -203,7 +265,8 @@ export class MemStorage implements IStorage {
       isActive: true,
       lastLoginAt: null,
       createdAt: new Date(),
-      updatedAt: new Date()
+      updatedAt: new Date(),
+      googleClassroomConnected: false
     };
 
     const parent: User = {
@@ -222,7 +285,8 @@ export class MemStorage implements IStorage {
       isActive: true,
       lastLoginAt: null,
       createdAt: new Date(),
-      updatedAt: new Date()
+      updatedAt: new Date(),
+      googleClassroomConnected: false
     };
 
     this.users.set(student.id, student);
@@ -873,6 +937,18 @@ export class MemStorage implements IStorage {
     return Array.from(this.achievements.values()).filter(achievement => achievement.studentId === studentId);
   }
 
+  async getAchievementById(id: number): Promise<Achievement | undefined> {
+    return this.achievements.get(id);
+  }
+
+  async updateAchievement(id: number, updates: Partial<Achievement>): Promise<Achievement | undefined> {
+    const achievement = this.achievements.get(id);
+    if (!achievement) return undefined;
+    const updated = { ...achievement, ...updates };
+    this.achievements.set(id, updated);
+    return updated;
+  }
+
   async createAchievement(insertAchievement: InsertAchievement): Promise<Achievement> {
     const id = this.currentAchievementId++;
     const achievement: Achievement = {
@@ -950,6 +1026,23 @@ export class MemStorage implements IStorage {
     };
     this.classes.set(classId, updatedClass);
     return updatedClass;
+  }
+
+  async archiveClass(classId: number): Promise<Class> {
+    const classData = this.classes.get(classId);
+    if (!classData) throw new Error("Class not found");
+
+    const archivedClass = { ...classData, isActive: false };
+    this.classes.set(classId, archivedClass);
+    return archivedClass;
+  }
+
+  async deleteClass(classId: number): Promise<Class> {
+    const classData = this.classes.get(classId);
+    if (!classData) throw new Error("Class not found");
+
+    this.classes.delete(classId);
+    return classData;
   }
 
   // Activity methods
@@ -1241,7 +1334,434 @@ export class MemStorage implements IStorage {
     );
   }
 
+  // Relationship Management Implementation
+  // Student-Parent Relationships
+  async getStudentParentRelationships(studentId?: number, parentId?: number): Promise<StudentParentRelationship[]> {
+    if (studentId && parentId) {
+      return await db.select().from(studentParentRelationships).where(
+        and(eq(studentParentRelationships.studentId, studentId), eq(studentParentRelationships.parentId, parentId))
+      );
+    } else if (studentId) {
+      return await db.select().from(studentParentRelationships).where(eq(studentParentRelationships.studentId, studentId));
+    } else if (parentId) {
+      return await db.select().from(studentParentRelationships).where(eq(studentParentRelationships.parentId, parentId));
+    }
+    return await db.select().from(studentParentRelationships);
+  }
 
+  async createStudentParentRelationship(relationship: InsertStudentParentRelationship): Promise<StudentParentRelationship> {
+    const [newRelationship] = await db
+      .insert(studentParentRelationships)
+      .values({
+        ...relationship,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      })
+      .returning();
+    return newRelationship;
+  }
+
+  async updateStudentParentRelationship(id: number, updates: Partial<StudentParentRelationship>): Promise<StudentParentRelationship> {
+    const [updatedRelationship] = await db
+      .update(studentParentRelationships)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(studentParentRelationships.id, id))
+      .returning();
+    return updatedRelationship;
+  }
+
+  async deleteStudentParentRelationship(id: number): Promise<void> {
+    await db.delete(studentParentRelationships).where(eq(studentParentRelationships.id, id));
+  }
+
+  // Student-Teacher Relationships
+  async getStudentTeacherRelationships(studentId?: number, teacherId?: number): Promise<StudentTeacherRelationship[]> {
+    if (studentId && teacherId) {
+      return await db.select().from(studentTeacherRelationships).where(
+        and(eq(studentTeacherRelationships.studentId, studentId), eq(studentTeacherRelationships.teacherId, teacherId))
+      );
+    } else if (studentId) {
+      return await db.select().from(studentTeacherRelationships).where(eq(studentTeacherRelationships.studentId, studentId));
+    } else if (teacherId) {
+      return await db.select().from(studentTeacherRelationships).where(eq(studentTeacherRelationships.teacherId, teacherId));
+    }
+    return await db.select().from(studentTeacherRelationships);
+  }
+
+  async createStudentTeacherRelationship(relationship: InsertStudentTeacherRelationship): Promise<StudentTeacherRelationship> {
+    const [newRelationship] = await db
+      .insert(studentTeacherRelationships)
+      .values({
+        ...relationship,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      })
+      .returning();
+    return newRelationship;
+  }
+
+  async updateStudentTeacherRelationship(id: number, updates: Partial<StudentTeacherRelationship>): Promise<StudentTeacherRelationship> {
+    const [updatedRelationship] = await db
+      .update(studentTeacherRelationships)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(studentTeacherRelationships.id, id))
+      .returning();
+    return updatedRelationship;
+  }
+
+  async deleteStudentTeacherRelationship(id: number): Promise<void> {
+    await db.delete(studentTeacherRelationships).where(eq(studentTeacherRelationships.id, id));
+  }
+
+  // Parent-Teacher Relationships
+  async getParentTeacherRelationships(parentId?: number, teacherId?: number, studentId?: number): Promise<ParentTeacherRelationship[]> {
+    const conditions = [];
+    if (parentId) conditions.push(eq(parentTeacherRelationships.parentId, parentId));
+    if (teacherId) conditions.push(eq(parentTeacherRelationships.teacherId, teacherId));
+    if (studentId) conditions.push(eq(parentTeacherRelationships.studentId, studentId));
+    
+    if (conditions.length > 0) {
+      return await db.select().from(parentTeacherRelationships).where(and(...conditions));
+    }
+    return await db.select().from(parentTeacherRelationships);
+  }
+
+  async createParentTeacherRelationship(relationship: InsertParentTeacherRelationship): Promise<ParentTeacherRelationship> {
+    const [newRelationship] = await db
+      .insert(parentTeacherRelationships)
+      .values({
+        ...relationship,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      })
+      .returning();
+    return newRelationship;
+  }
+
+  async updateParentTeacherRelationship(id: number, updates: Partial<ParentTeacherRelationship>): Promise<ParentTeacherRelationship> {
+    const [updatedRelationship] = await db
+      .update(parentTeacherRelationships)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(parentTeacherRelationships.id, id))
+      .returning();
+    return updatedRelationship;
+  }
+
+  async deleteParentTeacherRelationship(id: number): Promise<void> {
+    await db.delete(parentTeacherRelationships).where(eq(parentTeacherRelationships.id, id));
+  }
+
+  // Convenience methods for getting related users
+  async getStudentsByParent(parentId: number): Promise<User[]> {
+    const relationships = await this.getStudentParentRelationships(undefined, parentId);
+    const studentIds = relationships.map(r => r.studentId);
+    if (studentIds.length === 0) return [];
+    
+    return await db.select().from(users).where(inArray(users.id, studentIds));
+  }
+
+  async getParentsByStudent(studentId: number): Promise<User[]> {
+    const relationships = await this.getStudentParentRelationships(studentId);
+    const parentIds = relationships.map(r => r.parentId);
+    if (parentIds.length === 0) return [];
+    
+    return await db.select().from(users).where(inArray(users.id, parentIds));
+  }
+
+  async getTeachersByStudent(studentId: number): Promise<User[]> {
+    const relationships = await this.getStudentTeacherRelationships(studentId);
+    const teacherIds = relationships.map(r => r.teacherId);
+    if (teacherIds.length === 0) return [];
+    
+    return await db.select().from(users).where(inArray(users.id, teacherIds));
+  }
+
+  async getStudentsByTeacher(teacherId: number): Promise<User[]> {
+    const relationships = await this.getStudentTeacherRelationships(undefined, teacherId);
+    const studentIds = relationships.map(r => r.studentId);
+    if (studentIds.length === 0) return [];
+    
+    return await db.select().from(users).where(inArray(users.id, studentIds));
+  }
+
+  async getTeachersByParent(parentId: number): Promise<User[]> {
+    const relationships = await this.getParentTeacherRelationships(parentId);
+    const teacherIds = relationships.map(r => r.teacherId);
+    if (teacherIds.length === 0) return [];
+    
+    return await db.select().from(users).where(inArray(users.id, teacherIds));
+  }
+
+  async getParentsByTeacher(teacherId: number): Promise<User[]> {
+    const relationships = await this.getParentTeacherRelationships(undefined, teacherId);
+    const parentIds = relationships.map(r => r.parentId);
+    if (parentIds.length === 0) return [];
+    
+    return await db.select().from(users).where(inArray(users.id, parentIds));
+  }
+
+  // Parent Portal specific methods
+  async getParentStudents(parentId: number): Promise<User[]> {
+    return this.getStudentsByParent(parentId);
+  }
+
+  async getParentTeachers(parentId: number): Promise<User[]> {
+    return this.getTeachersByParent(parentId);
+  }
+
+  async getParentMessages(parentId: number): Promise<Message[]> {
+    return this.getMessagesByUser(parentId);
+  }
+
+  async getParentMeetings(parentId: number): Promise<any[]> {
+    // Mock meetings data for now
+    return [
+      {
+        id: 1,
+        title: "Parent-Teacher Conference",
+        teacher: "Ms. Sarah Wilson",
+        student: "Emma Johnson",
+        date: "2024-01-25",
+        time: "3:00 PM",
+        status: "scheduled",
+        notes: "Discuss Emma's progress in mathematics"
+      }
+    ];
+  }
+
+  async createMeeting(meetingData: any): Promise<any> {
+    const meeting = {
+      id: Date.now(),
+      ...meetingData,
+      createdAt: new Date().toISOString()
+    };
+    return meeting;
+  }
+
+  async getParentDashboard(parentId: number): Promise<any> {
+    const students = await this.getStudentsByParent(parentId);
+    const teachers = await this.getTeachersByParent(parentId);
+    const messages = await this.getMessagesByUser(parentId);
+    
+    return {
+      students,
+      teachers,
+      recentMessages: messages.slice(0, 5),
+      totalStudents: students.length,
+      totalTeachers: teachers.length,
+      unreadMessages: messages.filter(m => !m.isRead).length
+    };
+  }
+
+  async getParentUpdates(parentId: number): Promise<any[]> {
+    // Mock real-time updates
+    return [
+      {
+        id: 1,
+        type: "grade_update",
+        message: "Emma received an A- in Math",
+        timestamp: new Date().toISOString(),
+        studentId: 1
+      },
+      {
+        id: 2,
+        type: "attendance",
+        message: "Alex attended all classes today",
+        timestamp: new Date().toISOString(),
+        studentId: 2
+      }
+    ];
+  }
+
+  async updateUser(id: number, updates: Partial<User>): Promise<User> {
+    const user = this.users.get(id);
+    if (!user) {
+      throw new Error(`User with id ${id} not found`);
+    }
+    
+    const updatedUser = { ...user, ...updates };
+    this.users.set(id, updatedUser);
+    return updatedUser;
+  }
+
+  // AI Grading and Feedback methods
+  async getAssignmentGrade(assignmentId: number): Promise<any> {
+    const [assignment] = await db
+      .select()
+      .from(assignments)
+      .where(eq(assignments.id, assignmentId));
+    
+    if (!assignment) return null;
+    
+    return {
+      grade: assignment.grade,
+      feedback: assignment.feedback,
+      rubric: { accuracy: 0, completeness: 0, presentation: 0, originality: 0, total: 0 },
+      extractedText: "",
+      answerAnalysis: { correct: 0, incorrect: 0, partial: 0, total: 0 },
+      detailedFeedback: []
+    };
+  }
+
+  async storeTeacherFeedback(feedback: any): Promise<void> {
+    // In a real implementation, this would store feedback in the database
+    console.log('Storing teacher feedback:', feedback);
+  }
+
+  async updateUserGoogleClassroomConnection(userId: string, connected: boolean): Promise<void> {
+    // In a real implementation, this would update the user's Google Classroom connection status
+    console.log(`Updating Google Classroom connection for user ${userId}: ${connected}`);
+  }
+
+  // Daily Challenge methods
+  async getDailyChallenge(studentId: string, date: string): Promise<any> {
+    // Mock implementation - return null to trigger generation
+    return null;
+  }
+
+  async getDailyChallengeById(challengeId: number): Promise<any> {
+    // Mock implementation
+    return {
+      id: challengeId,
+      studentId: "1",
+      date: new Date().toISOString().split('T')[0],
+      challengeType: "quiz",
+      content: {
+        title: "Daily Knowledge Check",
+        description: "Test your understanding with these fun questions!",
+        type: "quiz",
+        difficulty: "medium",
+        questions: [
+          {
+            id: "1",
+            question: "What is the capital of France?",
+            type: "multiple-choice",
+            options: ["London", "Berlin", "Paris", "Madrid"],
+            correctAnswer: "Paris",
+            explanation: "Paris is the capital and largest city of France.",
+            points: 10
+          }
+        ],
+        estimatedTime: "10 minutes",
+        learningObjectives: ["Review key concepts", "Apply knowledge", "Build confidence"]
+      },
+      status: "pending",
+      rewardCoins: 15,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  async createDailyChallenge(challengeData: any): Promise<any> {
+    const challenge = {
+      id: Math.floor(Math.random() * 1000),
+      ...challengeData,
+      learningObjectives: challengeData.learningObjectives || [
+        "Practice core skills",
+        "Build confidence",
+        "Improve understanding"
+      ],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    return challenge;
+  }
+
+  async updateDailyChallengeStatus(challengeId: number, status: string): Promise<any> {
+    // Mock implementation
+    return { id: challengeId, status };
+  }
+
+  async createChallengeCompletion(completionData: any): Promise<any> {
+    const completion = {
+      id: Math.floor(Math.random() * 1000),
+      ...completionData,
+      completedAt: new Date().toISOString()
+    };
+    return completion;
+  }
+
+  async getChallengeStreak(studentId: string): Promise<number> {
+    // Mock implementation - return random streak
+    return Math.floor(Math.random() * 7) + 1;
+  }
+
+  async getChallengeHistory(studentId: string, limit: number): Promise<any[]> {
+    // Mock implementation
+    return Array.from({ length: Math.min(limit, 5) }, (_, i) => ({
+      id: i + 1,
+      date: new Date(Date.now() - i * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+      type: ["quiz", "puzzle", "writing"][i % 3],
+      score: Math.floor(Math.random() * 40) + 60,
+      completed: true
+    }));
+  }
+
+  async getStudentPerformance(studentId: string): Promise<any> {
+    // Fetch the user to get the real gradeLevel
+    const [user] = await db.select().from(users).where(eq(users.id, Number(studentId)));
+    const gradeLevel = user?.gradeLevel || "8";
+
+    // TODO: Fetch real subject performance, recentChallenges, and preferences if needed
+    // For now, keep the rest as mock data
+    return {
+      studentId,
+      gradeLevel,
+      subjects: {
+        "Math": {
+          averageScore: 85,
+          recentTopics: ["Algebra", "Geometry", "Fractions"],
+          strengths: ["Problem solving", "Logical thinking"],
+          weaknesses: ["Word problems", "Time management"],
+          learningStyle: "visual"
+        },
+        "Science": {
+          averageScore: 78,
+          recentTopics: ["Biology", "Chemistry", "Physics"],
+          strengths: ["Curiosity", "Observation"],
+          weaknesses: ["Memorization", "Complex concepts"],
+          learningStyle: "kinesthetic"
+        }
+      },
+      recentChallenges: [
+        { type: "quiz", score: 85, completedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString() },
+        { type: "puzzle", score: 92, completedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString() }
+      ],
+      preferences: {
+        preferredChallengeTypes: ["quiz", "puzzle"],
+        difficultyPreference: "medium",
+        timePreference: "medium"
+      }
+    };
+  }
+
+  async getEduCoins(studentId: string): Promise<any> {
+    // Mock implementation
+    return {
+      id: 1,
+      studentId,
+      balance: 150,
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  async createEduCoins(studentId: string, initialBalance: number): Promise<any> {
+    return {
+      id: 1,
+      studentId,
+      balance: initialBalance,
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  async updateEduCoins(studentId: string, newBalance: number): Promise<any> {
+    return {
+      id: 1,
+      studentId,
+      balance: newBalance,
+      updatedAt: new Date().toISOString()
+    };
+  }
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1353,6 +1873,20 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(achievements).where(eq(achievements.studentId, studentId));
   }
 
+  async getAchievementById(id: number): Promise<Achievement | undefined> {
+    const [achievement] = await db.select().from(achievements).where(eq(achievements.id, id));
+    return achievement || undefined;
+  }
+
+  async updateAchievement(id: number, updates: Partial<Achievement>): Promise<Achievement | undefined> {
+    const [achievement] = await db
+      .update(achievements)
+      .set({ ...updates })
+      .where(eq(achievements.id, id))
+      .returning();
+    return achievement || undefined;
+  }
+
   async createAchievement(insertAchievement: InsertAchievement): Promise<Achievement> {
     const [achievement] = await db
       .insert(achievements)
@@ -1419,6 +1953,25 @@ export class DatabaseStorage implements IStorage {
       .where(eq(classes.id, classId))
       .returning();
     return updatedClass;
+  }
+
+  async archiveClass(classId: number): Promise<Class> {
+    const [archivedClass] = await db
+      .update(classes)
+      .set({ isActive: false })
+      .where(eq(classes.id, classId))
+      .returning();
+    if (!archivedClass) throw new Error("Class not found");
+    return archivedClass;
+  }
+
+  async deleteClass(classId: number): Promise<Class> {
+    const [deletedClass] = await db
+      .delete(classes)
+      .where(eq(classes.id, classId))
+      .returning();
+    if (!deletedClass) throw new Error("Class not found");
+    return deletedClass;
   }
 
   // Activity methods
@@ -1630,14 +2183,17 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(userInventory).where(eq(userInventory.userId, userId));
   }
 
-  async purchaseItem(userId: number, shopItemId: number): Promise<UserInventory> {
+  async purchaseItem(userId: number, shopItemId: number, currency: string, price: number): Promise<UserInventory> {
+    await this.spendCurrency(userId, price, currency as 'eduCoins' | 'gems');
+
     const [inventory] = await db
       .insert(userInventory)
       .values({
         userId,
         shopItemId,
         purchasedAt: new Date(),
-        isActive: true
+        isActive: true,
+        expiresAt: null
       })
       .returning();
     return inventory;
@@ -1698,6 +2254,384 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(lessonContent)
       .where(eq(lessonContent.subject, subject));
+  }
+
+  // Relationship Management Implementation
+  // Student-Parent Relationships
+  async getStudentParentRelationships(studentId?: number, parentId?: number): Promise<StudentParentRelationship[]> {
+    if (studentId && parentId) {
+      return await db.select().from(studentParentRelationships).where(
+        and(eq(studentParentRelationships.studentId, studentId), eq(studentParentRelationships.parentId, parentId))
+      );
+    } else if (studentId) {
+      return await db.select().from(studentParentRelationships).where(eq(studentParentRelationships.studentId, studentId));
+    } else if (parentId) {
+      return await db.select().from(studentParentRelationships).where(eq(studentParentRelationships.parentId, parentId));
+    }
+    return await db.select().from(studentParentRelationships);
+  }
+
+  async createStudentParentRelationship(relationship: InsertStudentParentRelationship): Promise<StudentParentRelationship> {
+    const [newRelationship] = await db
+      .insert(studentParentRelationships)
+      .values({
+        ...relationship,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      })
+      .returning();
+    return newRelationship;
+  }
+
+  async updateStudentParentRelationship(id: number, updates: Partial<StudentParentRelationship>): Promise<StudentParentRelationship> {
+    const [updatedRelationship] = await db
+      .update(studentParentRelationships)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(studentParentRelationships.id, id))
+      .returning();
+    return updatedRelationship;
+  }
+
+  async deleteStudentParentRelationship(id: number): Promise<void> {
+    await db.delete(studentParentRelationships).where(eq(studentParentRelationships.id, id));
+  }
+
+  // Student-Teacher Relationships
+  async getStudentTeacherRelationships(studentId?: number, teacherId?: number): Promise<StudentTeacherRelationship[]> {
+    if (studentId && teacherId) {
+      return await db.select().from(studentTeacherRelationships).where(
+        and(eq(studentTeacherRelationships.studentId, studentId), eq(studentTeacherRelationships.teacherId, teacherId))
+      );
+    } else if (studentId) {
+      return await db.select().from(studentTeacherRelationships).where(eq(studentTeacherRelationships.studentId, studentId));
+    } else if (teacherId) {
+      return await db.select().from(studentTeacherRelationships).where(eq(studentTeacherRelationships.teacherId, teacherId));
+    }
+    return await db.select().from(studentTeacherRelationships);
+  }
+
+  async createStudentTeacherRelationship(relationship: InsertStudentTeacherRelationship): Promise<StudentTeacherRelationship> {
+    const [newRelationship] = await db
+      .insert(studentTeacherRelationships)
+      .values({
+        ...relationship,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      })
+      .returning();
+    return newRelationship;
+  }
+
+  async updateStudentTeacherRelationship(id: number, updates: Partial<StudentTeacherRelationship>): Promise<StudentTeacherRelationship> {
+    const [updatedRelationship] = await db
+      .update(studentTeacherRelationships)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(studentTeacherRelationships.id, id))
+      .returning();
+    return updatedRelationship;
+  }
+
+  async deleteStudentTeacherRelationship(id: number): Promise<void> {
+    await db.delete(studentTeacherRelationships).where(eq(studentTeacherRelationships.id, id));
+  }
+
+  // Parent-Teacher Relationships
+  async getParentTeacherRelationships(parentId?: number, teacherId?: number, studentId?: number): Promise<ParentTeacherRelationship[]> {
+    const conditions = [];
+    if (parentId) conditions.push(eq(parentTeacherRelationships.parentId, parentId));
+    if (teacherId) conditions.push(eq(parentTeacherRelationships.teacherId, teacherId));
+    if (studentId) conditions.push(eq(parentTeacherRelationships.studentId, studentId));
+    
+    if (conditions.length > 0) {
+      return await db.select().from(parentTeacherRelationships).where(and(...conditions));
+    }
+    return await db.select().from(parentTeacherRelationships);
+  }
+
+  async createParentTeacherRelationship(relationship: InsertParentTeacherRelationship): Promise<ParentTeacherRelationship> {
+    const [newRelationship] = await db
+      .insert(parentTeacherRelationships)
+      .values({
+        ...relationship,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      })
+      .returning();
+    return newRelationship;
+  }
+
+  async updateParentTeacherRelationship(id: number, updates: Partial<ParentTeacherRelationship>): Promise<ParentTeacherRelationship> {
+    const [updatedRelationship] = await db
+      .update(parentTeacherRelationships)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(parentTeacherRelationships.id, id))
+      .returning();
+    return updatedRelationship;
+  }
+
+  async deleteParentTeacherRelationship(id: number): Promise<void> {
+    await db.delete(parentTeacherRelationships).where(eq(parentTeacherRelationships.id, id));
+  }
+
+  // Convenience methods for getting related users
+  async getStudentsByParent(parentId: number): Promise<User[]> {
+    const relationships = await this.getStudentParentRelationships(undefined, parentId);
+    const studentIds = relationships.map(r => r.studentId);
+    if (studentIds.length === 0) return [];
+    
+    return await db.select().from(users).where(inArray(users.id, studentIds));
+  }
+
+  async getParentsByStudent(studentId: number): Promise<User[]> {
+    const relationships = await this.getStudentParentRelationships(studentId);
+    const parentIds = relationships.map(r => r.parentId);
+    if (parentIds.length === 0) return [];
+    
+    return await db.select().from(users).where(inArray(users.id, parentIds));
+  }
+
+  async getTeachersByStudent(studentId: number): Promise<User[]> {
+    const relationships = await this.getStudentTeacherRelationships(studentId);
+    const teacherIds = relationships.map(r => r.teacherId);
+    if (teacherIds.length === 0) return [];
+    
+    return await db.select().from(users).where(inArray(users.id, teacherIds));
+  }
+
+  async getStudentsByTeacher(teacherId: number): Promise<User[]> {
+    const relationships = await this.getStudentTeacherRelationships(undefined, teacherId);
+    const studentIds = relationships.map(r => r.studentId);
+    if (studentIds.length === 0) return [];
+    
+    return await db.select().from(users).where(inArray(users.id, studentIds));
+  }
+
+  async getTeachersByParent(parentId: number): Promise<User[]> {
+    const relationships = await this.getParentTeacherRelationships(parentId);
+    const teacherIds = relationships.map(r => r.teacherId);
+    if (teacherIds.length === 0) return [];
+    
+    return await db.select().from(users).where(inArray(users.id, teacherIds));
+  }
+
+  async getParentsByTeacher(teacherId: number): Promise<User[]> {
+    const relationships = await this.getParentTeacherRelationships(undefined, teacherId);
+    const parentIds = relationships.map(r => r.parentId);
+    if (parentIds.length === 0) return [];
+    
+    return await db.select().from(users).where(inArray(users.id, parentIds));
+  }
+
+  // AI Grading and Feedback methods
+  async getAssignmentGrade(assignmentId: number): Promise<any> {
+    const [assignment] = await db
+      .select()
+      .from(assignments)
+      .where(eq(assignments.id, assignmentId));
+    
+    if (!assignment) return null;
+    
+    return {
+      grade: assignment.grade,
+      feedback: assignment.feedback,
+      rubric: { accuracy: 0, completeness: 0, presentation: 0, originality: 0, total: 0 },
+      extractedText: "",
+      answerAnalysis: { correct: 0, incorrect: 0, partial: 0, total: 0 },
+      detailedFeedback: []
+    };
+  }
+
+  async storeTeacherFeedback(feedback: any): Promise<void> {
+    // In a real implementation, this would store feedback in the database
+    console.log('Storing teacher feedback:', feedback);
+  }
+
+  async updateUserGoogleClassroomConnection(userId: string, connected: boolean): Promise<void> {
+    // In a real implementation, this would update the user's Google Classroom connection status
+    console.log(`Updating Google Classroom connection for user ${userId}: ${connected}`);
+  }
+
+  // Parent Portal specific methods (stubs for now)
+  async getParentStudents(parentId: number): Promise<User[]> {
+    return [];
+  }
+  async getParentTeachers(parentId: number): Promise<User[]> {
+    return [];
+  }
+  async getParentMessages(parentId: number): Promise<Message[]> {
+    return [];
+  }
+  async getParentMeetings(parentId: number): Promise<any[]> {
+    return [];
+  }
+  async createMeeting(meetingData: any): Promise<any> {
+    return meetingData;
+  }
+  async getParentDashboard(parentId: number): Promise<any> {
+    return {
+      students: [],
+      teachers: [],
+      recentMessages: [],
+      totalStudents: 0,
+      totalTeachers: 0,
+      unreadMessages: 0
+    };
+  }
+  async getParentUpdates(parentId: number): Promise<any[]> {
+    return [];
+  }
+  async updateUser(id: number, updates: Partial<User>): Promise<User> {
+    return { id, ...updates } as User;
+  }
+
+  // Daily Challenge methods
+  async getDailyChallenge(studentId: string, date: string): Promise<any> {
+    // Mock implementation for now - in real implementation would query database
+    return null;
+  }
+
+  async getDailyChallengeById(challengeId: number): Promise<any> {
+    // Mock implementation
+    return {
+      id: challengeId,
+      studentId: "1",
+      date: new Date().toISOString().split('T')[0],
+      challengeType: "quiz",
+      content: {
+        title: "Daily Knowledge Check",
+        description: "Test your understanding with these fun questions!",
+        type: "quiz",
+        difficulty: "medium",
+        questions: [
+          {
+            id: "1",
+            question: "What is the capital of France?",
+            type: "multiple-choice",
+            options: ["London", "Berlin", "Paris", "Madrid"],
+            correctAnswer: "Paris",
+            explanation: "Paris is the capital and largest city of France.",
+            points: 10
+          }
+        ],
+        estimatedTime: "10 minutes",
+        learningObjectives: ["Review key concepts", "Apply knowledge", "Build confidence"]
+      },
+      status: "pending",
+      rewardCoins: 15,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  async createDailyChallenge(challengeData: any): Promise<any> {
+    const challenge = {
+      id: Math.floor(Math.random() * 1000),
+      ...challengeData,
+      learningObjectives: challengeData.learningObjectives || [
+        "Practice core skills",
+        "Build confidence",
+        "Improve understanding"
+      ],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    return challenge;
+  }
+
+  async updateDailyChallengeStatus(challengeId: number, status: string): Promise<any> {
+    // Mock implementation
+    return { id: challengeId, status };
+  }
+
+  async createChallengeCompletion(completionData: any): Promise<any> {
+    const completion = {
+      id: Math.floor(Math.random() * 1000),
+      ...completionData,
+      completedAt: new Date().toISOString()
+    };
+    return completion;
+  }
+
+  async getChallengeStreak(studentId: string): Promise<number> {
+    // Mock implementation - return random streak
+    return Math.floor(Math.random() * 7) + 1;
+  }
+
+  async getChallengeHistory(studentId: string, limit: number): Promise<any[]> {
+    // Mock implementation
+    return Array.from({ length: Math.min(limit, 5) }, (_, i) => ({
+      id: i + 1,
+      date: new Date(Date.now() - i * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+      type: ["quiz", "puzzle", "writing"][i % 3],
+      score: Math.floor(Math.random() * 40) + 60,
+      completed: true
+    }));
+  }
+
+  async getStudentPerformance(studentId: string): Promise<any> {
+    // Fetch the user to get the real gradeLevel
+    const [user] = await db.select().from(users).where(eq(users.id, Number(studentId)));
+    const gradeLevel = user?.gradeLevel || "8";
+
+    // TODO: Fetch real subject performance, recentChallenges, and preferences if needed
+    // For now, keep the rest as mock data
+    return {
+      studentId,
+      gradeLevel,
+      subjects: {
+        "Math": {
+          averageScore: 85,
+          recentTopics: ["Algebra", "Geometry", "Fractions"],
+          strengths: ["Problem solving", "Logical thinking"],
+          weaknesses: ["Word problems", "Time management"],
+          learningStyle: "visual"
+        },
+        "Science": {
+          averageScore: 78,
+          recentTopics: ["Biology", "Chemistry", "Physics"],
+          strengths: ["Curiosity", "Observation"],
+          weaknesses: ["Memorization", "Complex concepts"],
+          learningStyle: "kinesthetic"
+        }
+      },
+      recentChallenges: [
+        { type: "quiz", score: 85, completedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString() },
+        { type: "puzzle", score: 92, completedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString() }
+      ],
+      preferences: {
+        preferredChallengeTypes: ["quiz", "puzzle"],
+        difficultyPreference: "medium",
+        timePreference: "medium"
+      }
+    };
+  }
+
+  async getEduCoins(studentId: string): Promise<any> {
+    // Mock implementation
+    return {
+      id: 1,
+      studentId,
+      balance: 150,
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  async createEduCoins(studentId: string, initialBalance: number): Promise<any> {
+    return {
+      id: 1,
+      studentId,
+      balance: initialBalance,
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  async updateEduCoins(studentId: string, newBalance: number): Promise<any> {
+    return {
+      id: 1,
+      studentId,
+      balance: newBalance,
+      updatedAt: new Date().toISOString()
+    };
   }
 }
 

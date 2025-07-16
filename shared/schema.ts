@@ -20,6 +20,8 @@ export const users = pgTable("users", {
   // Teacher-specific fields
   teachingSubjects: text("teaching_subjects").array(), // Array of subjects the teacher teaches
   assignedGrades: text("assigned_grades").array(), // Array of grade levels the teacher is assigned to
+  // Google Classroom integration
+  googleClassroomConnected: boolean("google_classroom_connected").default(false),
 });
 
 export const learningPaths = pgTable("learning_paths", {
@@ -186,6 +188,40 @@ export const lessonContent = pgTable("lesson_content", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Relationship tables for linking users
+export const studentParentRelationships = pgTable("student_parent_relationships", {
+  id: serial("id").primaryKey(),
+  studentId: integer("student_id").notNull(),
+  parentId: integer("parent_id").notNull(),
+  relationshipType: text("relationship_type").default("primary"), // 'primary', 'secondary', 'guardian'
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const studentTeacherRelationships = pgTable("student_teacher_relationships", {
+  id: serial("id").primaryKey(),
+  studentId: integer("student_id").notNull(),
+  teacherId: integer("teacher_id").notNull(),
+  subject: text("subject"), // Optional: specific subject taught
+  gradeLevel: text("grade_level"), // Optional: specific grade level
+  relationshipType: text("relationship_type").default("primary"), // 'primary', 'secondary', 'tutor'
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const parentTeacherRelationships = pgTable("parent_teacher_relationships", {
+  id: serial("id").primaryKey(),
+  parentId: integer("parent_id").notNull(),
+  teacherId: integer("teacher_id").notNull(),
+  studentId: integer("student_id").notNull(), // The student connecting parent and teacher
+  relationshipType: text("relationship_type").default("academic"), // 'academic', 'communication', 'conference'
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
@@ -328,6 +364,31 @@ export const insertLessonContentSchema = createInsertSchema(lessonContent).pick(
   requiredLevel: true,
 });
 
+// Relationship insert schemas
+export const insertStudentParentRelationshipSchema = createInsertSchema(studentParentRelationships).pick({
+  studentId: true,
+  parentId: true,
+  relationshipType: true,
+  isActive: true,
+});
+
+export const insertStudentTeacherRelationshipSchema = createInsertSchema(studentTeacherRelationships).pick({
+  studentId: true,
+  teacherId: true,
+  subject: true,
+  gradeLevel: true,
+  relationshipType: true,
+  isActive: true,
+});
+
+export const insertParentTeacherRelationshipSchema = createInsertSchema(parentTeacherRelationships).pick({
+  parentId: true,
+  teacherId: true,
+  studentId: true,
+  relationshipType: true,
+  isActive: true,
+});
+
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -361,3 +422,11 @@ export type InsertUserAvatar = z.infer<typeof insertUserAvatarSchema>;
 export type UserAvatar = typeof userAvatar.$inferSelect;
 export type InsertLessonContent = z.infer<typeof insertLessonContentSchema>;
 export type LessonContent = typeof lessonContent.$inferSelect;
+
+// Relationship types
+export type InsertStudentParentRelationship = z.infer<typeof insertStudentParentRelationshipSchema>;
+export type StudentParentRelationship = typeof studentParentRelationships.$inferSelect;
+export type InsertStudentTeacherRelationship = z.infer<typeof insertStudentTeacherRelationshipSchema>;
+export type StudentTeacherRelationship = typeof studentTeacherRelationships.$inferSelect;
+export type InsertParentTeacherRelationship = z.infer<typeof insertParentTeacherRelationshipSchema>;
+export type ParentTeacherRelationship = typeof parentTeacherRelationships.$inferSelect;

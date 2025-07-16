@@ -6,9 +6,29 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { RefreshCw, Trophy, Zap } from "lucide-react";
+import { RefreshCw, Trophy, Zap, Lightbulb, Target, Clock } from "lucide-react";
 
-export default function HangmanGame() {
+interface WordData {
+  word: string;
+  hint?: string;
+  category?: string;
+  difficulty?: string;
+}
+
+interface GameStats {
+  gamesPlayed: number;
+  gamesWon: number;
+  currentStreak: number;
+  bestStreak: number;
+  totalScore: number;
+}
+
+interface HangmanGameProps {
+  words?: string[];
+  onComplete?: (score: number) => void;
+}
+
+export default function HangmanGame({ words, onComplete }: HangmanGameProps) {
   const [category, setCategory] = useState("science");
   const [currentWord, setCurrentWord] = useState("");
   const [guessedLetters, setGuessedLetters] = useState<string[]>([]);
@@ -16,26 +36,93 @@ export default function HangmanGame() {
   const [gameStatus, setGameStatus] = useState<"playing" | "won" | "lost">("playing");
   const [hint, setHint] = useState("");
   const [score, setScore] = useState(0);
+  const [gameStats, setGameStats] = useState<GameStats>({
+    gamesPlayed: 0,
+    gamesWon: 0,
+    currentStreak: 0,
+    bestStreak: 0,
+    totalScore: 0
+  });
+  const [showHint, setShowHint] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(300); // 5 minutes
+  const [isTimerRunning, setIsTimerRunning] = useState(false);
   const { toast } = useToast();
 
   const maxWrongGuesses = 6;
 
   // Fetch a new word
-  const { data: wordData, refetch: getNewWord, isLoading } = useQuery({
-    queryKey: [`/api/games/words/${category}`],
-    enabled: !!category
+  const { data: wordData, refetch: getNewWord, isLoading } = useQuery<WordData>({
+    queryKey: [words ? `custom-words` : `/api/games/words/${category}`],
+    enabled: words ? true : !!category,
+    queryFn: async () => {
+      if (words && words.length > 0) {
+        // Use provided words
+        const randomWord = words[Math.floor(Math.random() * words.length)];
+        return { word: randomWord };
+      } else {
+        // Simulate API call with mock data
+        await new Promise(resolve => setTimeout(resolve, 500));
+  const wordDatabase = {
+    science: [
+      { word: "photosynthesis", hint: "Plants use this process to make food", category: "Biology" },
+      { word: "molecule", hint: "The smallest unit of a chemical compound", category: "Chemistry" },
+      { word: "gravity", hint: "This force keeps us on the ground", category: "Physics" },
+      { word: "ecosystem", hint: "A community of living organisms and their environment", category: "Biology" },
+      { word: "atom", hint: "The basic unit of matter", category: "Chemistry" }
+    ],
+    math: [
+      { word: "fraction", hint: "A part of a whole number", category: "Arithmetic" },
+      { word: "equation", hint: "A mathematical statement with an equals sign", category: "Algebra" },
+      { word: "triangle", hint: "A three-sided polygon", category: "Geometry" },
+      { word: "percent", hint: "A number out of 100", category: "Arithmetic" },
+      { word: "variable", hint: "A letter that represents an unknown number", category: "Algebra" }
+    ],
+    history: [
+      { word: "democracy", hint: "A system of government by the people", category: "Government" },
+      { word: "revolution", hint: "A sudden change in government or social order", category: "Politics" },
+      { word: "civilization", hint: "An advanced stage of human society", category: "Society" },
+      { word: "monarchy", hint: "A government ruled by a king or queen", category: "Government" },
+      { word: "empire", hint: "A group of countries ruled by one leader", category: "Politics" }
+    ]
+  };
+        const wordsArr = wordDatabase[category as keyof typeof wordDatabase] || wordDatabase.science;
+        const randomWord = wordsArr[Math.floor(Math.random() * wordsArr.length)];
+      return randomWord;
+      }
+    }
   });
 
   // Initialize game when word data changes
   useEffect(() => {
-    if (wordData?.word) {
+    if (wordData && wordData.word) {
       setCurrentWord(wordData.word.toLowerCase());
       setHint(wordData.hint || "");
       setGuessedLetters([]);
       setWrongGuesses(0);
       setGameStatus("playing");
+      setShowHint(false);
+      setTimeLeft(300);
+      setIsTimerRunning(true);
     }
   }, [wordData]);
+
+  // Timer effect
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (isTimerRunning && timeLeft > 0 && gameStatus === "playing") {
+      interval = setInterval(() => {
+        setTimeLeft(prev => {
+          if (prev <= 1) {
+            setGameStatus("lost");
+            setIsTimerRunning(false);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }
+    return () => clearInterval(interval);
+  }, [isTimerRunning, timeLeft, gameStatus]);
 
   // Check win/lose conditions
   useEffect(() => {
@@ -46,20 +133,43 @@ export default function HangmanGame() {
     
     if (guessedWordLetters.length === wordLetters.length) {
       setGameStatus("won");
-      setScore(prev => prev + 10);
+      setIsTimerRunning(false);
+      const timeBonus = Math.floor(timeLeft / 10);
+      const wrongGuessPenalty = wrongGuesses * 5;
+      const finalScore = Math.max(10 + timeBonus - wrongGuessPenalty, 5);
+      setScore(prev => prev + finalScore);
+      
+      // Update stats
+      setGameStats(prev => ({
+        ...prev,
+        gamesPlayed: prev.gamesPlayed + 1,
+        gamesWon: prev.gamesWon + 1,
+        currentStreak: prev.currentStreak + 1,
+        bestStreak: Math.max(prev.bestStreak, prev.currentStreak + 1),
+        totalScore: prev.totalScore + finalScore
+      }));
+
       toast({
         title: "Congratulations! 🎉",
-        description: `You guessed "${currentWord}" correctly! +10 points`,
+        description: `You guessed "${currentWord}" correctly! +${finalScore} points`,
       });
+      if (onComplete) onComplete(finalScore);
     } else if (wrongGuesses >= maxWrongGuesses) {
       setGameStatus("lost");
+      setIsTimerRunning(false);
+      setGameStats(prev => ({
+        ...prev,
+        gamesPlayed: prev.gamesPlayed + 1,
+        currentStreak: 0
+      }));
       toast({
         title: "Game Over",
         description: `The word was "${currentWord}". Try again!`,
         variant: "destructive"
       });
+      if (onComplete) onComplete(0);
     }
-  }, [guessedLetters, wrongGuesses, currentWord, toast]);
+  }, [guessedLetters, wrongGuesses, currentWord, timeLeft, toast, onComplete]);
 
   const guessLetter = (letter: string) => {
     if (guessedLetters.includes(letter) || gameStatus !== "playing") return;
@@ -107,6 +217,12 @@ export default function HangmanGame() {
     );
   };
 
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
   return (
@@ -122,6 +238,10 @@ export default function HangmanGame() {
             <Zap className="w-3 h-3" />
             {category.charAt(0).toUpperCase() + category.slice(1)} Terms
           </Badge>
+          <div className="flex items-center gap-1">
+            <Clock className="w-4 h-4 text-red-500" />
+            <span className="font-mono">{formatTime(timeLeft)}</span>
+          </div>
         </div>
         <Select value={category} onValueChange={setCategory}>
           <SelectTrigger className="w-32">
@@ -146,10 +266,14 @@ export default function HangmanGame() {
               <div className="text-2xl font-mono font-bold text-slate-800 mb-2 tracking-wider">
                 {getDisplayWord()}
               </div>
-              {hint && (
-                <p className="text-sm text-slate-600">
-                  <strong>Hint:</strong> {hint}
-                </p>
+              {hint && showHint && (
+                <div className="mt-3 p-3 bg-blue-50 rounded-lg">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Lightbulb className="w-4 h-4 text-blue-500" />
+                    <span className="font-medium text-blue-800">Hint:</span>
+                  </div>
+                  <p className="text-sm text-blue-700">{hint}</p>
+                </div>
               )}
               <div className="mt-4 flex justify-between items-center text-sm">
                 <span className="text-slate-600">
@@ -165,7 +289,21 @@ export default function HangmanGame() {
 
         {/* Right side - Letter selection */}
         <div className="space-y-4">
-          <h3 className="font-semibold text-slate-800">Select a letter:</h3>
+          <div className="flex items-center justify-between">
+            <h3 className="font-semibold text-slate-800">Select a letter:</h3>
+            {!showHint && hint && (
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => setShowHint(true)}
+                className="flex items-center gap-1"
+              >
+                <Lightbulb className="w-3 h-3" />
+                Show Hint
+              </Button>
+            )}
+          </div>
+          
           <div className="grid grid-cols-6 gap-2">
             {alphabet.map(letter => {
               const isGuessed = guessedLetters.includes(letter.toLowerCase());
@@ -193,64 +331,60 @@ export default function HangmanGame() {
 
           {/* Game Status */}
           {gameStatus !== "playing" && (
-            <Card className={`${
-              gameStatus === "won" ? "bg-green-50 border-green-200" : "bg-red-50 border-red-200"
-            }`}>
+            <Card className="mt-4">
               <CardContent className="p-4 text-center">
-                <div className={`text-lg font-bold ${
-                  gameStatus === "won" ? "text-green-700" : "text-red-700"
-                }`}>
-                  {gameStatus === "won" ? "🎉 You Won!" : "💀 Game Over"}
-                </div>
-                <p className="text-sm text-slate-600 mt-1">
-                  The word was: <strong>{currentWord.toUpperCase()}</strong>
+                <h4 className="font-semibold text-lg mb-2">
+                  {gameStatus === "won" ? "🎉 You Won!" : "😔 Game Over"}
+                </h4>
+                <p className="text-slate-600 mb-4">
+                  {gameStatus === "won" 
+                    ? `You guessed "${currentWord}" correctly!` 
+                    : `The word was "${currentWord}"`
+                  }
                 </p>
-                <Button 
-                  onClick={startNewGame}
-                  className="mt-3 bg-edu-blue hover:bg-edu-blue/90 text-white"
-                  disabled={isLoading}
-                >
-                  <RefreshCw className={`w-4 h-4 mr-2 ${isLoading ? "animate-spin" : ""}`} />
-                  New Game
+                <Button onClick={startNewGame} className="w-full">
+                  <RefreshCw className="w-4 h-4 mr-2" />
+                  Play Again
                 </Button>
               </CardContent>
             </Card>
           )}
-
-          {/* Game Instructions */}
-          <Card className="bg-blue-50 border-blue-200">
-            <CardContent className="p-4">
-              <h4 className="font-semibold text-blue-800 mb-2">How to Play:</h4>
-              <ul className="text-sm text-blue-700 space-y-1">
-                <li>• Guess letters to reveal the hidden word</li>
-                <li>• Each wrong guess adds a part to the hangman</li>
-                <li>• Win by guessing the word before completion</li>
-                <li>• Earn points for each correct word!</li>
-              </ul>
-            </CardContent>
-          </Card>
         </div>
       </div>
 
-      {/* Start New Game Button (when no game active) */}
-      {!currentWord && (
-        <div className="text-center">
-          <Button 
-            onClick={startNewGame}
-            className="bg-edu-green hover:bg-edu-green/90 text-white px-8 py-3"
-            disabled={isLoading}
-          >
-            {isLoading ? (
-              <>
-                <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
-                Loading...
-              </>
-            ) : (
-              "Start New Game"
-            )}
-          </Button>
-        </div>
-      )}
+      {/* Game Stats */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Target className="w-5 h-5" />
+            Game Statistics
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+            <div className="text-center">
+              <div className="text-2xl font-bold text-blue-600">{gameStats.gamesPlayed}</div>
+              <div className="text-sm text-slate-600">Games Played</div>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-green-600">{gameStats.gamesWon}</div>
+              <div className="text-sm text-slate-600">Games Won</div>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-purple-600">{gameStats.currentStreak}</div>
+              <div className="text-sm text-slate-600">Current Streak</div>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-orange-600">{gameStats.bestStreak}</div>
+              <div className="text-sm text-slate-600">Best Streak</div>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-yellow-600">{gameStats.totalScore}</div>
+              <div className="text-sm text-slate-600">Total Score</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

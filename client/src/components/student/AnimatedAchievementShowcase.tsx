@@ -214,11 +214,25 @@ export default function AnimatedAchievementShowcase() {
 
   const claimAchievement = async (achievement: Achievement) => {
     try {
+      // Get the current user ID from auth context or localStorage
+      const userId = localStorage.getItem('userId') || '1';
+      
       const res = await fetch('/api/achievements/claim', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ achievementId: achievement.id, studentId: 1 }) // TODO: use real studentId
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token') || ''}`
+        },
+        body: JSON.stringify({ 
+          achievementId: achievement.id, 
+          studentId: userId 
+        })
       });
+      
+      if (!res.ok) {
+        throw new Error(`HTTP error! status: ${res.status}`);
+      }
+      
       const data = await res.json();
       if (data && data.earnedAt) {
         toast({
@@ -226,11 +240,15 @@ export default function AnimatedAchievementShowcase() {
           description: `"${achievement.title}" is now in your library.`
         });
         queryClient.invalidateQueries({ queryKey: ["/api/achievements"] });
+        queryClient.invalidateQueries({ queryKey: ["achievements"] });
+      } else {
+        throw new Error('Invalid response from server');
       }
     } catch (e) {
+      console.error('Achievement claim error:', e);
       toast({
         title: 'Error',
-        description: 'Failed to claim achievement',
+        description: 'Failed to claim achievement. Please try again.',
         variant: 'destructive'
       });
     }

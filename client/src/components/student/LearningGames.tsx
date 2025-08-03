@@ -522,12 +522,7 @@ export default function LearningGames() {
         </DialogContent>
       </Dialog>
 
-      {/* Game Agent Widget */}
-      <AgentWidget 
-        type="general"
-        icon={<Gamepad2 className="w-5 h-5 text-purple-500" />}
-        label="Game Agent"
-      />
+
     </div>
   );
 }

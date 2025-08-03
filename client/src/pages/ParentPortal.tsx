@@ -138,7 +138,7 @@ export default function ParentPortal() {
   const [chatInput, setChatInput] = useState("");
   const socketRef = useRef<any>(null);
   const [resourceModal, setResourceModal] = useState<{open: boolean, type: string | null}>({open: false, type: null});
-  const [testDialogOpen, setTestDialogOpen] = useState(false);
+
 
   // Add debugging function
   const handleResourceClick = (type: string) => {
@@ -146,127 +146,32 @@ export default function ParentPortal() {
     setResourceModal({open: true, type});
   };
 
-  // Mock alerts data
-  const alerts = [
-    { type: "assignment", message: "Math homework due tomorrow - not started", severity: "high", timestamp: "2024-01-15 10:30 AM" },
-    { type: "performance", message: "Science grade improved by 12% this week", severity: "positive", timestamp: "2024-01-14 2:15 PM" },
-    { type: "achievement", message: 'Earned "Math Master" badge today!', severity: "positive", timestamp: "2024-01-13 9:45 AM" }
-  ];
-
-  // Enhanced mock data with better functionality
-  const mockStudents: Student[] = [
-    {
-      id: "1",
-      name: "Emma Johnson",
-      grade: "8th Grade",
-      teacher: "Ms. Sarah Wilson",
-      subjects: ["Math", "Science", "English", "History"],
-      lastActive: new Date().toISOString(),
-      isLinked: true,
-      academicProgress: 87,
-      attendanceRate: 94,
-      recentGrades: [
-        { subject: "Math", grade: "A-", date: "2024-01-15" },
-        { subject: "Science", grade: "B+", date: "2024-01-12" },
-        { subject: "English", grade: "A", date: "2024-01-10" }
-      ]
-    },
-    {
-      id: "2", 
-      name: "Alex Johnson",
-      grade: "6th Grade",
-      teacher: "Mr. David Chen",
-      subjects: ["Math", "Science", "English"],
-      lastActive: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-      isLinked: false,
-      academicProgress: 92,
-      attendanceRate: 98,
-      recentGrades: [
-        { subject: "Math", grade: "A", date: "2024-01-14" },
-        { subject: "Science", grade: "A-", date: "2024-01-11" },
-        { subject: "English", grade: "B+", date: "2024-01-09" }
-      ]
+  // Real-time alerts data
+  const { data: alerts = [] } = useQuery({
+    queryKey: ["parent-alerts", user?.id],
+    refetchInterval: 30000, // Refresh every 30 seconds
+    queryFn: async () => {
+      try {
+        const response = await fetch(`/api/parent/${user?.id}/alerts`, {
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token') || ''}`
+          }
+        });
+        
+        if (response.ok) {
+          return await response.json();
+        }
+        return [];
+      } catch (error) {
+        console.error("Failed to fetch alerts:", error);
+        return [];
+      }
     }
-  ];
-
-  const mockTeachers: Teacher[] = [
-    { 
-      id: "1", 
-      name: "Ms. Sarah Wilson", 
-      subject: "Mathematics", 
-      email: "sarah.wilson@school.edu",
-      phone: "(555) 123-4567",
-      availability: ["Mon 3-4 PM", "Wed 2-3 PM", "Fri 1-2 PM"],
-      linkedStudents: ["Emma Johnson"]
-    },
-    { 
-      id: "2", 
-      name: "Mr. David Chen", 
-      subject: "Science", 
-      email: "david.chen@school.edu",
-      phone: "(555) 234-5678",
-      availability: ["Tue 4-5 PM", "Thu 3-4 PM"],
-      linkedStudents: ["Alex Johnson"]
-    },
-    {
-      id: "3",
-      name: "Mrs. Jennifer Davis",
-      subject: "English Literature",
-      email: "jennifer.davis@school.edu",
-      phone: "(555) 345-6789",
-      availability: ["Mon 4-5 PM", "Wed 3-4 PM"],
-      linkedStudents: []
-    }
-  ];
-
-  const mockMessages: Message[] = [
-    {
-      id: "1",
-      from: "Ms. Sarah Wilson",
-      to: "Parent",
-      subject: "Emma's Progress Update",
-      content: "Emma is doing excellent in mathematics. She has shown great improvement in algebra concepts.",
-      timestamp: new Date().toISOString(),
-      read: false,
-      type: "email"
-    },
-    {
-      id: "2",
-      from: "Parent",
-      to: "Mr. David Chen",
-      subject: "Alex's Science Project",
-      content: "Alex is excited about the upcoming science fair. Can you provide some guidance on his project?",
-      timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-      read: true,
-      type: "email"
-    }
-  ];
-
-  const mockMeetings: Meeting[] = [
-    {
-      id: "1",
-      title: "Parent-Teacher Conference",
-      teacher: "Ms. Sarah Wilson",
-      student: "Emma Johnson",
-      date: "2024-01-25",
-      time: "3:00 PM",
-      status: "scheduled",
-      notes: "Discuss Emma's progress in mathematics and upcoming assignments."
-    },
-    {
-      id: "2",
-      title: "Science Project Discussion",
-      teacher: "Mr. David Chen",
-      student: "Alex Johnson",
-      date: "2024-01-28",
-      time: "4:00 PM",
-      status: "scheduled",
-      notes: "Review Alex's science fair project and provide feedback."
-    }
-  ];
+  });
 
   // Enhanced real-time data fetching
-  const { data: students, isLoading: studentsLoading, refetch: refetchStudents } = useQuery({
+  const { data: students = [], isLoading: studentsLoading, refetch: refetchStudents } = useQuery({
     queryKey: ["parent-students", user?.id],
     refetchInterval: 15000, // Refresh every 15 seconds
     queryFn: async () => {
@@ -281,15 +186,15 @@ export default function ParentPortal() {
         if (response.ok) {
           return await response.json();
         }
-        return mockStudents;
+        return [];
       } catch (error) {
         console.error("Failed to fetch students:", error);
-        return mockStudents;
+        return [];
       }
     }
   });
 
-  const { data: teachers, isLoading: teachersLoading } = useQuery({
+  const { data: teachers = [], isLoading: teachersLoading } = useQuery({
     queryKey: ["parent-teachers", user?.id],
     queryFn: async () => {
       try {
@@ -303,10 +208,10 @@ export default function ParentPortal() {
         if (response.ok) {
           return await response.json();
         }
-        return mockTeachers;
+        return [];
       } catch (error) {
         console.error("Failed to fetch teachers:", error);
-        return mockTeachers;
+        return [];
       }
     }
   });
@@ -1415,20 +1320,7 @@ export default function ParentPortal() {
         </DialogContent>
       </Dialog>
 
-      {/* TEST DIALOG BUTTON */}
-      <div className="fixed bottom-4 right-4 z-50">
-        <Button onClick={() => setTestDialogOpen(true)} variant="default">Open Test Dialog</Button>
-        <Dialog open={testDialogOpen} onOpenChange={setTestDialogOpen}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Test Dialog</DialogTitle>
-              <DialogDescription>
-                If you see this, Dialogs are working!
-              </DialogDescription>
-            </DialogHeader>
-          </DialogContent>
-        </Dialog>
-      </div>
+
     </div>
   );
 }

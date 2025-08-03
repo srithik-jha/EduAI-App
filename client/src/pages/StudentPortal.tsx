@@ -650,43 +650,7 @@ function StudentPortalContent() {
           />
         )}
         
-        {activeSection === "assignments" && (
-          <AgentWidget
-            type="lesson"
-            icon={<BookOpen className="w-5 h-5 text-purple-500" />}
-            label="Lesson Agent"
-            onClick={async () => {
-              try {
-                const response = await fetch('/api/agents/lesson-planning', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({
-                    userId: user?.id || '1',
-                    userRole: 'student',
-                    subject: 'General',
-                    gradeLevel: '8'
-                  })
-                });
-                const data = await response.json();
-                if (data.success) {
-                  toast({
-                    title: "Lesson Plan Generated",
-                    description: "Your personalized lesson plan is ready!",
-                  });
-                } else {
-                  throw new Error(data.error || 'Failed to generate lesson plan');
-                }
-              } catch (error) {
-                console.error('Lesson agent error:', error);
-                toast({
-                  title: "Error",
-                  description: "Failed to generate lesson plan",
-                  variant: "destructive",
-                });
-              }
-            }}
-          />
-        )}
+
       </div>
 
       {/* Overlay for mobile */}

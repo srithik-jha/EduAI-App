@@ -16,6 +16,7 @@ import LessonTree from "./LessonTree";
 import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/contexts/AuthContext";
 import DailyChallenge from './DailyChallenge';
+import { useToast } from "@/hooks/use-toast";
 
 interface LearningPathsProps {
   paths?: LearningPath[];
@@ -23,6 +24,7 @@ interface LearningPathsProps {
 
 export default function LearningPaths({ paths: propPaths = [] }: LearningPathsProps) {
   const { user } = useAuth();
+  const { toast } = useToast();
   const [selectedPath, setSelectedPath] = useState<LearningPath | null>(null);
   const [showArticleDialog, setShowArticleDialog] = useState(false);
   const [selectedArticle, setSelectedArticle] = useState<any>(null);
@@ -67,6 +69,30 @@ export default function LearningPaths({ paths: propPaths = [] }: LearningPathsPr
 
   const handleStartNow = (path: LearningPath) => {
     setSelectedPath(path);
+  };
+
+  const handleContinueLearning = (path: LearningPath) => {
+    if (!path) return;
+    
+    // Navigate to the next lesson in the path
+    const currentLessonIndex = Math.floor(((path.progress || 0) / 100) * path.totalLessons);
+    const nextLessonIndex = currentLessonIndex + 1;
+    
+    if (nextLessonIndex <= path.totalLessons) {
+      // Update progress and navigate to next lesson
+      const newProgress = Math.min(100, (nextLessonIndex / path.totalLessons) * 100);
+      
+      // Update the path progress
+      const updatedPath = { ...path, progress: newProgress };
+      setSelectedPath(updatedPath);
+      
+      // Here you would typically navigate to the actual lesson content
+      // For now, we'll just show a success message
+      toast({
+        title: "Lesson Started",
+        description: `Starting lesson ${nextLessonIndex} of ${path.totalLessons}`,
+      });
+    }
   };
 
   const handleArticleClick = (article: any) => {
@@ -244,9 +270,13 @@ export default function LearningPaths({ paths: propPaths = [] }: LearningPathsPr
                 <div>
                   <h3 className="font-semibold mb-2">Quick Actions</h3>
                   <div className="space-y-2">
-                    <Button className="w-full justify-start">
+                    <Button 
+                      className="w-full justify-start"
+                      onClick={() => handleContinueLearning(selectedPath)}
+                      disabled={!selectedPath || selectedPath.progress === 100}
+                    >
                       <Play className="w-4 h-4 mr-2" />
-                      Continue Learning
+                      {selectedPath?.progress === 100 ? 'Completed' : 'Continue Learning'}
                     </Button>
                     <Button variant="outline" className="w-full justify-start">
                       <Brain className="w-4 h-4 mr-2" />

@@ -619,12 +619,7 @@ export default function EnhancedItemShop() {
         </CardContent>
       </Card>
 
-      {/* Shop Agent Widget */}
-      <AgentWidget 
-        type="general"
-        icon={<ShoppingCart className="w-5 h-5 text-purple-500" />}
-        label="Shop Agent"
-      />
+
     </div>
   );
 }

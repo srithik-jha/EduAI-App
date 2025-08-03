@@ -844,10 +844,6 @@ export default function TeacherPortal() {
 
           {/* Footer */}
           <div className="p-4 border-t">
-            <Button variant="ghost" className="w-full justify-start" onClick={() => {}}>
-              <Settings className="w-4 h-4 mr-2" />
-              Settings
-            </Button>
             <Button variant="ghost" className="w-full justify-start text-red-600" onClick={() => {}}>
               <LogOut className="w-4 h-4 mr-2" />
               Logout

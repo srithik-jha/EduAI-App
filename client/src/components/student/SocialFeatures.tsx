@@ -530,12 +530,7 @@ export default function SocialFeatures() {
         </CardContent>
       </Card>
 
-      {/* Social Agent Widget */}
-      <AgentWidget 
-        type="general"
-        icon={<Users className="w-5 h-5 text-purple-500" />}
-        label="Social Agent"
-      />
+
     </div>
   );
 }

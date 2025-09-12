@@ -157,6 +157,7 @@ export interface IStorage {
   getChallengeStreak(studentId: string): Promise<number>;
   getChallengeHistory(studentId: string, limit: number): Promise<any[]>;
   getStudentPerformance(studentId: string): Promise<any>;
+  createStudentPerformance(performance: any): Promise<any>;
   getEduCoins(studentId: string): Promise<any>;
   createEduCoins(studentId: string, initialBalance: number): Promise<any>;
   updateEduCoins(studentId: string, newBalance: number): Promise<any>;
@@ -1762,6 +1763,17 @@ export class MemStorage implements IStorage {
       updatedAt: new Date().toISOString()
     };
   }
+
+  async createStudentPerformance(performance: any): Promise<any> {
+    // In a real implementation, this would store performance data in the database
+    // For now, we'll just return the performance data
+    console.log('Student performance recorded:', performance);
+    return {
+      id: Date.now(),
+      ...performance,
+      createdAt: new Date().toISOString()
+    };
+  }
 }
 
 export class DatabaseStorage implements IStorage {
@@ -2631,6 +2643,17 @@ export class DatabaseStorage implements IStorage {
       studentId,
       balance: newBalance,
       updatedAt: new Date().toISOString()
+    };
+  }
+
+  async createStudentPerformance(performance: any): Promise<any> {
+    // In a real implementation, this would store performance data in the database
+    // For now, we'll just return the performance data
+    console.log('Student performance recorded:', performance);
+    return {
+      id: Date.now(),
+      ...performance,
+      createdAt: new Date().toISOString()
     };
   }
 }

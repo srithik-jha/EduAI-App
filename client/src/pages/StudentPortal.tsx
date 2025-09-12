@@ -26,6 +26,7 @@ import EnhancedItemShop from "@/components/student/EnhancedItemShop";
 import AnimatedAchievementShowcase from "@/components/student/AnimatedAchievementShowcase";
 import RewardsOnly from "@/components/student/RewardsOnly";
 import LikeTest from "@/components/student/LikeTest";
+import { AdaptiveLearningProvider } from "@/components/student/AdaptiveLearningProvider";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { 
@@ -667,7 +668,9 @@ function StudentPortalContent() {
 export default function StudentPortal() {
   return (
     <AccessibilityProvider>
-      <StudentPortalContent />
+      <AdaptiveLearningProvider>
+        <StudentPortalContent />
+      </AdaptiveLearningProvider>
     </AccessibilityProvider>
   );
 }

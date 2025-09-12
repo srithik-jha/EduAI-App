@@ -16,6 +16,7 @@ import ContentLibrary from "@/components/teacher/ContentLibrary";
 import ClassManagement from "@/components/teacher/ClassManagement";
 import AIInteractionTracker from "@/components/teacher/AIInteractionTracker";
 import GradeAndFeedbackSection from "@/components/teacher/GradeAndFeedbackSection";
+import HelpRequests from "@/components/teacher/HelpRequests";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { Book, FileText, HelpCircle, PenTool, Calendar, Bell, Plus, Users, AlertTriangle, Clock, BarChart3, Menu, X, LogOut, MessageSquare, Brain, Heart, Coins, Settings, Send, Target, TrendingUp, Activity, RefreshCw, CheckCircle, Eye, EyeOff, Loader2 } from "lucide-react";
@@ -760,6 +761,19 @@ export default function TeacherPortal() {
           </div>
         );
 
+      case "help-requests":
+        return (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-3xl font-bold text-slate-800">Help Requests</h1>
+                <p className="text-slate-600">Manage student help requests and 1:1 sessions</p>
+              </div>
+            </div>
+            <HelpRequests teacherId={user?.id?.toString() || ""} />
+          </div>
+        );
+
       default:
         return (
           <div className="space-y-6">
@@ -839,6 +853,14 @@ export default function TeacherPortal() {
             >
               <Brain className="w-4 h-4 mr-2" />
               AI Tools
+            </Button>
+            <Button
+              variant={activeSection === "help-requests" ? "default" : "ghost"}
+              className="w-full justify-start"
+              onClick={() => setActiveSection("help-requests")}
+            >
+              <HelpCircle className="w-4 h-4 mr-2" />
+              Help Requests
             </Button>
           </nav>
 

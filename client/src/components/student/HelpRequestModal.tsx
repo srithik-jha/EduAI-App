@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Calendar, Clock } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Calendar, Clock, User } from "lucide-react";
 
 interface HelpRequestModalProps {
   isOpen: boolean;
@@ -13,11 +14,36 @@ interface HelpRequestModalProps {
 
 export default function HelpRequestModal({ isOpen, onClose, studentId }: HelpRequestModalProps) {
   const [subject, setSubject] = useState("");
+  const [selectedTeacher, setSelectedTeacher] = useState("");
   const [preferredTimes, setPreferredTimes] = useState<string[]>([""]);
   const [notes, setNotes] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
+  const [teachers, setTeachers] = useState<any[]>([]);
+  const [loadingTeachers, setLoadingTeachers] = useState(false);
+
+  // Fetch teachers when modal opens
+  useEffect(() => {
+    if (isOpen && studentId) {
+      fetchTeachers();
+    }
+  }, [isOpen, studentId]);
+
+  const fetchTeachers = async () => {
+    setLoadingTeachers(true);
+    try {
+      const response = await fetch(`/api/student/${studentId}/teachers`);
+      if (response.ok) {
+        const data = await response.json();
+        setTeachers(data.teachers || []);
+      }
+    } catch (error) {
+      console.error('Error fetching teachers:', error);
+    } finally {
+      setLoadingTeachers(false);
+    }
+  };
 
   const handleTimeChange = (index: number, value: string) => {
     setPreferredTimes(times => times.map((t, i) => (i === index ? value : t)));
@@ -32,10 +58,32 @@ export default function HelpRequestModal({ isOpen, onClose, studentId }: HelpReq
     setError("");
     setSuccess(false);
     try {
-      const res = await fetch(`/api/student/${studentId}/help-request`, {
+      if (!selectedTeacher) {
+        setError("Please select a teacher");
+        return;
+      }
+      
+      // Get the first preferred time for now (can be enhanced later)
+      const preferredTime = preferredTimes.filter(Boolean)[0];
+      if (!preferredTime) {
+        setError("Please select at least one preferred time");
+        return;
+      }
+      
+      const [preferredDate, preferredTimeOnly] = preferredTime.split('T');
+      
+      const res = await fetch(`/api/help-requests`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ subject, preferredTimes: preferredTimes.filter(Boolean), notes }),
+        body: JSON.stringify({ 
+          studentId: studentId.toString(),
+          teacherId: selectedTeacher,
+          subject, 
+          preferredDate,
+          preferredTime: preferredTimeOnly,
+          message: notes,
+          urgency: "medium"
+        }),
       });
       const data = await res.json();
       if (res.ok && data.success) {
@@ -52,6 +100,7 @@ export default function HelpRequestModal({ isOpen, onClose, studentId }: HelpReq
 
   const handleClose = () => {
     setSubject("");
+    setSelectedTeacher("");
     setPreferredTimes([""]);
     setNotes("");
     setSuccess(false);
@@ -75,6 +124,27 @@ export default function HelpRequestModal({ isOpen, onClose, studentId }: HelpReq
             <div>
               <label className="block font-medium mb-1">Subject *</label>
               <Input value={subject} onChange={e => setSubject(e.target.value)} required placeholder="e.g. Math, Science, Essay Help" />
+            </div>
+            <div>
+              <label className="block font-medium mb-1">Teacher *</label>
+              <Select value={selectedTeacher} onValueChange={setSelectedTeacher} required>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select a teacher" />
+                </SelectTrigger>
+                <SelectContent>
+                  {loadingTeachers ? (
+                    <SelectItem value="" disabled>Loading teachers...</SelectItem>
+                  ) : teachers.length > 0 ? (
+                    teachers.map((teacher) => (
+                      <SelectItem key={teacher.id} value={teacher.id.toString()}>
+                        {teacher.name} ({teacher.email})
+                      </SelectItem>
+                    ))
+                  ) : (
+                    <SelectItem value="" disabled>No teachers available</SelectItem>
+                  )}
+                </SelectContent>
+              </Select>
             </div>
             <div>
               <label className="block font-medium mb-1">Preferred Time(s) *</label>

@@ -303,13 +303,13 @@ export default function LearningGames() {
       case "hangman":
         return <HangmanGame words={content.words || []} onComplete={(score) => handleGameComplete(gameId, score)} />;
       case "bingo":
-        return <BingoGame questions={content.questions || []} onComplete={(score) => handleGameComplete(gameId, score)} />;
+        return <BingoGame />;
       case "pictionary":
-        return <PictionaryGame concepts={content.words || []} onComplete={(score) => handleGameComplete(gameId, score)} />;
+        return <PictionaryGame />;
       case "crossword":
-        return <CrosswordGame clues={content.clues || []} onComplete={(score) => handleGameComplete(gameId, score)} />;
+        return <CrosswordGame />;
       case "jeopardy":
-        return <JeopardyGame questions={content.questions || []} onComplete={(score) => handleGameComplete(gameId, score)} />;
+        return <JeopardyGame />;
       default:
         return (
           <div className="text-center py-8">

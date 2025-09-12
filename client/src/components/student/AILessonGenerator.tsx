@@ -82,11 +82,13 @@ export default function AILessonGenerator() {
           userRole: "student"
         });
         
-        if (!response.success) {
-          throw new Error(response.error || "Failed to generate lesson");
+        const data = await response.json();
+        
+        if (!data.success) {
+          throw new Error(data.error || "Failed to generate lesson");
         }
         
-        return response.lesson;
+        return data.lesson;
       } catch (error) {
         console.error("Lesson generation error:", error);
         throw error;

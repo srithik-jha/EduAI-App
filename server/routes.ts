@@ -3744,9 +3744,9 @@ app.use("/api/personalized", personalizedResourcesRoutes);
           let topic = null;
           try {
             const desc = JSON.parse(usedAssignment.description || '{}');
-            topic = desc.title || desc.topic || usedAssignment.title || usedAssignment.topic || null;
+            topic = desc.title || desc.topic || usedAssignment.title || null;
           } catch (e) {
-            topic = usedAssignment.title || usedAssignment.topic || null;
+            topic = usedAssignment.title || null;
           }
           generatedChallenge = {
             subject: usedAssignment.subject || "General",

@@ -856,7 +856,8 @@ export class MemStorage implements IStorage {
       gradeLevel: insertUser.gradeLevel || null,
       parentId: insertUser.parentId || null,
       teachingSubjects: insertUser.teachingSubjects ?? null,
-      assignedGrades: insertUser.assignedGrades ?? null
+      assignedGrades: insertUser.assignedGrades ?? null,
+      googleClassroomConnected: null
     };
     this.users.set(id, user);
     return user;

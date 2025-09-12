@@ -10,7 +10,7 @@ router.get('/:studentId/recommendations', async (req, res) => {
     const { subject, currentDifficulty } = req.query;
     
     // Get student's performance history
-    const performanceHistory = await storage.getStudentPerformance(studentId);
+    const performanceHistory = await storage.getStudentPerformance(studentId.toString());
     
     // Analyze performance patterns
     const analysis = analyzeStudentPerformance(performanceHistory, subject as string);
@@ -44,7 +44,7 @@ router.post('/:studentId/performance', async (req, res) => {
     });
     
     // Analyze performance and determine next difficulty
-    const performanceHistory = await storage.getStudentPerformance(studentId);
+    const performanceHistory = await storage.getStudentPerformance(studentId.toString());
     const analysis = analyzeStudentPerformance(performanceHistory, subject);
     const nextDifficulty = determineNextDifficulty(analysis, difficulty, score);
     

@@ -319,7 +319,7 @@ function generateStudyRecommendations({
   classes: any[];
   subject?: string;
 }) {
-  const recommendations = [];
+  const recommendations: any[] = [];
   
   // Analyze performance and generate recommendations
   if (performance?.performance) {

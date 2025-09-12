@@ -21,18 +21,24 @@ interface AccessibilitySettings {
   voiceNavigation: boolean;
   language: string;
   screenReaderMode: boolean;
+  keyboardNavigation: boolean;
+  reducedMotion: boolean;
+  showAnimations: boolean;
+  ariaLabels: boolean;
 }
 
 interface AccessibilityContextType {
   settings: AccessibilitySettings;
   updateSettings: (newSettings: Partial<AccessibilitySettings>) => void;
-  speak: (text: string) => void;
+  speak: (text: string, options?: any) => void;
   stopSpeaking: () => void;
   isSpeaking: boolean;
   startListening: (onResult: (text: string) => void, onError: (error: string) => void) => void;
   stopListening: () => void;
   isListening: boolean;
   t: (key: string) => string;
+  getAccessibleClassName: (baseClass: string) => string;
+  announceToScreenReader: (message: string) => void;
 }
 
 const AccessibilityContext = createContext<AccessibilityContextType | undefined>(undefined);
@@ -63,6 +69,10 @@ export const AccessibilityProvider: React.FC<AccessibilityProviderProps> = ({ ch
     voiceNavigation: false,
     language: 'en',
     screenReaderMode: false,
+    keyboardNavigation: false,
+    reducedMotion: false,
+    showAnimations: true,
+    ariaLabels: true,
   });
 
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -272,6 +282,30 @@ export const AccessibilityProvider: React.FC<AccessibilityProviderProps> = ({ ch
     return translations[settings.language]?.[key] || key;
   }, [settings.language]);
 
+  const getAccessibleClassName = useCallback((baseClass: string) => {
+    let className = baseClass;
+    
+    if (settings.highContrast) {
+      className += ' high-contrast';
+    }
+    
+    if (settings.fontSize !== 'medium') {
+      className += ` font-${settings.fontSize}`;
+    }
+    
+    if (settings.simplifiedMode) {
+      className += ' simplified';
+    }
+    
+    return className;
+  }, [settings]);
+
+  const announceToScreenReader = useCallback((message: string) => {
+    if (settings.screenReaderMode) {
+      speak(message);
+    }
+  }, [settings.screenReaderMode, speak]);
+
   const value: AccessibilityContextType = {
     settings,
     updateSettings,
@@ -282,6 +316,8 @@ export const AccessibilityProvider: React.FC<AccessibilityProviderProps> = ({ ch
     stopListening,
     isListening,
     t,
+    getAccessibleClassName,
+    announceToScreenReader,
   };
 
   return (

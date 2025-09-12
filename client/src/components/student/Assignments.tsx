@@ -7,6 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { FileText, Brain, Loader2, Calendar, Clock, CheckCircle, Eye, Play, RotateCcw } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/hooks/use-toast";
 import AssignmentViewer from "./AssignmentViewer";
 
 interface Assignment {
@@ -26,6 +27,7 @@ interface AssignmentsProps {
 
 export default function Assignments({ assignments: propAssignments }: AssignmentsProps) {
   const { user } = useAuth();
+  const { toast } = useToast();
   const [generatingAssignment, setGeneratingAssignment] = useState<number | null>(null);
   const [generatedAssignment, setGeneratedAssignment] = useState<any>(null);
   const [showAssignmentViewer, setShowAssignmentViewer] = useState(false);
@@ -75,59 +77,47 @@ export default function Assignments({ assignments: propAssignments }: Assignment
     setViewerMode(mode);
     
     try {
-      // Simulate assignment generation
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      // Fetch assignment content from the server
+      const response = await fetch(`/api/student/${user?.id}/assignments/${assignmentId}/content`);
       
-      // In a real app, you'd call an API to generate the assignment content
-      console.log(`Starting assignment: ${title} in ${mode} mode`);
-      
-      // For demo purposes, create a sample assignment
-      const sampleAssignment = {
-        title: title,
-        subject: subject || 'General',
-        description: description || 'Complete this assignment to earn points and improve your skills.',
-        questions: [
-          {
-            id: '1',
-            question: 'What is the capital of France?',
-            type: 'multiple-choice' as const,
-            options: ['London', 'Berlin', 'Paris', 'Madrid'],
-            correctAnswer: '2',
-            points: 10,
-            explanation: 'Paris is the capital and largest city of France.',
-            difficulty: 'easy' as const,
-            source: 'Geography textbook'
-          },
-          {
-            id: '2',
-            question: 'The Earth revolves around the Sun.',
-            type: 'true-false' as const,
-            correctAnswer: '0',
-            points: 5,
-            explanation: 'This is true. The Earth orbits around the Sun in an elliptical path.',
-            difficulty: 'easy' as const,
-            source: 'Science curriculum'
-          },
-          {
-            id: '3',
-            question: 'Explain the process of photosynthesis in your own words.',
-            type: 'essay' as const,
-            points: 15,
-            explanation: 'Photosynthesis is the process by which plants convert light energy into chemical energy.',
-            difficulty: 'medium' as const,
-            source: 'Biology textbook'
-          }
-        ],
-        totalPoints: 30,
-        estimatedTime: '20 min',
-        instructions: 'Read each question carefully and provide your best answer.'
-      };
-      
-      setGeneratedAssignment(sampleAssignment);
-      setShowAssignmentViewer(true);
+      if (response.ok) {
+        const assignmentData = await response.json();
+        setGeneratedAssignment(assignmentData.assignment);
+        setShowAssignmentViewer(true);
+      } else {
+        // If no specific content, create a basic assignment structure
+        const basicAssignment = {
+          id: assignmentId,
+          title: title,
+          subject: subject || 'General',
+          description: description || 'Complete this assignment to earn points and improve your skills.',
+          questions: [
+            {
+              id: '1',
+              question: 'Complete the assignment as instructed by your teacher.',
+              type: 'essay' as const,
+              points: 100,
+              explanation: 'Follow the assignment guidelines provided by your teacher.',
+              difficulty: 'medium' as const,
+              source: 'Teacher assignment'
+            }
+          ],
+          totalPoints: 100,
+          estimatedTime: '30 min',
+          instructions: 'Read the assignment description carefully and complete as instructed.'
+        };
+        
+        setGeneratedAssignment(basicAssignment);
+        setShowAssignmentViewer(true);
+      }
       
     } catch (error) {
       console.error("Error starting assignment:", error);
+      toast({
+        title: "Error",
+        description: "Failed to load assignment. Please try again.",
+        variant: "destructive",
+      });
     } finally {
       setGeneratingAssignment(null);
     }

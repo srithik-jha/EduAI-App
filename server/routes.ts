@@ -3569,6 +3569,25 @@ ${topic} is a valuable tool in your educational toolkit. By understanding and ap
 
   // API Routes
   app.use("/api/auth", authRoutes);
+  
+// Import and register new route modules
+const studentRoutes = require('./routes/student').default;
+const teacherRoutes = require('./routes/teacher').default;
+const parentRoutes = require('./routes/parent').default;
+const dailyChallengeRoutes = require('./routes/daily-challenge').default;
+const helpRequestRoutes = require('./routes/help-requests').default;
+const educoinsRoutes = require('./routes/educoins').default;
+const adaptiveLearningRoutes = require('./routes/adaptive-learning').default;
+const personalizedResourcesRoutes = require('./routes/personalized-resources').default;
+  
+app.use("/api/student", studentRoutes);
+app.use("/api/teacher", teacherRoutes);
+app.use("/api/parent", parentRoutes);
+app.use("/api/daily-challenge", dailyChallengeRoutes);
+app.use("/api/help-requests", helpRequestRoutes);
+app.use("/api/educoins", educoinsRoutes);
+app.use("/api/adaptive-learning", adaptiveLearningRoutes);
+app.use("/api/personalized", personalizedResourcesRoutes);
 
   // Example protected route
   app.get("/api/protected", authenticateToken, (req, res) => {
@@ -3725,9 +3744,9 @@ ${topic} is a valuable tool in your educational toolkit. By understanding and ap
           let topic = null;
           try {
             const desc = JSON.parse(usedAssignment.description || '{}');
-            topic = desc.title || desc.topic || usedAssignment.title || usedAssignment.topic || null;
+            topic = desc.title || desc.topic || usedAssignment.title || null;
           } catch (e) {
-            topic = usedAssignment.title || usedAssignment.topic || null;
+            topic = usedAssignment.title || null;
           }
           generatedChallenge = {
             subject: usedAssignment.subject || "General",

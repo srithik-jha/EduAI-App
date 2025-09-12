@@ -132,6 +132,7 @@ export default function DailyChallenge({ studentId }: DailyChallengeProps) {
       setShowResults(true);
       queryClient.invalidateQueries({ queryKey: ['educoins', studentId] });
       queryClient.invalidateQueries({ queryKey: ['challenge-streak', studentId] });
+      queryClient.invalidateQueries({ queryKey: ['daily-challenge', studentId] });
     },
   });
 

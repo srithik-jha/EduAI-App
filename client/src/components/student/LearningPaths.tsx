@@ -42,55 +42,108 @@ export default function LearningPaths({ paths: propPaths = [] }: LearningPathsPr
 
   const paths = propPaths.length > 0 ? propPaths : (fetchedPaths?.learningPaths || []);
 
-  // Fetch AI resources
+  // Fetch personalized AI resources
   const { data: resources, isLoading: resourcesLoading, error: resourcesError } = useQuery({
-    queryKey: ["/api/resources"],
+    queryKey: ["/api/personalized", user?.id, "resources"],
     queryFn: async () => {
       try {
-        const response = await fetch("/api/resources");
+        const response = await fetch(`/api/personalized/${user?.id}/resources`);
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}: ${response.statusText}`);
         }
         const data = await response.json();
         if (!data.success) {
-          throw new Error(data.message || "Failed to fetch AI resources");
+          throw new Error(data.message || "Failed to fetch personalized AI resources");
         }
         return data;
       } catch (error) {
-        console.error("AI resources fetch error:", error);
+        console.error("Personalized AI resources fetch error:", error);
         throw error;
       }
     },
+    enabled: !!user?.id,
     refetchInterval: 60000, // Refresh every minute
     retry: 3, // Retry up to 3 times
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000), // Exponential backoff
     staleTime: 300000 // Consider data fresh for 5 minutes
   });
 
-  const handleStartNow = (path: LearningPath) => {
-    setSelectedPath(path);
+  const handleStartNow = async (path: LearningPath) => {
+    try {
+      // Update progress to start the path
+      const response = await fetch(`/api/student/${user?.id}/learning-paths/${path.id}/progress`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          progress: Math.max(path.progress || 0, 1) // Start at 1% if not already started
+        })
+      });
+
+      if (response.ok) {
+        const updatedPath = { ...path, progress: Math.max(path.progress || 0, 1) };
+        setSelectedPath(updatedPath);
+        
+        toast({
+          title: "Learning Path Started",
+          description: `You've started "${path.title}". Let's begin your learning journey!`,
+        });
+      } else {
+        throw new Error('Failed to start learning path');
+      }
+    } catch (error) {
+      console.error('Error starting learning path:', error);
+      toast({
+        title: "Error",
+        description: "Failed to start learning path. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
-  const handleContinueLearning = (path: LearningPath) => {
+  const handleContinueLearning = async (path: LearningPath) => {
     if (!path) return;
     
-    // Navigate to the next lesson in the path
-    const currentLessonIndex = Math.floor(((path.progress || 0) / 100) * path.totalLessons);
-    const nextLessonIndex = currentLessonIndex + 1;
-    
-    if (nextLessonIndex <= path.totalLessons) {
-      // Update progress and navigate to next lesson
-      const newProgress = Math.min(100, (nextLessonIndex / path.totalLessons) * 100);
+    try {
+      // Navigate to the next lesson in the path
+      const currentLessonIndex = Math.floor(((path.progress || 0) / 100) * path.totalLessons);
+      const nextLessonIndex = currentLessonIndex + 1;
       
-      // Update the path progress
-      const updatedPath = { ...path, progress: newProgress };
-      setSelectedPath(updatedPath);
-      
-      // Here you would typically navigate to the actual lesson content
-      // For now, we'll just show a success message
+      if (nextLessonIndex <= path.totalLessons) {
+        // Update progress and navigate to next lesson
+        const newProgress = Math.min(100, (nextLessonIndex / path.totalLessons) * 100);
+        
+        // Update the path progress on the server
+        const response = await fetch(`/api/student/${user?.id}/learning-paths/${path.id}/progress`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            progress: newProgress
+          })
+        });
+
+        if (response.ok) {
+          // Update the path progress locally
+          const updatedPath = { ...path, progress: newProgress };
+          setSelectedPath(updatedPath);
+          
+          toast({
+            title: "Lesson Started",
+            description: `Starting lesson ${nextLessonIndex} of ${path.totalLessons}`,
+          });
+        } else {
+          throw new Error('Failed to update progress');
+        }
+      }
+    } catch (error) {
+      console.error('Error continuing learning path:', error);
       toast({
-        title: "Lesson Started",
-        description: `Starting lesson ${nextLessonIndex} of ${path.totalLessons}`,
+        title: "Error",
+        description: "Failed to continue learning path. Please try again.",
+        variant: "destructive",
       });
     }
   };
@@ -195,7 +248,7 @@ export default function LearningPaths({ paths: propPaths = [] }: LearningPathsPr
             ) : (
               <div className="grid gap-4">
                 {resources.resources.slice(0, 6).map((resource: any, index: number) => (
-                  <Card key={index} className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => handleArticleClick(resource)}>
+                  <Card key={resource.id || index} className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => handleArticleClick(resource)}>
                     <CardContent className="p-4">
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex items-center space-x-2">
@@ -206,17 +259,31 @@ export default function LearningPaths({ paths: propPaths = [] }: LearningPathsPr
                           <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">{resource.difficulty}</Badge>
                           <Badge variant="secondary" className="flex items-center">
                             <Clock className="w-3 h-3 mr-1" />
-                            {resource.duration}
+                            {resource.estimatedTime || resource.duration}
                           </Badge>
+                          {resource.personalized && (
+                            <Badge variant="secondary" className="bg-green-100 text-green-800">
+                              Personalized
+                            </Badge>
+                          )}
                         </div>
                       </div>
                       <p className="text-sm text-slate-600 mb-3">
                         {resource.description}
                       </p>
+                      {resource.recommendation && (
+                        <div className="mb-3 p-2 bg-blue-50 rounded text-xs text-blue-700">
+                          <strong>AI Recommendation:</strong> {resource.recommendation}
+                        </div>
+                      )}
                       <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-2">
-                          <Star className="w-4 h-4 text-yellow-500" />
-                          <span className="text-sm text-slate-600">{resource.rating} ({resource.reviews} reviews)</span>
+                          <span className="text-sm text-slate-600">{resource.category}</span>
+                          {resource.subject && (
+                            <Badge variant="outline" className="text-xs">
+                              {resource.subject}
+                            </Badge>
+                          )}
                         </div>
                         <Button size="sm" variant="outline">
                           <ExternalLink className="w-3 h-3 mr-1" />
